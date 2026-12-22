@@ -15,6 +15,14 @@ where three basins coexist and the conclusion is false, the same average with tr
 at `0.23 / sqrt(i)`; every ingredient of the present method is blind to the sign. What is
 missing is not a logarithm but an input that tells the two maps apart.
 
+Later addition. The multiplicative landing statement that §4.4 and §5 identify as the open
+step **is proved, with a loss of `(log n)^2`, in `notes/first-passage.md`**, by an interval
+count on first-passage trees. It gives: all but a vanishing proportion of `n` (natural
+density, with a rate) have an iterate below `(log n)^45`. It also shows where the programme
+really stops: not at the mixing of large scales, which Section 4 is about, but at bounded
+heights, where the only available input is `2^(-0.05 l)` for `l`-bit numbers. §5 and §6 have
+been revised accordingly.
+
 Everything below is marked as **exact** (proved or brute-force checked), **measured**
 (Monte Carlo with exact arithmetic), or **heuristic**.
 
@@ -345,7 +353,8 @@ windows, and the product is again `1/sqrt(i)`. To gain the factor one needs `sup
 statement: the late set must not be over-represented, by more than a constant, on the classes
 modulo `3^o` reached by unmet edges. No estimate on pairs gives this, because pairs only
 bound the measure of a boundary by `C / sqrt(K)`, never by a multiple of the measure of the
-set it bounds.
+set it bounds. A weaker form, with `C` replaced by a constant times `K^2`, is true for a reason
+that has nothing to do with pairs: `notes/first-passage.md`, Lemma 3.
 
 ---
 
@@ -361,15 +370,18 @@ of unmet edges, lateness of `y` at its own level is not more likely than for a t
 §3.3 says this holds: being split is independent of where `r` lies. Proving it requires knowing
 how the landing distribution sits relative to the late set of a lower level.
 
-*This is the known barrier.* Terras and Everett: almost every `n` has an iterate below `n`.
+*Relation to known results.* Terras and Everett: almost every `n` has an iterate below `n`.
 Korec: below `n^c` for every `c > log 3 / log 4 = 0.7925`, which is the landing height above.
 Tao: almost every orbit (logarithmic density) attains almost bounded values; his proof controls
 the first-passage distribution modulo powers of 3 with an error that is small only when the
-final scale is large, which is why it stops short of 1. The recursion "late at level `K`" ⊂
-"atypical first phase" ∪ "landing in the late set of level `0.79 K`" has depth
-`ln K / ln(1/0.79) ~ 4.2 ln K`; a loss of a constant factor per stage is a power of `K`
-overall, so the landing distribution must be controlled to relative accuracy `o(1 / ln K)`
-against an unknown set.
+final scale is large, which is why it stops short of 1. (All three quoted from memory.) The
+recursion "late at level `K`" ⊂ "atypical first phase" ∪ "landing in the late set of level
+`0.79 K`" has depth `ln K / ln(1/0.79) ~ 4.2 ln K`. If the landing law is compared with the
+uniform law stage by stage, a constant factor is lost at each stage and a power of `K` overall.
+`notes/first-passage.md` avoids the compounding: the first-passage law from the top block to
+*any* lower level has density at most about `O^2/2` with respect to uniform, `O` being the
+number of odd steps allowed, so the loss is `K^2` once. Since the exceptional set of each
+stage is thin by a power of its height, this is enough down to height `K^44`, and not below.
 
 *What the windows add.* Local constancy converts the question about a set into a question
 about window masses: it would suffice that no window of length `h` at the landing level
@@ -398,14 +410,17 @@ form fails for special intervals: just above `2^100`, where the starts have long
 bits and the first 64 parities are those of small numbers, the same ratio has mean 1.16
 instead of 1. And even a uniform bound on window masses leaves the cost of the windows that
 are split, which the pair estimate bounds by `C sqrt(log h / K)` and not by a multiple of the
-late fraction. With the averaged form alone the recursion gives what is already known: the
-late fraction at a level is at most the late fraction at a base level plus an error that is
-small only when the base level is large, which is "almost bounded values", not 1.
+late fraction. The pointwise bound of `notes/first-passage.md` replaces both: it needs no
+window and no pair, and it bounds the landing mass of *every* set by a multiple of its size.
 
-*A consequence for the plan.* If the late fraction at every level could be bounded by
-`(ln i)^-2` on arithmetic progressions, the tree of 1 would have natural density one directly,
-and Steps 2 to 5 would not be needed. If it cannot, the band estimate is not available. In
-neither case does the band estimate carry weight of its own.
+*A consequence for the plan.* With the product bound (Lemma 3 there), a loss in Section 4 has
+probability at most `(pair estimate) x K^2 x (late density at the landing level)`. The missing
+estimate would follow from a late density below `K^-2 (ln K)^-2` at lower levels with slightly
+reduced budgets. In descent form ("hit" = "has come below `Z`") that is a theorem for
+`Z >= K^90`. For the tree of 1 it is not: the late density at a level is bounded only through
+heights at which `2^(-0.05 l) K^2` is small, and the verified range `2^71` is far below them.
+So the band estimate carries no weight of its own, and the obstacle it was meant to remove
+sits at the bottom of the recursion.
 
 ---
 
@@ -416,10 +431,17 @@ neither case does the band estimate carry weight of its own.
 2. Treat any proposed proof of the missing estimate with the mirror test: run the same argument
    for `3n - 1` with true fates. If it goes through, it is wrong (§3.5). `bin/win -1` and
    `src/analyze_neg.py` make this a five-minute check for numerical claims.
-3. If the programme continues, its open step is the multiplicative landing statement of §4.4,
-   not a logarithm in Section 4. The most concrete form found here is the window-mass question
-   at the end of §5.
-4. Independently of all this, the route depends on the external density result of Step 6; see
+3. Use first passage instead of bands. `notes/first-passage.md` proves the landing statement
+   of §4.4 with a loss `K^2`, and from it that almost all `n` come below `(log n)^45`. Have
+   that note checked by someone with access to the literature before building on it.
+4. The next target is the second moment of the landing law: two independent starts of a block
+   have the same first passage below `Y` with probability `O(1/Y)`. Measured constant 3.03,
+   stable from `Y = 2^10` to `2^20`. Proved uniformly, it removes the `K^2` and gives almost
+   bounded values in natural density with a power rate. It is a statement about pairs, and the
+   pair chain of §2.2 is the natural tool.
+5. Do not expect density one for the tree of 1 from any of this. Every bound has the form
+   (constant) x `Z^(-0.05)` at height `Z`, and with `Z = 2^71` that exceeds 1.
+6. Independently of all this, the route depends on the external density result of Step 6; see
    below.
 
 ---

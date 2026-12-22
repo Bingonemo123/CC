@@ -222,4 +222,125 @@ for x in (5, 8, 27, 100, 703):
 check("N4 per-start form of the signed demand", bad == 0)
 
 
+
+# ---------------------------------------------------------------------------
+# First-passage lemmas of notes/first-passage.md (N5 - N8), exhaustive on small blocks.
+from math import comb
+from fractions import Fraction
+
+def passage(n, Y):
+    """(t, o, y): ticks, odd steps and value at the first passage of n >= Y below Y."""
+    t = o = 0
+    while n >= Y:
+        if n & 1:
+            n = (3 * n + 1) // 2; o += 1
+        else:
+            n //= 2
+        t += 1
+    return t, o, n
+
+# N5. Tree-size lemma: 0 <= y - 3^o n / 2^t <= (o/2)(y/Y), hence the starts in [X, 2X) with a
+#     given (y, o) number at most 2 (o X / (Y - o/2) + 1), with at most two tick counts t.
+K = 14; X = 1 << K
+bad = 0; worst = Fraction(0)
+for kY in (5, 7, 9, 11):
+    Y = 1 << kY
+    cnt = {}; ts = {}
+    for n in range(X, 2 * X):
+        t, o, y = passage(n, Y)
+        if not (Y // 2 <= y < Y): bad += 1
+        lhs = 3 ** o * n                     # compare with y 2^t and (y - o/2) 2^t
+        # 0 <= y 2^t - 3^o n  and  (y 2^t - 3^o n) 2Y <= o y 2^t
+        if not (lhs <= y << t and ((y << t) - lhs) * 2 * Y <= o * (y << t)): bad += 1
+        cnt[(y, o)] = cnt.get((y, o), 0) + 1
+        ts.setdefault((y, o), set()).add(t)
+    for (y, o), c in cnt.items():
+        if len(ts[(y, o)]) > 2: bad += 1
+        if 2 * Y > o:
+            bound = 2 * (Fraction(o * X * 2, 2 * Y - o) + 1)
+            if c > bound: bad += 1
+            worst = max(worst, Fraction(c) / bound)
+check("N5 tree-size lemma (interval, two tick counts, class bound)", bad == 0)
+print("   largest class count / bound = %.3f" % float(worst))
+
+# N6. Descent tail: in the block [2^l, 2^(l+1)) the starts with no value below 2^k within l
+#     ticks number at most #{parity words of length l with more than (k-2)/log2(3) ones}.
+import math
+bad = 0
+for l, k in ((12, 11), (14, 12), (16, 15), (16, 13)):
+    fails = 0
+    for y in range(1 << l, 2 << l):
+        x = y; hit = False
+        for _ in range(l):
+            x = (3 * x + 1) // 2 if x & 1 else x // 2
+            if x < (1 << k): hit = True; break
+        fails += not hit
+    thr = (k - 2) / math.log2(3)
+    allowed = sum(comb(l, j) for j in range(l + 1) if j > thr)
+    if fails > allowed: bad += 1
+    print("   l=%d k=%d: %d starts fail, binomial bound %d" % (l, k, fails, allowed))
+check("N6 descent tail is bounded by the binomial tail", bad == 0)
+
+# N7. Pointwise landing bound: N(y) <= sum over o <= O of 2 (o X/(Y - o/2) + 1), with O the
+#     largest odd count seen; and the product form for a set U of residues mod 2^s:
+#     N_U(y) <= |U| * sum over o <= O of 2 (o X/((Y - o/2) 2^s) + 2).
+bad = 0
+K = 14; X = 1 << K; kY = 7; Y = 1 << kY; s = 5
+U = {b for b in range(1 << s) if bin(b).count("1") >= 3}
+N = {}; NU = {}; O = 0
+for n in range(X, 2 * X):
+    t, o, y = passage(n, Y); O = max(O, o)
+    N[y] = N.get(y, 0) + 1
+    if n % (1 << s) in U: NU[y] = NU.get(y, 0) + 1
+for y in range(Y // 2, Y):
+    b = sum(2 * (Fraction(2 * o * X, 2 * Y - o) + 1) for o in range(O + 1))
+    if N.get(y, 0) > b: bad += 1
+    bU = sum(2 * (Fraction(2 * o * X, (2 * Y - o) << s) + 2) * len(U) for o in range(O + 1))
+    if NU.get(y, 0) > bU: bad += 1
+check("N7 pointwise landing bound and its product form", bad == 0)
+print("   K=%d kY=%d: max N(y) = %d, mean = %d, largest odd count O = %d" % (K, kY, max(N.values()), 2 * X // Y, O))
+
+# N8. The count inequality behind the descent theorem, one stage:
+#     #{n in [X,2X): first passage below Y lies in E} <= |E| * max_y (bound of N7),
+#     for E = the starts of the lower block that fail N6.
+bad = 0
+K = 16; X = 1 << K; kY = 13; Y = 1 << kY; l = kY - 1; k = 11
+E = set()
+for y in range(1 << l, 2 << l):
+    x = y; hit = False
+    for _ in range(l):
+        x = (3 * x + 1) // 2 if x & 1 else x // 2
+        if x < (1 << k): hit = True; break
+    if not hit: E.add(y)
+land = 0; O = 0
+for n in range(X, 2 * X):
+    t, o, y = passage(n, Y); O = max(O, o)
+    land += y in E
+bound = len(E) * sum(2 * (Fraction(2 * o * X, 2 * Y - o) + 1) for o in range(O + 1))
+if land > bound: bad += 1
+print("   K=%d: |E|/block = %.4f, landing fraction = %.4f (ratio %.3f; proved bound allows ratio %.0f)"
+      % (K, len(E) / (1 << l), land / X, (land / X) / (len(E) / (1 << l)), float(bound) / X / (len(E) / (1 << l))))
+check("N8 landing in a thin set is bounded by its size times the pointwise bound", bad == 0)
+
+# N9. Merge identity: sum_y N(y)^2 = X + 2R + 2 sum_{z = 2 mod 3} A(2z) A((2z-1)/3).
+bad = 0
+for K, kY in ((12, 6), (14, 7), (16, 10)):
+    X = 1 << K; Y = 1 << kY
+    N = {}; A = {}; R = 0
+    for n in range(X, 2 * X):
+        x = n; first = True
+        while x >= Y:
+            A[x] = A.get(x, 0) + 1
+            if not first and X <= x < 2 * X: R += 1
+            first = False
+            x = (3 * x + 1) // 2 if x & 1 else x // 2
+        N[x] = N.get(x, 0) + 1
+    M = sum(A[2 * z] * A[(2 * z - 1) // 3] for z in A
+            if z % 3 == 2 and 2 * z in A and (2 * z - 1) // 3 in A)
+    S2 = sum(v * v for v in N.values())
+    if S2 != X + 2 * R + 2 * M: bad += 1
+    print("   K=%d kY=%d: normalized second moment %.3f, of which merges %.3f"
+          % (K, kY, S2 * Y / (2 * X * X), 2 * M * Y / (2 * X * X)))
+check("N9 merge identity for the second moment of the landing law", bad == 0)
+
 sys.exit(0 if ok else 1)
