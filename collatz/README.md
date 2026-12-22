@@ -31,6 +31,14 @@ and `notes/literature-2026.md`.** In short:
     runs of about `sqrt(log x/log log x)` consecutive non-reachers starting at a positive
     proportion of the integers, and both kinds of start in every window of relative length
     `(log x)^{-0.0375}`.
+  * The second handoff, on frozen blocks and budgets (`notes/plateau.md`, checked by me only).
+    Its examples are correct. Its parity-word count is a weaker form of Theorem 22 of
+    `notes/window-mixing.md`, and it stops at the same wall: every bound here is on a share of
+    starts, and a share bound says nothing when one start is missing. With one missing start
+    the question is the least counterexample, that is, the conjecture. A backward sieve found
+    there (the least counterexample is the least member of its own tree) excludes, for
+    example, `n = 4 mod 9`. Its Section 6 lemma on orbits without a repeated value is correct
+    and elementary.
   * The constant of Step 6 (`notes/predecessor-constant.md`, reviewed independently). It can
     be made explicit, with `log(1/c_a) = O(a^{1/A})` for every `A`. It would be polynomial in
     `a` if the limit density of Tao's Syracuse random variable were in some `L^p`, `p > 1`.
