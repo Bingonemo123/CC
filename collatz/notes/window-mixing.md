@@ -305,6 +305,32 @@ and `xi'` is not divisible by 3. Given `a_1`, `G` is a function of `(a'_[1,p-1],
 and `p - 1` is even. The first case, for `n - 1` variables, gives
 `|E( chi(X_n) G | a_1 )| <= C_A (n-1)^{-A} <= 2^A C_A n^{-A}` for every value of `a_1`. ∎
 
+*How fast the decay is, measured* (`src/syrac_fourier.py`, exact for `n <= 17`;
+`src/chi_mc.c`, Monte Carlo at the frequencies `2^j` for `n <= 40`, with `2 * 10^7` to
+`1.2 * 10^8` samples). Tao's bound `C_A n^{-A}` is the source of every rate `(log x)^{-A}` in
+this file, and its constants are not computed. For `n <= 17` the largest primitive
+coefficient `max_{3 ∤ xi} |chi_n(xi)|` is attained at a frequency `xi = +-2^j`, with `2^j` about
+`3^{0.75 n}` to `3^{0.8 n}`. There the first steps of the recursion
+`chi_n(xi) = sum_a 2^{-a} e(-u_a/3^n) chi_{n-1}(u_a mod 3^{n-1})`, `u_a = xi 2^{-a} mod 3^n`, give
+no cancellation, because the phases `e(-2^{j-a}/3^n)` are close to 1. The largest value over
+the `xi = 2^j` is
+
+| `n` | 5 | 10 | 15 | 17 | 20 | 25 | 30 | 35 | 40 |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| `max` | 0.1293 | 0.03828 | 0.01628 | 0.01251 | 0.00885 | 0.00519 | 0.00336 | 0.00212 | 0.00147 |
+| `n^2 max` | 3.23 | 3.83 | 3.66 | 3.62 | 3.54 | 3.24 | 3.02 | 2.60 | 2.35 |
+| `j/(n log2 3)` | 0.63 | 0.76 | 0.76 | 0.78 | 0.82 | 0.86 | 0.88 | 0.90 | 0.90 |
+
+(exact up to `n = 17`, then Monte Carlo with a noise of about `1.5 * 10^{-4}`). So at the
+accessible `n` the decay is close to `n^{-2}`, with a local exponent that rises slowly, from
+about 2.1 near `n = 15` to 2.6 between `n = 20` and `n = 40`. That is consistent with Tao's
+decay faster than every power, and far from exponential: there is no `theta < 1` with
+`|chi_n| <= C theta^n` in sight. For the statements here it means that the error terms
+`C_A (log x)^{-A}` are, at every height that can be computed, of the size of a small power of
+`1/log x`, which is consistent with the slow convergence seen in the measurements (for
+instance the deficit `2.4094 - 2.3927` of the octave sum at `2^20`, `2.4094 - 2.4074` at
+`2^28`); the measurements do not show that it is the cause.
+
 ## Theorem 20 (fine-scale mixing jointly with the sums)
 
 For every `A > 0` there is a constant `C_A` with the following property. Let
