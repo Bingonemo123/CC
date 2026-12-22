@@ -78,6 +78,30 @@ count of starts that reach 1 within `R` odd steps must grow when `R` is raised.
     * The same count with the power `theta` in place of the square root gives
       `min_theta log2(1 + 3^theta)/(1 + theta) = 0.9654`, at `theta = 0.40`.
 
+## A further restriction on a sole missing start
+
+The handoff's first task (its Section 7) asks for more necessary conditions on a sole missing
+start `n`. Here is one. Suppose `n` is the least counterexample. Then every member of its tree
+`P(n)` also fails to reach 1, so no member may lie below `n`. Two hypotheses supply this:
+* minimality: every integer below `n` reaches 1;
+* permanence: `n` never reaches 1, so neither does anything whose orbit passes through `n`.
+
+A member of the tree is `(2^J n - e)/3^s`. For large `n` it lies below `n` exactly when
+`2^J < 3^s`, and whether it exists depends only on `n` modulo `3^{s+1}`.
+
+* Modulo 9 this excludes `n = 2 mod 3`, through the predecessor `(2n - 1)/3`. It also excludes
+  `n = 4 mod 9`, through `(8n - 5)/9`, a predecessor of the predecessor `(4n - 1)/3`.
+* The surviving share is 0.5556 of the classes modulo 27 and 81, then 0.5432, 0.5405, 0.5368
+  and 0.5354 up to modulo `3^11` (`src/check_plateau.py`). It seems to level off near 0.53.
+  It does not tend to 0, unlike the forward sieve:
+  * a multiple of 3 has no predecessors;
+  * about 30% of the other classes have trees that stay above `n` to the depth computed.
+* The backward sieve depends on `n` modulo `3^k` and the forward sieve on `n` modulo `2^k`. So,
+  by the Chinese remainder theorem, the two shares multiply.
+
+This is elementary and probably known. It does not change the conclusion below: every sieve of
+this kind leaves classes at every modulus.
+
 ## Where the two kinds of bound meet
 
 Suppose a least counterexample `n` exists, and every integer below `n` reaches 1. Two

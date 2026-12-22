@@ -2,7 +2,7 @@
 
 Recomputes its worked examples, the constants of its Section 6, the range of its parity count
 (Section 3B), and the share of the classes modulo 2^k that the stopping-time sieve leaves for a
-sole missing start (Section 5).   Usage:  python3 src/check_plateau.py
+sole missing start (Section 5), and the backward sieve modulo 3^k (Section 7, task 1).   Usage:  python3 src/check_plateau.py
 """
 import math
 def r(n):                       # odd operations until the first visit to 1
@@ -44,3 +44,26 @@ def surv(k):
     return s
 for k in (8, 12, 16, 20):
     S = surv(k); print("k=%2d  classes mod 2^k left: %7d  share %.5f" % (k, S, S/2**k))
+
+# Section 7, task 1: the backward sieve. A least counterexample n is the least member of its tree P(n).
+# Backward sieve for a least counterexample n: no member of the backward tree P(n) may lie below n.
+# A node is y = (2^J n - e)/3^s; for large n it is below n iff 2^J < 3^s. Its residue mod 3 is fixed by n mod 3^(s+1).
+L3 = math.log2(3)
+def survives(r, b):
+    # explore nodes up to depth s <= b-1 (so that y mod 3 is determined by r mod 3^b)
+    stack = [(0, 0, r)]          # (J, s, y(r)) with y(r) = (2^J r - e)/3^s evaluated at the representative r
+    while stack:
+        J, s, y = stack.pop()
+        if s >= 1 and J < s * L3: return False
+        if s >= b - 1: continue
+        if y % 3 == 0: continue                      # multiples of 3 have no predecessors
+        j0 = 1 if y % 3 == 2 else 2                  # least admissible exponent; then j0 + 2i
+        for j in range(j0, 200, 2):
+            # prune: after this step the deficit J+j - (s+1) log2 3 must be recoverable in the remaining depth
+            if J + j - (s + 1) * L3 > (b - 2 - s) * (L3 - 1) + 1e-9: break
+            stack.append((J + j, s + 1, (2**j * y - 1) // 3))
+    return True
+for b in range(3, 10):
+    M = 3**b
+    S = sum(survives(r + M, b) for r in range(M))
+    print("backward sieve mod 3^%d: %d of %d classes survive, share %.4f" % (b, S, M, S / M))
