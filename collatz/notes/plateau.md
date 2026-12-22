@@ -107,8 +107,10 @@ this kind leaves classes at every modulus.
 Suppose a least counterexample `n` exists, and every integer below `n` reaches 1. Two
 statements then bound the set `E` of starts that never reach 1.
 
-* From below, Mazur's Theorem 1.1 (`notes/literature-2026.md`): `E` contains the predecessors
-  of `n`, so it has lower density at least `c_n > 0`. In the handoff's language, every long
+* From below, Mazur's Theorem 1.1 (`notes/literature-2026.md`). `E` contains the tree of `n`,
+  and when `3` divides `n` also the tree of `Syr(n)`, which is not divisible by 3. That
+  theorem applies to numbers not divisible by 3, so `E` has lower density at least some
+  `c_n > 0`. In the handoff's language, every long
   enough block has a share of at least about `c_n` of permanently missing starts.
 * From above, Theorem 22 with `X = 0` and `2^B = n/2`, or Corollary 65 for the tree of `n`:
   the share of `E` in `[1, 2^h)` is at most `C_A (log2 n - 1)^{-A}`.
