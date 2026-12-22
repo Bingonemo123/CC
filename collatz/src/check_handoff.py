@@ -456,11 +456,15 @@ import random as _random
 _random.seed(20261222)
 LOG23 = Fraction(math.log2(3)).limit_denominator(10**12)
 bad = 0
+bad13 = 0; lam_seen = []
 for X, levels, ws in ((1 << 16, (16, 15, 14, 13, 12, 11), (Fraction(4), Fraction(4), Fraction(4), Fraction(7, 2), Fraction(7, 2))),
                       (_random.getrandbits(40) | (1 << 39), (16, 14, 13, 12, 11, 10), (Fraction(4), Fraction(4), Fraction(7, 2), Fraction(7, 2), Fraction(3))),
                       (_random.getrandbits(300) | (1 << 299), (15, 14, 13, 12), (Fraction(4), Fraction(4), Fraction(3))),
                       ((1 << 16) + 12345, (16, 12, 9, 7), (Fraction(3), Fraction(3), Fraction(2))),
-                      (3 * (1 << 20) + 1, (14, 11, 9), (Fraction(1, 2), Fraction(1, 2)))):
+                      (3 * (1 << 20) + 1, (14, 11, 9), (Fraction(1, 2), Fraction(1, 2))),
+                      (_random.getrandbits(40) | (1 << 39), (16, 14, 12, 10, 9, 8, 7, 6),
+                       (Fraction(4), Fraction(4), Fraction(4), Fraction(3), Fraction(3), Fraction(3), Fraction(3))),
+                      ((1 << 16) + 12345, (16, 8, 6, 4), (Fraction(4), Fraction(2), Fraction(2)))):
     h = levels[0]; H = 1 << h; m = len(levels) - 1; U = Fraction(X, H)
     Y = [U * (2 << b) for b in levels]
     d = [levels[i] - levels[i + 1] for i in range(m)]
@@ -500,6 +504,7 @@ for X, levels, ws in ((1 << 16, (16, 15, 14, 13, 12, 11), (Fraction(4), Fraction
         if len(vs) > more_ones(b, Fraction(levels[i + 1] - 1) / LOG23) + 4 * more_ones(b, Fraction(b, 2) + ws[i]): bad += 1
     fails = 0; exc = [0] * m
     counts = [dict() for _ in range(m + 1)]; span = [dict() for _ in range(m + 1)]; ovals = [set() for _ in range(m + 1)]
+    sub = [dict() for _ in range(m + 1)]; badpair = [set() for _ in range(m + 1)]
     for n in range(X, X + H):
         y = n; t = 0; o = 0
         for j in range(m + 1):
@@ -510,9 +515,17 @@ for X, levels, ws in ((1 << 16, (16, 15, 14, 13, 12, 11), (Fraction(4), Fraction
                 counts[j][(y, o, t)] = counts[j].get((y, o, t), 0) + 1; ovals[j].add(o)
                 lohi = span[j].get((o, t))
                 span[j][(o, t)] = (y, y) if lohi is None else (min(lohi[0], y), max(lohi[1], y))
+                # N13: the sub-window of length 2^(h - b_j) that holds n, and where it sends the class
+                i_sub = (n - X) >> (h - levels[j])
+                sub[j][(i_sub, o, t)] = sub[j].get((i_sub, o, t), 0) + 1
+                A = Fraction(3 ** o, 2 ** t); xJ = X + (i_sub << (h - levels[j]))
+                if not (A * xJ <= y < A * xJ + 2 + kappa[j]): bad13 += 1
+                if not (2 * A * 2 ** (h - levels[j]) > 1 - rho[j]): bad13 += 1
             if j == m: break
             if (y & ((1 << levels[j]) - 1)) in V[j]:
-                fails += 1; exc[j] += 1; break
+                fails += 1; exc[j] += 1
+                if j >= 1: badpair[j].add((i_sub, o, t))
+                break
             x = y; oi = 0; ti = 0
             while x >= Y[j + 1]:
                 if x & 1: oi += 1; x = (3 * x + 1) // 2
@@ -534,6 +547,14 @@ for X, levels, ws in ((1 << 16, (16, 15, 14, 13, 12, 11), (Fraction(4), Fraction
             term = pairs * len(V[j]) * (Jlen / (1 << levels[j]) + 1) * per
             if exc[j] > term: bad += 1
             rhs += term
+            # N13 (Proposition 16): the same count through sub-windows
+            Msub = 1 << (h - levels[j])
+            lam = Fraction(max(sub[j].values() or [0]), Msub)
+            npairs = pairs * len(V[j]) * (Jlen / (1 << levels[j]) + 1) * (2 * (kappa[j] + 2) / (1 - rho[j]) + 1)
+            if len(badpair[j]) > npairs: bad13 += 1
+            if exc[j] > npairs * lam * Msub: bad13 += 1
+            if exc[j] > sum(sub[j][k] for k in badpair[j]): bad13 += 1
+            if sub[j]: lam_seen.append((h, levels[j], float(lam)))
     if fails > rhs: bad += 1
     j = m
     print("   X ~ 2^%.1f, levels %s: failures %d of %d; at the last level %d landing points in %d classes (o, t), longest class %d (bound %.1f), largest multiplicity %d (bound %.1f)"
@@ -541,5 +562,48 @@ for X, levels, ws in ((1 << 16, (16, 15, 14, 13, 12, 11), (Fraction(4), Fraction
              max([hi - lo for lo, hi in span[j].values()] or [0]), float((Fraction(2 << levels[j]) + kappa[j]) / (1 - rho[j])),
              max(list(counts[j].values()) or [0]), float(kappa[j] * Fraction(2) ** (h - levels[j]) / (1 - rho[j]) + 1)))
 check("N11 short windows: stage bookkeeping, class intervals, landing points, count of failures", bad == 0)
+
+# N13. The count through sub-windows (Proposition 16 of notes/first-passage.md), on the
+#      configurations of N11.  For a stage j the window is cut into the 2^(b_j) sub-windows of
+#      length 2^(h - b_j).  Checked: the good starts of one sub-window and one pair (o, t) land
+#      in [A x_J, A x_J + 2 + kappa_j), A = 3^o/2^t, x_J the left end; A 2^(h - b_j) >
+#      (1 - rho_j)/2; the number of (sub-window, pair) that hold a failing start, and the number
+#      of failing starts, are at most the bounds of the proposition with lambda_j the largest
+#      share of a sub-window that one pair holds.
+print("   largest share of a sub-window in one class (h, b_j, lambda_j): "
+      + ", ".join("(%d, %d, %.3f)" % v for v in lam_seen))
+check("N13 count through sub-windows: landing set of a sub-window, bad pairs, failures", bad13 == 0 and len(lam_seen) > 0)
+
+# N12. Exact form of a leg (Proposition 15 of notes/first-passage.md).  I = [a, a + 2^j 3^E L).
+#      (i) every pair (parity word of length j, residue xi modulo 3^E) occurs for exactly L
+#      integers of I;  (ii) for such a pair the values T^j(x) are the L terms of a progression
+#      of difference 3^(o+E), o the number of ones of the word;  (iii) their common residue
+#      modulo 3^(o+E) is 2^(-j) (c_w + 3^o xi), where T^j(x) = (3^o x + c_w)/2^j.
+bad = 0
+_random.seed(7)
+for trial in range(40):
+    j = _random.randint(1, 9); E = _random.randint(0, 3); L = _random.randint(1, 4)
+    a = _random.randint(0, 10 ** _random.randint(1, 12))
+    groups = {}
+    for x in range(a, a + (1 << j) * 3 ** E * L):
+        y = x; w = []
+        for s_ in range(j):
+            w.append(y & 1)
+            y = (3 * y + 1) // 2 if y & 1 else y // 2
+        groups.setdefault((tuple(w), x % 3 ** E), []).append(y)
+    if len(groups) != (1 << j) * 3 ** E: bad += 1
+    for (w, xi), vals in groups.items():
+        o = sum(w)
+        # c_w from the word: T^j(x) = (3^o x + c_w) / 2^j
+        c = 0; seen = 0
+        for s_ in range(j):
+            if w[s_]:
+                seen += 1
+                c += 3 ** (o - seen) * 2 ** s_
+        mod = 3 ** (o + E)
+        if len(vals) != L: bad += 1
+        if any(vals[i + 1] - vals[i] != mod for i in range(len(vals) - 1)): bad += 1
+        if (vals[0] * 2 ** j - (c + 3 ** o * xi)) % mod != 0: bad += 1
+check("N12 a leg maps interval-uniform x residue law mod 3^E exactly to the same form mod 3^(E+o)", bad == 0)
 
 sys.exit(0 if ok else 1)

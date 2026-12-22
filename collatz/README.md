@@ -26,10 +26,20 @@ average `E_i` of Section 4.
   machine-checked in its finite parts and independently re-checked.
 * The same count works for any window `[X, X + H)`, however large `X` is: almost all of its
   members come down by the factor `H`, to `(X/H)(log H)^p`, and on the way the whole window
-  funnels through polylogarithmically many integers (Corollary 13; on exact data `2^20`
-  consecutive 200-bit starts land on about 6600 integers, half of them on 630). For the
+  funnels through polylogarithmically many integers (Corollary 13). The bound beats plain
+  parity counting for windows of about `2^650` integers and more; on exact data the effect is already there
+  at sizes where the theorem says nothing (`2^20` consecutive 200-bit starts land on about
+  6600 integers, half of them on 630). For the
   handoff this says that the odd-step counts of a window of length `L` at height `x` are
   governed by a few thousand values at height `x/L`.
+* The factor `sqrt(log n)` that fixes the exponent `9.99` is identified exactly
+  (Proposition 16, Corollary 17 of `notes/first-passage.md`): it is a local bound for the
+  odd-step count of a window at its floor. If no pair (odd steps, ticks) holds more than
+  `C/k^alpha` of a window of length `2^k`, the exponent becomes `(1/2 - alpha)/0.05`, and for
+  `alpha = 1/2` the height becomes a power of `log log n`. The hypothesis is not proved; on
+  windows up to `2^20` the largest share is about `0.35/sqrt(k)`. A bound `O(1/sqrt(k))` for
+  the probability that two members of a window reach its floor synchronously would give
+  `alpha = 1/4` and the exponent `5.0`.
 * **The descent theorem for full blocks is not new.** A search in December 2026 found it in a 2026 preprint with the
   same exponent, together with stronger claims (natural density for any threshold; positive
   lower density of the tree of 1; sharp coalescence of pairs). `notes/literature-2026.md`
@@ -60,6 +70,8 @@ Nothing here proves or disproves the Collatz conjecture.
 | `src/descent_bound2.py` | the same for the refined Theorem 8, levels chosen stage by stage |
 | `src/branch_corr.py` | dependence between the two feeds of a branch point, by residue mod 9 |
 | `src/funnel.py` | where the starts of a short window land (Corollary 13) |
+| `src/coalesce.py` | distinct values of a window at each depth of descent, and the probability of a common value |
+| `src/subwindow.py` | largest share of a sub-window held by one pair (odd steps, ticks) at its floor (Proposition 16) |
 | `src/syracuse_mix.py`, `src/syracuse_sum.py` | exact Syracuse laws modulo `3^n` and their fine-scale oscillation |
 | `src/neg_descent.py` | mirror-map windows relabelled by descent |
 | `src/analyze_win.py`, `src/analyze_neg.py`, `src/flux_law.py` | band averages from window files |
@@ -84,6 +96,8 @@ Nothing here proves or disproves the Collatz conjecture.
     python3 src/descent_bound2.py 10000 0 # the same, asking only for a bound below the block size
     python3 src/descent_bound2.py 10000 -10 --window   # Theorem 12 for any 2^10000 consecutive integers
     python3 src/funnel.py 200 20 6        # 2^20 consecutive 200-bit starts land on about 6600 integers
+    python3 src/coalesce.py 300 18 7      # how a window coalesces, depth by depth
+    python3 src/subwindow.py 40 20 4      # largest share of one pair (odd steps, ticks) in a sub-window
     python3 src/syracuse_mix.py 13        # Syracuse law modulo 3^n: density, second moment, oscillation
 
 A window file has one line per window: the odd-step counts of `D`, `2D`, `3D` as `count:members`

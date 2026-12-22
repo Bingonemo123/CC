@@ -30,6 +30,10 @@ For the handoff's windows `D = [x, x + L)` this is an exact reduction: outside `
 `r(n) = o(n) + r(y(n))` with `y(n)` one of about `(log L)^{10.5}` integers at height `x/L`
 and `o(n)` within `O(sqrt(log L loglog L))` of `2.41 log2 L`. It does not estimate `r`; it says
 how little of a window's information survives the first `log2 L` binary digits of descent.
+Like every bound of that note it is asymptotic: with exact tails it beats plain parity
+counting from windows of about `2^650` integers. The handoff's windows (`L = 64` to `4096` in the data of §3) are
+far below that; there the funnel is an observed fact (`src/funnel.py`, `src/coalesce.py`), not
+a consequence of the corollary.
 
 A literature search then showed that the descent theorem for full blocks **is not new**: it is in a preprint
 of 2026 with the same critical exponent, and stronger statements (natural density for any
@@ -471,7 +475,16 @@ sits at the bottom of the recursion.
    (measured 3.03). `notes/first-passage.md` explains why neither yields to counting: the
    second moment of predecessor counts is exactly critical (`1/4 + 3/4 = 1`), and both need
    equidistribution of ticks beyond the `K` binary digits of the start, which in Tao's proof
-   comes from 3-adic mixing.
+   comes from 3-adic mixing. The target is now exact (Proposition 16 and Corollary 17 there):
+   a local bound for the odd-step count. If no pair (odd steps, ticks) holds more than
+   `C/k^alpha` of a window of length `2^k` at the moment the window reaches its floor, the
+   exponent `9.99` becomes `(1/2 - alpha)/0.05`, and for `alpha = 1/2` the height becomes a
+   power of `log log n`. The pair form of this, which is the handoff's own kind of statement
+   with the inequality reversed, is: two random members of a window reach its floor with the
+   same number of odd steps and ticks with probability `O(1/sqrt(k))`. It would give
+   `alpha = 1/4` and the exponent `5.0`. Measured up to `k = 20` the probability is about
+   `0.13/sqrt(k)` (`src/subwindow.py`). Neither statement is proved; the pair chain is exact
+   for `k` ticks and the floor is reached after about `4.8 k`.
 8. Do not expect density one for the tree of 1 from any of this. Every bound has the form
    (power of `K`) x `Z^(-0.05)` at height `Z`, and with `Z = 2^71` that exceeds 1.
 
