@@ -175,10 +175,17 @@ and `notes/literature-2026.md`.** In short:
   interval `[A, 4A/3)`. With Mazur's positive density of the tree of 1 and the rate of
   Theorem 43 of `notes/window-mixing.md`, every interval `[X, X + X (log X)^{-0.0375})`
   contains one for large `X`, and if some integer does not reach 1, also one that does not
-  (`notes/pair-chain.md`, Corollary 8). Nothing here closes the distance between
+  (`notes/pair-chain.md`, Corollary 8; for the tree of 1 this beats the trivial witness
+  `2^j m`, `m < 2^71`, only for `log X > 2^1862`). Nothing here closes the distance between
   `x (log x)^{-0.0375}` and `sqrt(log x)`.
   These statements hold for every closed set, also for the map `3n - 1`, which has three
   known cycles, so they say how two trees would have to lie, not that there is only one.
+  The same holds on the positive half-line: `3x + 1` on the positive rationals with
+  denominator `k` is `n -> (3n + k)/2`, its offsets are `k` times those of `3n + 1`, and 13
+  of the 21 odd `k <= 61` prime to 3 have two to nine basins of positive density
+  (`notes/findings.md`, section 4.3; `src/basins_3npk.c`). What an argument insensitive to
+  `k` can still aim at is the absence of unbounded orbits; the absence of a second cycle is
+  a Diophantine statement that depends on `k`.
 * **The descent theorem for full blocks is not new.** A search in December 2026 found it in a 2026 preprint with the
   same exponent, together with stronger claims (natural density for any threshold; positive
   lower density of the tree of 1; sharp coalescence of pairs). `notes/literature-2026.md`

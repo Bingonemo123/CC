@@ -752,6 +752,13 @@ Remarks.
   What Corollary 6 (d) needs is a start that reaches 1 in every window of length
   `o( sqrt(log X/log log X) )`. Between `X (log X)^{-0.0375}` and `sqrt(log X)` nothing is
   proved here.
+* *Against the verification.* Every integer below `2^71` reaches 1, so every number
+  `2^j m` with `2^70 <= m < 2^71` does, and these numbers leave relative gaps of at most
+  `2^{-70}`: every `[X, X (1 + 2^{-70}))` with `X >= 2^70` contains a start that reaches 1, with
+  no threshold. (b) is better than this only where `(log X)^{-eta} < 2^{-70}`, that is for
+  `log X > 2^{70/eta}`, more than `2^{1862}` for every admissible `eta`. Its content is
+  asymptotic, and it is (c), which also applies to the starts that do not reach 1, for
+  which nothing like the trivial witness exists.
 * *What a second tree would look like.* If a positive integer does not reach 1, then at
   every large height `x` the starts that reach 1 and those that do not are both present in
   every window of length `x (log x)^{-0.0375}` ((c)); outside a proportion

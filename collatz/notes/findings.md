@@ -143,8 +143,9 @@ it to windows. Given those three statements it proves:
   block by its density (Lemma 56) and the density relation run downwards for sets that
   are invariant only below a threshold, with the martingale `2^{Lambda_k}` of the walk
   (Lemma 57). Whether `d(D) = 0` is not known; if predecessor sets have positive lower
-  density, as Mazur's preprint states (read; it rests on an earlier paper of his that was
-  not read), `d(D) = 0` holds exactly when no orbit is
+  density, as Mazur's preprint states (read; it rests on an earlier paper of his, also
+  read, with its counting steps and arithmetic checked but not every estimate), `d(D) = 0`
+  holds exactly when no orbit is
   unbounded. Measured: real orbits return from a
   factor `2^beta` below with frequency `0.6 * 2^{-beta}` to `0.7 * 2^{-beta}` (`src/returns.py`).
 - **Every invariant set of bounded orbits has, in the limit, its share of every octave**
@@ -185,7 +186,8 @@ it to windows. Given those three statements it proves:
   such start in every `[A, 4A/3)`; with Mazur's positive density of the tree of 1 and the
   rate of Theorem 43 of `notes/window-mixing.md` there is one in every
   `[X, X + X (log X)^{-0.0375})` for large `X`, and if some integer does not reach 1, also one
-  that does not (Corollary 8 of `notes/pair-chain.md`). All of this holds for every closed set, and for
+  that does not (Corollary 8 of `notes/pair-chain.md`; for the tree of 1 alone the numbers
+  `2^j m`, `m < 2^71`, give more below `log X = 2^1862`). All of this holds for every closed set, and for
   `3n - 1` too, so it says how two trees would lie, not that there is one.
 
 None of this bounds `d_1` from below. (Mazur's preprint on convergence in logarithmic time, read
@@ -530,6 +532,39 @@ uses the one fact the mirror tree lacks: on the positive side **every** start be
 verified bound is a hit. With that fact "hit" means "the trajectory has come down below the
 bound", "late" becomes a statement about descent times, and both half-lines behave alike. That
 is the setting of Terras, Korec and Tao, and its obstacle is the one in §5.
+
+*Positive rationals.* The mirror map is not the only test, and the sign is not what matters.
+For odd `k` prime to 3, `x -> x/2` or `(3x + 1)/2` on the positive rationals with denominator
+`k` is the map `T_k(n) = n/2` or `(3n + k)/2` on the positive integers prime to `k`, through
+`x = n/k` (Lagarias, *The set of rational cycles for the 3x+1 problem*, Acta Arith. 56 (1990),
+quoted from memory, studies its cycles). The `n`-step offset of `T_k` is `k` times that of
+`T`, so Tao's mixing modulo powers of 3 holds for `T_k` as it stands, and the density
+statements of `notes/window-mixing.md` should hold with the same proofs, since `+1` enters
+them only through the offset (not checked line by line); the pair chain and Mazur's
+theorems were not checked for `T_k`. Census of all `n <= 5 * 10^6` prime to `k`
+(`src/basins_3npk.c`), shares of the basins by the least member of their cycle:
+
+| `k` | cycles | shares | least `n` outside the basin of 1 |
+|---|---|---|---|
+| 5 | 5 | 0.176, 0.622, 0.116, 0.041, 0.046 (cycles from 1, 19, 23, 187, 347) | 3 |
+| 11 | 2 | 0.217, 0.783 (from 1, 13) | 3 |
+| 13 | 9 | 0.517 (from 1), eight more between 0.015 and 0.273 | 19 |
+| 61 | 2 | 0.950, 0.050 (from 1, 235) | 175 |
+| 7, 19, 31, 41, 43, 49, 53 | 1 | 1 | none below `5 * 10^6` |
+
+Among the 21 admissible `k <= 61` (`k = 1` included), 13 have more than one basin at this
+range; every basin found has a share of at least 0.003, which changes by less than 0.004
+between the ranges `2 * 10^5` and `5 * 10^6`; and in every case the least start outside the
+basin of 1 is below `3k`. So on the positive
+half-line, with the same mixing, several trees of positive density are the common case; the
+integers (`k = 1`) differ from these maps only in the archimedean term `+1` against `+k`,
+that is, in what happens at heights of order `k`. An argument that is insensitive to the
+value of `k` (all of `notes/window-mixing.md`, Corollaries 4, 7 and 8 of
+`notes/pair-chain.md` read with `T_k`) cannot show that there is only one tree. What it can
+still aim at is the part of the conjecture that is expected for every `k`: that no orbit is
+unbounded, which by Corollary 59 of `notes/window-mixing.md` is the octave law, given
+Mazur's theorem. The rest, that there is no second cycle, is a Diophantine statement about
+`2^K - 3^k` and depends on `k`.
 
 **4.4 Why the gap is exactly `(ln i)^2`.** Write a start as `n = 2^t a + b`. The first `t`
 ticks depend on `b` alone and send the class of `b` affinely onto a class modulo `3^o`:
