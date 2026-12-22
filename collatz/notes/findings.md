@@ -162,7 +162,16 @@ it to windows. Given those three statements it proves:
   takes one given value modulo `3^n`. Tao's mixing (and everything here built on it) bounds
   the offset modulo `3^n` in total variation, with an error far above the main term `3^{-n}`
   of a single value, and so gives no upper bound for `mu(a)` at all. The same holds for
-  every map `3n + k` (section 4.3).
+  every map `3n + k` (section 4.3). A second route meets the same wall. By Tao's theorem in
+  natural density almost every orbit passes below `y 2^{-beta}`, and an orbit in `D` then
+  comes back above `y`; so `d(D)` is at most `o(1)` plus the density `R(y, beta)` of the
+  starts whose orbit returns from below `y 2^{-beta}` to above `y`. For the random walk the
+  return has probability about `2^{-beta}`, and `R(y, beta) <= C 2^{-beta} + o(1)` would give
+  `d(D) = 0`. But `D` is invariant, so the passage point is in `D` exactly when the start
+  is, and `R(y, beta) >= d(D)` identically: the bound returns `d(D)` itself. Every argument
+  that sees `D` only as an invariant set of some density has this defect; Theorem 58 there
+  avoids it for bounded orbits because boundedness is a property of the orbit's height,
+  not of its density.
 - **Every invariant set of bounded orbits has, in the limit, its share of every octave**
   (Proposition 60, Lemma 61, Theorem 62, Corollary 63; eleventh review: no error, one gap
   between the results and their summaries, repaired). It uses the pair estimate of the
