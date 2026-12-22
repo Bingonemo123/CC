@@ -1,6 +1,9 @@
 # The plateau handoff, compared with this repository
 
-**Status.** This note is a comparison, not new mathematics. It covers the handoff
+**Status.** This note is mostly a comparison. Its two additions are elementary: a backward
+sieve on a sole missing start, and the exponent 0.9500 in place of 0.9667 in the handoff's
+Section 6. A quick search did not find either in the literature, but I would not call them
+new. It covers the handoff
 *Collatz research handoff: Can an incomplete block stay unchanged forever?* (22 December 2026).
 That handoff freezes a block `B = [a, b]` and a budget `R` of odd steps. It asks whether the
 count of starts that reach 1 within `R` odd steps must grow when `R` is raised.
