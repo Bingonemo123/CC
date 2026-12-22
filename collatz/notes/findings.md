@@ -1,0 +1,427 @@
+# The band average of Section 4: what it measures and why the missing factor is not there
+
+This note reports work on the "first priority" of the handoff (*Collatz research handoff —
+Counting by odd steps with unrestricted trajectory height*, Section 7): the average `E_i` of
+Section 4, at one fixed old resolution, with gains and losses kept together inside each window.
+
+Status in one paragraph. The finite identities of the handoff are correct (checked by brute
+force). The missing estimate `E_i <= M / (sqrt(i) (ln i)^2)` is **not proved here, and the
+evidence is that it cannot be proved in its present form**: measured on exact window data up to
+65536-bit starts, the band average equals a constant times the probability that the odd-step
+count *equals* the budget, `E_i(R, R+2) ~ 4.3 * P(r = R)`. The factor `(ln i)^2` is therefore
+available only when the budget sits where almost every start of the level has already been
+found, which is the statement the argument is meant to deliver. In the mirror map `3n - 1`,
+where three basins coexist and the conclusion is false, the same average with true fates stays
+at `0.23 / sqrt(i)`; every ingredient of the present method is blind to the sign. What is
+missing is not a logarithm but an input that tells the two maps apart.
+
+Everything below is marked as **exact** (proved or brute-force checked), **measured**
+(Monte Carlo with exact arithmetic), or **heuristic**.
+
+Notation follows the handoff: `r(n)` is the number of odd steps before the first visit to 1,
+`f_R(n) = 1[r(n) <= R]`, `C_R(D)` the number of hits in `D`, and for `D = [x, x+L)` the windows
+`2D = [2x, 2x+2L)`, `3D = [3x, 3x+3L)`. `T` is the shortcut map (`n/2` or `(3n+1)/2`); one
+application is a *tick*. A start with `K` bits lies in half-level `i ~ 2K`.
+
+---
+
+## 1. What was checked exactly
+
+`src/check_handoff.py` (all pass):
+
+| Handoff | Claim | Result |
+|---|---|---|
+| §1 | table for `D = [8,10)` at budgets 1, 2, 3 | (1,1,0), (1,1,2), (1,2,2) |
+| §2 | cumulative counts at cutoff 10, budgets 0..6 | 4, 6, 8, 8, 8, 9, 10 |
+| §2 | `X = 100, R = 5`: 47 misses = 6 late + 41 timely with missed landing | confirmed |
+| §2 | first descent of 7 is to 5 after four odd steps | confirmed |
+| §5 | `f_R(2n) = f_R(n)`, `f_R(2n+1) = f_{R-1}(3n+2)` | confirmed |
+| §5 | signed identity, monotone third term, loss table | confirmed |
+| §5 | `e_{R,R}(a) = f_R(8a)(1 - f_{R+1}(8a+1))` | confirmed |
+| §3 | a predecessor of `f` in every `[A, 4A/3)` once `A >= 64 f` | confirmed on a finite range |
+| §7 | greedy branch from 5: 5, 13, 17, 11, 7, 37 | confirmed |
+
+The window engine (`src/big.h`, `src/win.c`) computes `r` for every member of `D`, `2D`, `3D`
+with multi-limb integers and no height restriction. `src/check_win.py` regenerates the same
+windows in Python and compares all records (both maps, 40 to 2000 bits): identical.
+
+Not checked: Steps 2 to 5 of Section 6 and the drafts they cite (the `.md` files are not in
+this repository), and the external density result of Step 6 (see §7 below).
+
+---
+
+## 2. Exact structure
+
+### 2.1 Where the demand sits
+
+**Exact.** For every window and all budgets `S >= R - 1`,
+
+    C_R(D) + C_R(2D) - C_S(3D)
+        = sum over n in D of  [ f_R(n) - f_S(3n) ] + [ f_R(n) - f_S(3n+1) ]
+                              - [ f_S(3n+2) - f_{R-1}(3n+2) ].
+
+The last bracket is a credit. Each unit of demand sits on one *comparison edge* `n -> 3n` or
+`n -> 3n+1`. By the handoff's table both edges reduce to the neighbour pair `(8a, 8a+1)`:
+`r(8a) = r(a)` and `r(8a+1) = 1 + r(6a+1)`. If the trajectories of `8a` and `8a+1` meet with the
+same tick count and the same number of odd steps, then `r(6a+1) = r(a) - 1` and the edge costs
+nothing at any `S >= R - 1`. So the new hits a window requires in `3D` are counted exactly by
+its comparison edges whose two ends have **not** met, whose lower end is a hit at `R` and whose
+upper end is not yet a hit at `S`, less the gains (edges the other way round, and the credit).
+A window all of whose edges have met requires none.
+
+### 2.2 The pair chain
+
+Take two shortcut trajectories and write, at a given tick, `u` for the one with fewer odd steps
+so far, `v` for the other, `J >= 0` for the difference of the odd-step counts and
+`g = v - 3^J u`. One tick acts on `(J, g)` as follows.
+
+| `g` | parity of `u` | new `J` | new `g` |
+|---|---|---|---|
+| even | even | `J` | `g/2` |
+| even | odd | `J` | `(3g + 1 - 3^J)/2` |
+| odd | even | `J + 1` | `(3g + 1)/2` |
+| odd | odd, `J >= 1` | `J - 1` | `(g - 3^(J-1))/2` |
+| odd | odd, `J = 0` | `1` (roles swap) | `(1 - 3g)/2` |
+
+**Exact** (checked against direct iteration, check N2):
+
+1. `(J, g)` depends on `u` only through its parity, so for a start `n` drawn uniformly from any
+   `2^T` consecutive integers the chain for the pair `(n, n+h)` during the first `T` ticks is
+   driven by `T` independent fair bits. Nothing is being modelled in that range.
+2. `J` moves exactly at the ticks where `g` is odd, and then goes up or down according to a
+   fresh fair bit. Read at its moving times, `J` is a simple symmetric random walk.
+3. The two trajectories meet synchronously exactly when the chain steps from `J = 1` to
+   `J = 0` out of `g = 1`. In particular a meeting needs a return of the walk to 0.
+
+**Theorem 1 (floor for synchronous meeting; exact).** Let `h` be odd, `T >= 2`,
+`m = floor(T/2)`. Among any `2^T` consecutive positive integers `n`, the proportion for which
+the trajectories of `n` and `n + h` have not met synchronously within `T` ticks is at least
+
+    binom(2m, m) / 4^m  >=  1 / (2 sqrt(m)),      asymptotically  0.80 / sqrt(T).
+
+*Proof.* `g = h` is odd at tick 0, so the walk leaves 0 at once. By point 3 a meeting needs a
+return to 0, the walk makes at most `T` moves in `T` ticks, and a simple random walk avoids 0
+during its first `2m` steps with probability `binom(2m, m)/4^m`. ∎
+
+For even `h = 2^k h'` the first `k` ticks are spent halving and the same bound holds with
+`T - k`. Check N3 confirms the inequality on full residue systems for `T` up to 18.
+
+So the order `1/sqrt(ln N)` of the handoff's pair estimate is the true order of what
+synchronous meeting inside the exact range can give. **No sharpening of Step 1 can supply a
+power of `ln i`.**
+
+**Measured** (`bin/chain`, exact big-integer chain, 4·10^5 samples):
+
+| pair | `sqrt(t) * P(not met by t)` at `t` = 4096, 16384, 65536 |
+|---|---|
+| `(n, n+1)` | 10.30, 10.95, 11.04 |
+| `(n, n+3)` | 14.8 at 16384 |
+| edge `(n, 3n)` | 13.6 at 16384 |
+| edge `(n, 3n+1)` | 8.2 at 16384 |
+
+`J` moves on half of the ticks. Among pairs that have not met, the sign of `J` is balanced for
+`(n, n+1)`, and `E|J| ~ 0.83 sqrt(t)`. For 64-bit starts the direct count (`bin/pair`) gives
+`P(r(n) != r(n+1))` = 0.62, 0.52, 0.48, 0.45, 0.43, 0.42, 0.40 at `n ~ 2^10, 2^18, ..., 2^58`,
+which fits `1/(1 + 0.09 sqrt(ticks))` with `ticks ~ 4.82 log2 n`, the same constant.
+
+**Why the matching upper bound holds (outline, not a full proof here).** The handoff cites
+`synchronized.md` for it. The three facts one needs are visible in the table. (a) Every tick
+multiplies `|g|` by about `1/2` or `3/2` with equal probability and adds a term of size at most
+`3^J`, while a move of `J` changes `3^J` by a factor 3 in a fair direction; hence
+`log(|g| + 3^J) - J log 3` has drift `log(sqrt(3)/2) < 0` whenever it is large, and `|g| / 3^J`
+is tight after a burn-in of order `ln h` ticks (this is the source of `1 + ln h`). (b) From any
+state a meeting can be steered: halve `g` until it is odd, step `J` down, repeat until `J <= 1`;
+then alternate "up from 0" and "halve at 1 until odd, step down", which replaces an odd `g` at
+`J = 0` by at most `(3|g| + 3)/4`, until `|g| <= 3`, from where a short explicit path reaches
+`g = 1` at `J = 1` and meets (for instance `(0,1) -> (1,2) -> (1,1) -> met`). The path has
+length `O(J + log|g| + 1)`, so every visit of the walk to `{0, 1}` with `|g|` bounded meets with
+probability bounded below. (c) A simple random walk makes fewer than `k` visits to 0 in `N`
+steps with probability `O(k / sqrt(N))`.
+
+### 2.3 Neighbour differences move between scales without error
+
+**Exact** (check N1). With `Delta(n) = r(n+1) - r(n)`, for all `k >= 1`:
+
+    Delta(4k+1) = Delta(3k+1),      Delta(4k+2) = Delta(6k+4),      Delta(8k+4) = 0,
+    Delta(8k)   = 1 + r(6k+1) - r(k).
+
+The set where neighbours disagree is carried exactly from scale `4X` to `3X` on one residue
+class and to `6X` on another, never appears on `4 mod 8`, and on `0 mod 8` is the edge of §2.1.
+These relations hold verbatim for eventual fates and (with the obvious sign changes) for
+`3n - 1`.
+
+### 2.4 Shell densities are harmonic for the Collatz log-walk
+
+**Exact given the pair estimate.** Let `B` be any set with `n in B <=> T(n) in B` (a union of
+trees) and `d(X) = #(B ∩ [X, 2X)) / X`. Even members of `[2X, 4X)` are doubles of members of
+`[X, 2X)`; odd members `2m + 1` correspond to members `3m + 2` of `[3X, 6X)`, that is, to the
+residue class 2 mod 3 there. Neighbours share their fate outside a set of relative size
+`O(1/sqrt(ln X))`, so that class carries a third of the shell up to the same error, and
+
+    d(2X) = ( d(X) + d(3X) ) / 2 + O( 1 / sqrt(ln X) ).
+
+In `u = ln X` this says that `d` at `u + ln 2` is the mean of its values one step of the walk
+"`-ln 2` or `+ln(3/2)`, each with probability 1/2" away. Iterating `m` steps, `d` at one scale
+is a Gaussian average of `d` over scales `0.144 m` lower with spread `0.55 sqrt(m)`, up to an
+error `O(m / sqrt(ln X))`. Taking `m` a little below `sqrt(ln X)` suggests (**sketch**, not
+written out) that shell densities of any tree vary slowly: they cannot change by a fixed amount
+over multiplicative ranges shorter than `exp((ln X)^(1/4 - eps))`.
+
+This is all the soft information there is, and it does not force a 0–1 law. A density
+`d = 1/2 + 1/2 sin(sqrt(ln X))` satisfies the relation within the stated error, and so does
+every constant, such as the value 0.3257 of the tree of 1 in the mirror map.
+
+---
+
+## 3. Measurements of the band average
+
+Setup. For `K` between 64 and 65536, windows `D = [x, x+L)` with `x` uniform among `K`-bit
+integers and `L` = 16, 64, 256; 200000 windows per cell (100000 at `K` = 65536). For each window
+the odd-step count of every member of `D`, `2D`, `3D` is computed exactly, and from these
+
+    E(R, S) = mean over windows of  1[p_R(D) in J] * [C_R(D) + C_R(2D) - C_S(3D)]_+ / L
+
+is evaluated for **every** budget `R` and a ladder of `S - R`. Here `i = 2K`. The handoff takes
+`log2 L` between `w = k^(1/4)` and `2w`, which is 9 to 19 at `K` = 4096; `L` = 64 and 256 are
+in or near that range. Tables: `results/*.tsv`; scripts: `src/summarize.py`, `src/flux_law.py`.
+
+### 3.1 Bulk budgets, bounded response
+
+`sqrt(i) * E(R, R+2)` with `R` the median of `r` at that height, `L` = 64:
+
+| `K` | band [0.49, 0.51] | band [0.4, 0.6] | band [0.25, 0.75] | P(window pure) |
+|---|---|---|---|---|
+| 64 | 0.023 | 0.306 | 0.745 | 0.003 |
+| 256 | 0.028 | 0.350 | — | 0.088 |
+| 1024 | 0.030 | 0.397 | — | 0.354 |
+| 4096 | 0.034 | 0.425 | 1.053 | 0.628 |
+| 16384 | 0.033 | 0.462 | 1.137 | 0.806 |
+
+The product `sqrt(i) * E` does not decrease; it creeps upward. If the missing estimate held at
+these budgets, the column would fall like `1/(ln i)^2`, by a factor 4.6 between the first and
+last row.
+
+The supremum over all budgets is within a few percent of the median value.
+
+### 3.2 How much response is needed
+
+Same windows, `R` at the median, band [0.4, 0.6]. `Delta_half` is the `S - R` at which the
+average halves; `Delta_star` the `S - R` at which it falls below `E(R, R+2) / (ln i)^2`.
+
+| `K` | sd of `r` | `Delta_half / sqrt(K)` | `Delta_star / sqrt(K)` |
+|---|---|---|---|
+| 256 | 84 | 2.9 | 13.5 |
+| 1024 | 169 | 3.9 | 15.2 |
+| 4096 | 338 | 4.4 | 15.5 |
+| 16384 | 678 | 4.7 | 15.9 |
+
+Raising the new budget by any bounded amount changes nothing (`E(R, R+4)/E(R, R) > 0.99` from
+`K` = 4096 on). The shortfall disappears only when `S - R` exceeds about `16 sqrt(K)`, three
+standard deviations of `r`.
+
+The reason is visible window by window. A window in the band is split between two lineages
+(groups of members that have met) with odd-step counts `r_low < r_high`; it is in the band
+exactly for `R` in `[r_low, r_high)`, and the demand is met exactly when `S >= r_high - 1`. For
+two trajectories that have not met, `v ~ 3^J u`, and the one ahead by `J` odd steps needs about
+`4.82 |J|` more of them, so `r_high - r_low ~ 4.82 |J|` with `|J|` of order `sqrt(ticks)`. The
+measured mean gap is `8.9 sqrt(K)` at `K` = 16384.
+
+### 3.3 Dependence on the budget: the band average is the density of `r`
+
+For each budget `R` compare `E(R, R+2)` with `rho(R) = P(r(n) = R)` at that height
+(`src/flux_law.py`, `K` = 16384, `L` = 64, band [0.4, 0.6]; `z` is `R` in standard deviations
+from the mean):
+
+| `z` | −2.25 | −1.25 | −0.25 | 0.25 | 1.25 | 2.25 | 3.25 |
+|---|---|---|---|---|---|---|---|
+| `E / rho` | 4.5 | 4.3 | 4.4 | 4.3 | 4.2 | 3.7 | 4.0 |
+| late fraction `P(r > R)` | 0.989 | 0.894 | 0.597 | 0.400 | 0.106 | 0.013 | 0.0007 |
+| `sqrt(i) * E` | 0.039 | 0.211 | 0.449 | 0.440 | 0.203 | 0.034 | 0.0028 |
+
+**Measured law.** `E_i(R, R+2) ~ kappa * P(r = R)` with `kappa ~ 4.3` across six standard
+deviations, hence `sum over R of E_i(R, R+2) ~ kappa`: summed over all budgets the band average
+is a constant, 3.6 at `K` = 1024 and 4.3 at `K` = 16384. Being split is independent of where the
+split lies: the chance `~ c sqrt(log L / K)` that a window is split times the gap `~ sqrt(K)`
+is of order one.
+
+### 3.4 Dependence on the window length
+
+At `K` = 1024, median budget, band [0.4, 0.6]: `sqrt(i) * E` = 0.41, 0.40, 0.35, 0.30, 0.32 for
+`L` = 16, 64, 256, 1024, 4096. The mean shortfall of a window in the band falls like
+`0.28 / sqrt(log2 L)` while the chance of being in the band rises like `sqrt(log2 L)`. This is
+the handoff's remark that the two factors trade exactly; the data show that the trade is an
+equality, not only a bound.
+
+### 3.5 The mirror map
+
+`3n - 1` on the positive integers has the cycles through 1, 5 and 17, with basins of density
+0.326, 0.325, 0.349 at every height tested. Fates are known exactly, so budgets can be taken
+infinite. `sqrt(i) * E` for the basin of 1 (`E+`) and for its complement (`E-`), `L` = 64, band
+[0.4, 0.6]:
+
+| `K` | `sqrt(i) E+` | `sqrt(i) E-` | P(window pure) |
+|---|---|---|---|
+| 64 | 0.177 | 0.121 | 0.041 |
+| 1024 | 0.227 | 0.214 | 0.533 |
+| 4096 | 0.230 | 0.212 | 0.748 |
+| 16384 | 0.233 | 0.234 | 0.871 |
+
+Both signs sit at `0.23 / sqrt(i)` and do not decay. The pair chain, the identities of
+Sections 1 and 5 (with `3n + 2` replaced by `3n + 1`, and so on) and the rotation by `log2 3`
+have exact analogues there, and every tree has positive density (measured). Among the steps of
+the route the missing estimate is the one that visibly fails, and one must fail, because the
+conclusion does.
+
+---
+
+## 4. Reading of the measurements
+
+**4.1 The estimate is a statement about where the budget sits.** By §3.3 the inequality
+`E_i <= M / (sqrt(i) (ln i)^2)` holds along a budget sequence exactly when
+`P(r = R_i) <~ 1 / (sqrt(i) (ln i)^2)`. The density of `r` peaks at `0.107 / sqrt(i)`, so `R_i`
+must lie about `2 sqrt(ln ln i)` standard deviations from the median. Below the median this
+leaves a hit fraction of order `(ln i)^-2`, which the seed requirement `1/sqrt(ln(i+16))`
+forbids. Above it, it means that all but a fraction of order `(ln i)^-2` of level `i` has been
+found by budget `R_i`.
+
+**4.2 In the real map this is true with room, but only as a tail statement.** The budget rule
+`R_{i+1} >= R_i + 2` makes budgets grow by at least 2 per half-level; the typical odd-step count
+grows by 1.205. If trajectories keep their typical statistics all the way down, admissible
+budgets are deep in the upper tail and the late fraction is about `exp(-0.015 i)`
+(**heuristic**, a binomial large deviation). But "all but a `(ln i)^-2` fraction of level `i`
+reaches 1 within `R_i` odd steps" is natural density one for the tree of 1, with a rate. That is
+more than Step 5 concludes. *Any proof of the missing estimate along an admissible budget
+sequence already contains the conclusion it is used to derive.*
+
+**4.3 It cannot be obtained from the present ingredients.** `3n - 1` on the positive integers
+is `3n + 1` on the negative integers: one map on all of `Z`, two half-lines. The transfer
+identities hold for every integer. The parity word of the first `log2 |n|` ticks is uniform on
+both half-lines, and the pair chain of §2.2 does not see the sign of `u` at all (the shift `h`
+becomes `-h`). So a proof of the estimate that used only the pair estimate, the identities, the
+choice of windows and bands, and equidistribution of parities would apply verbatim to the
+negative half-line with true fates, where the estimate is false (§3.5). The half-lines differ
+only in what the small numbers do (one cycle through 1 against three through −1, −5, −17), and
+that information can enter an argument only through a base case that is then carried upward
+through every scale.
+
+**4.4 Why the gap is exactly `(ln i)^2`.** Write a start as `n = 2^t a + b`. The first `t`
+ticks depend on `b` alone and send the class of `b` affinely onto a class modulo `3^o`:
+`T^t(n) = 3^o a + c`, with `o` and `c` functions of `b`. Whether a comparison edge has met by
+tick `t` is a function of `b`; whether its upper end is late is a function of the landing point.
+Hence
+
+    P(loss)  <=  P(edge not met by t) * sup over classes c of  d(c),
+
+where `d(c)` is the late density on the class `c` modulo `3^o` at the landing level (classes
+with the same `o` are compared; the budget is reduced by `o`). The pair estimate in its
+progression form, applied at the landing level with the bits of `a`, shows that these `d(c)`
+agree up to `C sqrt(t / (K - t))`: an **additive** error. With `t = K/(ln K)^4` the two factors
+are `(ln K)^2 / sqrt(K)` and `mean + (ln K)^-2`, which mirrors the handoff's remark on wide
+windows, and the product is again `1/sqrt(i)`. To gain the factor one needs `sup d(c) <= C * (mean of d)`, a **multiplicative**
+statement: the late set must not be over-represented, by more than a constant, on the classes
+modulo `3^o` reached by unmet edges. No estimate on pairs gives this, because pairs only
+bound the measure of a boundary by `C / sqrt(K)`, never by a multiple of the measure of the
+set it bounds.
+
+---
+
+## 5. What would have to be proved instead
+
+The data are consistent with the following picture (**heuristic**), which locates the open
+step precisely.
+
+*Independence at exhaustion.* For `n` uniform among `K`-bit starts the first `K` ticks are
+exactly random and bring the trajectory to `y = T^K(n)` with about `0.79 K` bits. After that no
+randomness of `n` is left. The band average is small exactly when, for the landing points `y`
+of unmet edges, lateness of `y` at its own level is not more likely than for a typical point.
+§3.3 says this holds: being split is independent of where `r` lies. Proving it requires knowing
+how the landing distribution sits relative to the late set of a lower level.
+
+*This is the known barrier.* Terras and Everett: almost every `n` has an iterate below `n`.
+Korec: below `n^c` for every `c > log 3 / log 4 = 0.7925`, which is the landing height above.
+Tao: almost every orbit (logarithmic density) attains almost bounded values; his proof controls
+the first-passage distribution modulo powers of 3 with an error that is small only when the
+final scale is large, which is why it stops short of 1. The recursion "late at level `K`" ⊂
+"atypical first phase" ∪ "landing in the late set of level `0.79 K`" has depth
+`ln K / ln(1/0.79) ~ 4.2 ln K`; a loss of a constant factor per stage is a power of `K`
+overall, so the landing distribution must be controlled to relative accuracy `o(1 / ln K)`
+against an unknown set.
+
+*What the windows add.* Local constancy converts the question about a set into a question
+about window masses: it would suffice that no window of length `h` at the landing level
+receives more than `(1 + eta)` times its share of landing points. The identity
+`T^t(n) = (3^o / 2^t) n + (a term of order one for typical parity words)` reduces this to the
+distribution, in intervals of
+length about `2^(0.2075 t) L`, of the starts with exactly `o` odd steps in `t` ticks. That is a
+concrete combinatorial question about parity words, and it is the place where the windows of
+this method could interact with the first-passage literature.
+
+**Measured** (`bin/landing`). For random intervals of that length the count of starts with
+exactly `t/2` odd steps, divided by its expectation, has standard deviation
+
+| `h` | 1 | 4 | 16 | 64 |
+|---|---|---|---|---|
+| `t` = 40 | 0.84 | 0.58 | 0.35 | 0.17 |
+| `t` = 64 | 0.74 | 0.57 | 0.35 | 0.20 |
+
+that is about `1.5 / sqrt(h)`, with no visible dependence on `t`; the largest ratio seen among
+150 intervals at `h` = 64 was 1.68. Window masses are therefore even in mean square, at a rate
+polynomial in the window length. The averaged form of this is close to the fine-scale mixing
+of Syracuse offsets in Tao's proof (his Proposition 1.14, quoted from memory: the distribution
+modulo `3^n` is, in `L^1`, nearly a function of the residue modulo `3^m`, so a run of `3^m`
+consecutive residues carries nearly its share). Two things remain out of reach. The uniform
+form fails for special intervals: just above `2^100`, where the starts have long runs of zero
+bits and the first 64 parities are those of small numbers, the same ratio has mean 1.16
+instead of 1. And even a uniform bound on window masses leaves the cost of the windows that
+are split, which the pair estimate bounds by `C sqrt(log h / K)` and not by a multiple of the
+late fraction. With the averaged form alone the recursion gives what is already known: the
+late fraction at a level is at most the late fraction at a base level plus an error that is
+small only when the base level is large, which is "almost bounded values", not 1.
+
+*A consequence for the plan.* If the late fraction at every level could be bounded by
+`(ln i)^-2` on arithmetic progressions, the tree of 1 would have natural density one directly,
+and Steps 2 to 5 would not be needed. If it cannot, the band estimate is not available. In
+neither case does the band estimate carry weight of its own.
+
+---
+
+## 6. Recommendations
+
+1. Stop trying to improve the band average by longer windows, a narrower band, a sharper pair
+   estimate, or cancellation inside a window. Each was tested: §3.4, §3.1, Theorem 1, §3.2.
+2. Treat any proposed proof of the missing estimate with the mirror test: run the same argument
+   for `3n - 1` with true fates. If it goes through, it is wrong (§3.5). `bin/win -1` and
+   `src/analyze_neg.py` make this a five-minute check for numerical claims.
+3. If the programme continues, its open step is the multiplicative landing statement of §4.4,
+   not a logarithm in Section 4. The most concrete form found here is the window-mass question
+   at the end of §5.
+4. Independently of all this, the route depends on the external density result of Step 6; see
+   below.
+
+---
+
+## 7. Inputs that could not be verified
+
+* **The cited drafts.** The handoff links about 25 `.md` files (`adaptive-three-counts.md`,
+  `signed-block-count.md`, `synchronized.md`, `landing-bound.md`, ...). None is in this
+  repository. Steps 2 to 5 of Section 6 were therefore read but not checked.
+* **Positive lower density of predecessors.** Step 6 uses a result reported at
+  `proofatlas.ai/formalizations/positive-lower-density-collatz-predecessors/`. The host does not
+  resolve from this environment, so the statement, its hypotheses and its verification status
+  could not be read. The strongest bound of this kind in the published literature known to the
+  author of this note is Krasikov and Lagarias, at least `x^0.84` predecessors below `x`;
+  positive lower density for every tree would be a major result and Step 6 stands or falls with
+  it. The mirror map shows that such a result cannot by itself separate the trees: there every
+  tree has positive density.
+
+---
+
+## 8. Reproducing
+
+    make                                  # builds bin/pair, bin/win, bin/chain
+    python3 src/check_handoff.py          # exact checks (about two minutes)
+    python3 src/check_win.py              # engine against a direct Python computation
+    bin/chain 65536 400000 1              # pair chain, sqrt(t) * P(not met)
+    src/run_grid.sh GRID 200000           # window data for both maps (hours of CPU)
+    python3 src/summarize.py GRID results # tables in results/
+    python3 src/flux_law.py GRID/p_16384_64.txt
