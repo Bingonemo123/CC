@@ -18,14 +18,8 @@ and `notes/literature-2026.md`.** In short:
   the conjunction of two parts. (1) No unbounded orbit: with Mazur's theorem and
   Corollary 59 of `notes/window-mixing.md` this is equivalent to the octave law; it is expected for every map
   `n -> (3n + k)/2`, and, with Mazur's theorem, it is also equivalent to the share `d(P(a))` of all
-  orbits that pass through `a` tending to 0 as `a -> infinity` (Corollary 66 there). The
-  tools here bound that share asymptotically by the density of the unbounded orbits
-  (Theorem 58 there), and for every single `a` through the least number `m(a)` whose orbit
-  contains `a`, by `C_A (log(m(a) + 1))^{-A}` (Corollary 65 there, reviewed independently);
-  given Mazur, `d(P(a))` is small exactly when `m(a)` is large, and `m(a) -> infinity` is
-  again the absence of unbounded orbits (`notes/findings.md`, the item on the upper half of
-  the octave law). Measured, the largest `d(P(a))` of an octave `[y, 2y)` is about
-  `2.3 y^{-1/2}`, on the orbits of path records. (2) No second
+  orbits that pass through `a` tending to 0 as `a -> infinity` (Corollary 66 there; the
+  upper bounds for single trees are in the list below). (2) No second
   cycle: a Diophantine statement that depends on `k`; `3x + 1` on the positive rationals
   with denominator `k` has several basins of positive density for 13 of the 21 odd
   `k <= 61` prime to 3, and every argument here treats these maps alike
@@ -176,6 +170,26 @@ and `notes/literature-2026.md`.** In short:
     within 2.1 standard errors, at a resolution of `0.001`. In the limit, then, no count
     of visits to an octave in residue classes modulo a power of 3 can tell the tree of 1
     from another tree of positive density.
+  * an upper bound for a single tree (Theorem 64, Corollaries 65 to 67; the first three
+    reviewed independently: no error and no gap). Asymptotically Theorem 58 gives
+    `limsup d(P(a)) <= d(D)`, which is void if `d(D) > 0`. For every single `a`:
+    `d(P(a)) <= C_A (log(m(a) + 1))^{-A}`, where `m(a)` is the least number whose orbit
+    contains `a`, from a bound on the first point of an orbit below a level `z` (it falls in
+    any set of at most `z 2^{-11 sqrt(log2 z)}` numbers with density at most
+    `C_A (log z)^{-A}`). The points with `d(P(a)) >= c` lie on the orbits of finitely many
+    numbers; given Mazur, `d(P(a))` is small exactly when `m(a)` is large. From below, the
+    trees are not flat at the scale of a point: `y sum d(P(a))^2` over an octave tends to
+    infinity, because the limit density of Tao's random variable is not square integrable.
+    Measured at `2^20`, `2^24` and `2^28` (`src/tree_mass.c`, `src/least_ancestor.c`,
+    `src/least_ancestor.py`): the largest `d(P(a))` of an octave `[y, 2y)` is about
+    `2.3 y^{-1/2}`, on the orbits of path records, as the random-walk model of Lagarias and
+    Weiss predicts; the law of `m(a) d(P(a))` given `a/m(a)` does not depend on the height,
+    and in the mean over each class it is the octave law.
+  * how fast Tao's mixing is (`src/syrac_fourier.py`, `src/chi_mc.c`): the largest primitive
+    Fourier coefficient of `Syrac(Z/3^n)` is about `3.6 n^{-2}` for `n` from 10 to 20 and
+    `2.35 n^{-2}` at `n = 40`, at frequencies `+-2^j`; consistent with Tao's decay faster than
+    every power and far from exponential, so every error term `C_A (log x)^{-A}` here is, at
+    computable heights, of the size of a small power of `1/log x`.
   * The raw proportion converges slowly. Below `2^28` the proportion of the integers whose
     orbit passes through 5 is 0.938 with a ripple of `1.3 * 10^{-4}` that falls by 3% between
     `2^20` and `2^27`; the frequencies and decay rates of its three strongest components are
