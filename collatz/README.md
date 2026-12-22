@@ -17,9 +17,11 @@ and `notes/literature-2026.md`.** In short:
   Mazur's theorems the conjecture is equivalent to density one for the tree of 1. It is
   the conjunction of two parts. (1) No unbounded orbit: with Mazur's theorem and
   Corollary 59 of `notes/window-mixing.md` this is equivalent to the octave law; it is expected for every map
-  `n -> (3n + k)/2`, but the tools here would have to bound the share of all orbits that
-  pass through one given number, and mixing in total variation gives no such bound
-  (`notes/findings.md`, the item on the upper half of the octave law). (2) No second
+  `n -> (3n + k)/2`, and, with Mazur's theorem, it is also equivalent to the share `d(P(a))` of all
+  orbits that pass through `a` tending to 0 as `a -> infinity` (Corollary 66 there). The tools here bound that share only through
+  the least number `m(a)` whose orbit contains `a`, by `C_A (log m(a))^{-A}` (Corollary 65 of
+  `notes/window-mixing.md`, not yet reviewed), and `m(a) -> infinity` is again the absence
+  of unbounded orbits (`notes/findings.md`, the item on the upper half of the octave law). (2) No second
   cycle: a Diophantine statement that depends on `k`; `3x + 1` on the positive rationals
   with denominator `k` has several basins of positive density for 13 of the 21 odd
   `k <= 61` prime to 3, and every argument here treats these maps alike

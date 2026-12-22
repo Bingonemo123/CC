@@ -97,6 +97,14 @@ Further consequences are in the later sections.
   carried by the unbounded orbits alone (Corollary 63). The step that does not use (PE) is an exact inequality: on a block,
   an invariant set is independent of the first `sigma` parities up to the proportion of
   the pairs at distance below `2^sigma` that have not met (Proposition 60).
+* An upper bound for a single tree. The first point of an orbit below a level `z` takes any
+  given value with density at most `C_A (log z)^{-A}` (Theorem 64). So
+  `d(P(a)) <= C_A (log m(a))^{-A}`, where `m(a)` is the least number whose orbit contains `a`
+  (Corollary 65). If every orbit is bounded, then `d(P(a)) -> 0`; given Mazur's theorem the
+  two are equivalent, and a "trunk" that collects a fixed share of all orbits at arbitrarily
+  large heights exists only with an unbounded orbit (Corollary 66). Measured in
+  `[2^20, 2^21)`, `m(a) d(P(a))` stays below 43 while `a d(P(a))` reaches 5199: the large
+  trees are at points of the climbing orbits of small numbers.
 * An invariant set has the same density in every residue class modulo `3^k`, up to
   `C_A D_0^k (log x)^{-A}` for every `A` (Theorem 38). That the shares are equal is known
   for all moduli, with the rate `(log x)^{-1/2}` (Petojević and Tamura); the rate is what
@@ -140,7 +148,9 @@ measured cut-offs exceeds the value itself, so "the same count per member" did n
 follow); the reviewer gave the repair, now Theorem 62 (d), (e). It found eleven points of
 wording, all applied. The pair estimate (PE) that the section uses is proved in
 `notes/pair-chain.md`, whose proof has had a review of its own (no error; one case
-missing in an older lemma, now added).
+missing in an older lemma, now added). The section "Upper bounds for the density of a
+tree" (Theorem 64, Corollaries 65 and 66) was written after these reviews and has not yet
+been reviewed.
 Everything rests on
 Proposition 7.3 of the paper, which neither I nor the reviewers re-proved.
 
@@ -3693,6 +3703,176 @@ Remarks.
   heights, at a resolution of about `0.001`. This is what Theorem 62 (d) predicts if
   `d(D) = 0`; the bounds (a), (b) alone, with the slack `eps_1(M)`, which is above
   `2/delta` for every `M <= 24`, would not predict it at these cut-offs.
+
+## Upper bounds for the density of a tree: the least ancestor
+
+Corollary 52 bounds `d(P(a))` from below; nothing above gives an upper bound for a single
+tree, and `notes/findings.md` names this as the gap: if `d(P(a)) -> 0` as `a -> infinity`,
+there is no unbounded orbit (by Mazur's predecessor theorem). This section gives the upper
+bound that the tools here do give. It is in terms of the *least ancestor* of `a`,
+
+    m(a)  =  min P(a),        the least odd number whose Syracuse orbit contains a  (so m(a) <= a),
+
+and it shows that in terms of `a` alone the question is exactly the question of unbounded
+orbits. For real `z >= 2` and odd `N`, `Pass_z(N)` is the first member of `N, Syr(N), ...`
+below `z` (if there is one), and for odd `p < z`
+
+    G_z(p)  =  { N odd :  N >= z,  Pass_z(N) = p }.
+
+**Theorem 64 (the first passage below a level has no large atoms).** For every `A >= 1`
+there is `C_A` such that for every real `z >= 2` and every odd `p < z` the set `G_z(p)` has a
+natural density among the odd integers, and
+
+    d(G_z(p))  <=  C_A (log z)^{-A}.
+
+*Proof.* Put `lambda = log2 z`, `b = lambda^{1/2}`, `B = lambda + b`, `n_0 = ceil(10 b)`. It is
+enough to take `lambda` larger than a constant depending on `A`. Let `G = G_z(p) ∪ {p}`. If
+`N >= z` and `Syr(N) >= z`, then `Pass_z(N) = Pass_z(Syr(N))` and neither is `p`, so `N` is in
+`G` exactly when `Syr(N)` is: Lemma 53 applies with `N_0 = z`. So `d(G) = d(G_z(p))` exists
+and, with `f(h) = d_G([0, 2^h))`,
+
+    d(G)  <=  int_0^infinity f(B - x) pi(dx)  +  C_A B^{1-A}  +  C 2^{3 (B+1)^{1/8} - b}.
+
+*The smoothing law.* `pi` has the density `P(H > x)/E H` (Theorem 32). At the ladder epoch `T`
+the walk crosses 0 from `u = U_{T-1} <= 0` with `a_T > log2 3 - u`, and `H = u + a_T - log2 3`;
+since `P(a > s + x | a > s) <= 2^{-floor(x)}` for the geometric law, `P(H > x) <= 2^{1-x}`.
+So `pi((b/2, infinity)) <= C 2^{-b/2}`, and as `f <= 1` the part `x > b/2` of the integral is
+at most that.
+
+*The count below `2^h`.* Let `0 <= x <= b/2` and `h = B - x`, so `lambda + b/2 <= h <= lambda + b`.
+Let `N` be an odd member of `G` below `2^h` other than `p`, and `n >= 1` the step with
+`Syr^n(N) = p`; then `Syr^k(N) >= z` for `k < n`. Below, `lambda` is so large that
+`(3/2)^{n_0} <= z/2` and `1.685 n_0 + 1 <= h - 1`.
+
+(i) `n > n_0`. Then `Syr^{n_0}(N) >= z`. With `a = a^(n_0)(N)` and `t = |a|`,
+`Syr^{n_0}(N) = (3^{n_0} N + c)/2^t` with `0 <= c < 2^t (3/2)^{n_0}` (the offset is
+`sum_j 3^{n_0 - j} 2^{a_1 + ... + a_{j-1}}` and `a_1 + ... + a_{j-1} <= t - (n_0 - j + 1)`). So
+`z <= 3^{n_0} 2^{h-t} + z/2`, that is `t < h - lambda + n_0 log2 3 + 1 <= 1.685 n_0 + 1`
+(as `h - lambda <= b <= n_0/10`). By T1 the odd integers below `2^h` with a given tuple `a` of
+sum `t <= h - 1` are one class modulo `2^{t+1}`, `2^{h-1-t}` of them. So the proportion of the
+odd integers below `2^h` in case (i) is at most `P(S_{n_0} <= 1.685 n_0 + 1)`, with `S_n` a sum
+of `n` independent `Geom(2)` variables, and by Chernoff's bound (`e^{-0.207 a}`) this is at most
+`1.23 * 0.9709^{n_0} <= 1.23 e^{-0.29 b}`.
+
+(ii) `n <= n_0`. Let `q = Syr^{n-1}(N)`. Then `q >= z` and `Syr(q) = p`, so
+`q = q_e = (2^e p - 1)/3` for some `e` with `2^e p > 3z`. If `n = 1`, `N = q_e < 2^h`, which
+leaves at most `h + 2` values. If `n = k + 1 >= 2`, then `Syr^k(N) = q_e`, and the following
+count applies.
+
+*Claim.* For odd `q >= z` and `1 <= k <= n_0`, at most `4 * 2^k 2^h/q` odd `N < 2^h` have
+`Syr^k(N) = q`. Indeed, the tuple `w` of the first `k` valuations, of sum `A`, determines
+`N = (2^A q - c_w)/3^k`, so it suffices to count the tuples. From `2^A q = 3^k N + c_w` and
+`c_w < 2^A (3/2)^k <= 2^A q/2` we get `2^A < 2 * 3^k 2^h/q`; and modulo `3^k`,
+`q = c_w 2^{-A} = Z_k(w)`, where `Z_k = 2^{-a_k}(3 Z_{k-1} + 1)` is the Syracuse offset of the
+letters `a_1, ..., a_k`. For independent `Geom(2)` letters the largest point mass of `Z_k`
+modulo `3^k` is at most `(2/3)^k`: given the residue of `Z_k`, its residue modulo 3 fixes the
+parity of `a_k`, each `a_k` of that parity fixes the residue of `Z_{k-1}` modulo `3^{k-1}`, and
+one parity has probability at most `2/3` (this is (8.9) of Mazur's log-time paper). A tuple of
+sum `A` has probability `2^{-A}`, so at most `2^A (2/3)^k` tuples of sum `A` have `Z_k = q`, and
+the sum over `A < log2(2 * 3^k 2^h/q)` is at most `4 * 2^k 2^h/q`.
+
+Since `q_e >= 2^e p/6` and the least admissible `e` has `2^e p > 3z`,
+`sum_e 1/q_e <= 12/(3z) = 4/z`. So case (ii) contains at most
+`h + 2 + sum_{k=1}^{n_0 - 1} 16 * 2^k 2^h/z <= h + 2 + 32 * 2^{n_0} 2^h/z` integers.
+
+Hence, with `p` itself,
+
+    f(h)  <=  1.23 e^{-0.29 b}  +  64 * 2^{n_0}/z  +  (h + 3) 2^{1-h},
+
+and
+
+    d(G_z(p))  <=  C_A B^{1-A} + C 2^{3 (B+1)^{1/8} - b} + C 2^{-b/2} + 1.23 e^{-0.29 b} + 64 * 2^{10 b + 1 - lambda} + (lambda + b + 3) 2^{1-lambda}.
+
+With `b = lambda^{1/2}` every term after the first is at most `C e^{-c sqrt(log z)}`, below any
+power of `log z`; the first is at most `C_A lambda^{1-A}`. Replace `A` by `A + 1`. ∎
+
+The constants come from Theorem 32 and are not computed. What the proof uses is that the
+members of `G_z(p)` stay at least `z` until they reach `p`. A tree `P(a)` has no such
+property in general: orbits can fall below `a` and climb back to it, and then `d(P(a))` can be
+large (the hubs measured below).
+
+**Corollary 65 (an upper bound for the density of a tree).** For every `A >= 1` there is
+`C_A` such that for every odd `a`
+
+    d(P(a))  <=  C_A (log (m(a) + 1))^{-A}.
+
+*Proof.* We may assume `z = m(a) >= 2`. Every member of `P(a)` is at least `z`, and so is
+every point of its orbit up to its first visit to `a`, since such points are members of
+`P(a)`. If the orbit of `a` has a point below `z`, let `pi = Pass_z(a)`: the orbit of a member
+`N` of `P(a)` stays at least `z` up to `a` and then follows the orbit of `a`, so
+`Pass_z(N) = pi`, and `P(a)` is contained in `G_z(pi)`; apply Theorem 64. Otherwise the
+orbit of every member of `P(a)` stays at least `z` for ever (also its T-orbit, whose points
+between two odd points are at least the later one), and Corollary 24 gives the bound. ∎
+
+**Corollary 66 (trees and unbounded orbits).** (a) For `y >= 1` let `b*(y)` be the least odd
+number whose orbit has a point at least `y`. Then for every `A`
+
+    sup_{a odd, a >= y}  d(P(a))  <=  C_A (log (b*(y) + 1))^{-A},
+
+and `b*(y) -> infinity` exactly when every orbit is bounded. So if every orbit is bounded,
+then `d(P(a)) -> 0` as `a -> infinity`.
+
+(b) Given Mazur's predecessor theorem, the following are equivalent: (i) every orbit is
+bounded; (ii) `d(P(a)) -> 0` as `a -> infinity`; (iii) `m(a) -> infinity` as `a -> infinity`.
+
+(c) There is no *trunk* without an unbounded orbit: if `a_1, a_2, ...` are distinct, each
+`a_i` on the orbit of `a_{i+1}`, and `d(P(a_i)) >= c > 0` for all `i`, then some orbit is
+unbounded.
+
+*Proof.* (a) For `a >= y`, `m(a)` is an odd number whose orbit contains `a`, so
+`m(a) >= b*(y)`; apply Corollary 65. `b*` does not decrease. If an orbit, of `b_0`, is
+unbounded, `b*(y) <= b_0` for all `y`. If every orbit is bounded, the finitely many odd
+`b <= K` have a common bound `W_K` for their orbits, and `b*(y) > K` for `y > W_K`.
+(b) (iii) gives (ii) by Corollary 65. (ii) gives (i): an unbounded orbit `o_0, o_1, ...`
+may be taken to start with `o_0` prime to 3 (a Syracuse value is never divisible by 3); then
+`P(o_0)` is contained in every `P(o_j)`, its density is positive by Mazur's theorem, and the
+`o_j` are not bounded. (i) gives (iii): if `m(a) <= K` for infinitely many `a`, one odd
+`b <= K` has infinitely many of them on its orbit. (c) `P(a_{i+1})` is contained in `P(a_i)`,
+so `m(a_i)` does not decrease, and by Corollary 65 it is bounded by a number depending on
+`c`; so it is eventually a constant `m*`, whose orbit contains all `a_i` from some `i` on. ∎
+
+Remarks.
+
+* *What this changes.* The sets `P(a)` are pairwise nested or disjoint, so a single tree of
+  large density at a large height could come from an unbounded orbit, from a small number
+  whose orbit climbs high, or from a "trunk" that collects a fixed share of all orbits.
+  Corollaries 65 and 66 say that only small ancestors can make `d(P(a))` large, and they
+  exclude the trunk. Whether `d(P(a)) -> 0` in terms of `a` alone, the form in which an upper
+  bound would exclude unbounded orbits, is equivalent to that exclusion (given Mazur). So
+  the tools here give every upper bound for single trees that does not already contain the
+  answer to the question about unbounded orbits.
+* *Second cycles.* For a point `a` of a cycle other than 1, `m(a) <= min` of the cycle, so
+  the corollaries say nothing about cycles.
+* *The rate.* `(log m(a))^{-A}` is far from the truth. Measured (below), `m(a) d(P(a))` stays
+  below 43 in the octave `[2^20, 2^21)`, while `a d(P(a))` reaches 5199. The natural guess is
+  `d(P(a)) <= C m(a)^{-1+eps}`. A proof of it would need the pointwise control of the Syracuse
+  random variables at the finest scale that the remark after Corollary 55 says the mixing
+  theorems do not give.
+* *Measured* (`src/tree_mass.c`, `src/least_ancestor.c`, `src/least_ancestor.py`: `10^8`
+  random starts of 61 binary digits followed down to 256; the least ancestor of every odd `a`
+  of `[2^20, 2^21)` by a sweep). The sum of the estimated `d(P(a))` over the octave is
+  `2.3927` (the deficit at `2^20` of the remark after Corollary 55), and the mean of
+  `a d(P(a))` over the `a` prime to 3 is `10.36`, against `3/ln(4/3) = 10.43` for the mean of
+  `rho = 1` on the units. Pointwise, `a d(P(a))` is far from `(3/ln(4/3)) rho_k(a)` for every
+  `k <= 13` (relative mean-square difference at least 0.68, against a sampling error of
+  0.07), but `m(a) d(P(a))` stays bounded:
+
+  | `m(a)` in | units `a` | mean `m(a) d(P(a))` | largest |
+  |---|---:|---:|---:|
+  | `[2^12, 2^14)` | 26 | 7.45 | 16.94 |
+  | `[2^14, 2^16)` | 492 | 9.69 | 26.05 |
+  | `[2^16, 2^18)` | 8831 | 8.02 | 33.82 |
+  | `[2^18, 2^20)` | 148522 | 5.35 | 38.27 |
+  | `[2^20, 2^22)` | 191655 | 3.72 | 42.40 |
+
+  The five largest `d(P(a))` of the octave, about `0.0026` (`a d(P(a))` up to 5199), are at
+  points of the orbit of 4255, which climbs to `2270045`; the next three are on the orbit of
+  4591. Such a hub carries much more than the tree of its least ancestor
+  (`d(P(4255))` is about `0.00067`, sampled the same way): it collects the trees of all the
+  points that the orbit of 4255 passes before it. Of the units of the octave, 103819 of
+  349526 have no smaller ancestor, and the points with `m(a) < a/2` carry 61% of the sum of
+  `d(P(a))`: most visits to an octave are by orbits that climb into it, as the remark after
+  Corollary 55 found for the visits after a fall below `y`.
 
 ## What this does and does not give
 
