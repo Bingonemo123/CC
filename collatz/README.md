@@ -7,30 +7,34 @@ average `E_i` of Section 4.
 **Read `notes/findings.md` first, then `notes/window-mixing.md`, `notes/first-passage.md`
 and `notes/literature-2026.md`.** In short:
 
-* **Where it stands (December 2026).** Step 1 of the handoff (the pair estimate) is proved,
-  with its rate (`notes/pair-chain.md`, Theorem 3); Step 6 is Mazur's predecessor theorem
-  (two 2026 preprints, not refereed; every step of the qualitative statement has been
-  checked here from Tao's published Proposition 1.14, `notes/literature-2026.md` and
-  `src/check_mazur_section3.py`, and re-derived by an independent review: no fatal error,
-  one gap with its repair; its Lean code was not compiled here); the band average `E_i` of Section 4, on
-  which Steps 2 to 5 rest, is equivalent to the conclusion it is meant to give. Given
-  Mazur's theorems the conjecture is equivalent to density one for the tree of 1. It is
-  the conjunction of two parts. (1) No unbounded orbit: with Mazur's theorem and
-  Corollary 59 of `notes/window-mixing.md` this is equivalent to the octave law; it is expected for every map
-  `n -> (3n + k)/2`, and, with Mazur's theorem, it is also equivalent to the share `d(P(a))` of all
-  orbits that pass through `a` tending to 0 as `a -> infinity` (Corollary 66 there; the
-  upper bounds for single trees are in the list below). (2) No second
-  cycle: a Diophantine statement that depends on `k`; `3x + 1` on the positive rationals
-  with denominator `k` has several basins of positive density for 13 of the 21 odd
-  `k <= 61` prime to 3, and every argument here treats these maps alike
-  (`notes/findings.md`, section 4.3). What a counterexample would look like is in
-  Corollaries 7 and 8 of `notes/pair-chain.md`: runs of about `sqrt(log x/log log x)`
-  consecutive non-reachers starting at a positive proportion of the integers, and both
-  kinds of start in every window of relative length `(log x)^{-0.0375}`. The constant of
-  Step 6 can be made explicit, with `log(1/c_a) = O(a^{1/A})` for every `A`, and it would be
-  polynomial in `a` if the limit density of Tao's Syracuse random variable were in some `L^p`,
-  `p > 1` (`notes/predecessor-constant.md`, reviewed independently); that density is positive
-  on the 3-adic units and not square integrable.
+* **Where it stands (December 2026).**
+  * The handoff's six steps. Step 1 (the pair estimate) is proved, with its rate
+    (`notes/pair-chain.md`, Theorem 3). Step 6 is Mazur's predecessor theorem (two 2026
+    preprints, not refereed). Every step of its qualitative statement has been checked here
+    from Tao's published Proposition 1.14 (`notes/literature-2026.md`,
+    `src/check_mazur_section3.py`) and re-derived by an independent review: no fatal error,
+    one gap with its repair. Its Lean code was not compiled here. The band average `E_i` of
+    Section 4, on which Steps 2 to 5 rest, is equivalent to the conclusion it is meant to
+    give.
+  * What is left. Given Mazur's theorems the conjecture is equivalent to density one for the
+    tree of 1, which is the conjunction of two parts.
+    (1) No unbounded orbit. With Mazur's theorem and Corollary 59 of
+    `notes/window-mixing.md` this is equivalent to the octave law, and with Corollary 66
+    there to the share `d(P(a))` of all orbits that pass through `a` tending to 0 as
+    `a -> infinity` (the upper bounds for single trees are in the list below). It is expected
+    for every map `n -> (3n + k)/2`.
+    (2) No second cycle. This is a Diophantine statement that depends on `k`: `3x + 1` on the
+    positive rationals with denominator `k` has several basins of positive density for 13 of
+    the 21 odd `k <= 61` prime to 3, and every argument here treats these maps alike
+    (`notes/findings.md`, section 4.3).
+  * What a counterexample would look like (Corollaries 7 and 8 of `notes/pair-chain.md`):
+    runs of about `sqrt(log x/log log x)` consecutive non-reachers starting at a positive
+    proportion of the integers, and both kinds of start in every window of relative length
+    `(log x)^{-0.0375}`.
+  * The constant of Step 6 (`notes/predecessor-constant.md`, reviewed independently). It can
+    be made explicit, with `log(1/c_a) = O(a^{1/A})` for every `A`. It would be polynomial in
+    `a` if the limit density of Tao's Syracuse random variable were in some `L^p`, `p > 1`.
+    That density is positive on the 3-adic units and not square integrable.
 * The handoff's finite identities check out.
 * The missing estimate `E_i <= M / (sqrt(i) (ln i)^2)` is not proved, and the measurements say
   it is not a missing logarithm. On exact data up to 65536-bit starts the band average is a
