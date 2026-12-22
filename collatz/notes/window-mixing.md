@@ -34,11 +34,13 @@ Further consequences are in the later sections.
 * A rate for the raw proportion: among the odd integers up to `x` it is within
   `C (log x)^{-eta}` of the density, `eta = 1/28.6`, with `C` independent of the set
   (Theorem 41; Theorem 43 improves this to `eta = 0.0375`, and to every exponent below
-  `1/(2 nu)` if `log2 3` has irrationality exponent `nu`, which is the limit of the method).
+  `1/(2 nu)` under the hypothesis D(nu), `||j log2 3|| >= c_0 j^{-nu}`; with D(nu) as the
+  only information on `log2 3` the method gives no exponent above `1/(2 nu)`).
   The exponent comes from a measure of irrationality of `log2 3`.
 * Averaged over one binary digit of the scale, the proportion is within `C (log x)^{-1/2}`
-  of the density, and averaged `m` times within `C_m (log x)^{-m/2}`, with no input about
-  `log2 3` (Theorem 44).
+  of the density, and averaged `m` times within `C_m (log x)^{-m/2}`, with no Diophantine
+  input about `log2 3` (Theorem 44; that `log2 3` is irrational is used, through
+  Theorem 32, to identify the limit with the density).
 * The handoff's hit counts on dyadic blocks: the proportion of the odd integers of a block
   that reach 1 within `h/delta + w sqrt(2h/delta^3)` odd steps tends to `d_1 Phi(w)`, where
   `d_1` is the natural density of the tree of 1 among the odd integers (Corollary 34). This
@@ -54,7 +56,8 @@ each of one part, cover Lemma 18 to Theorem 41. None found an error in a proof. 
 one defect in the statement of Lemma 21, three one-clause gaps in proofs, three tables or
 examples that did not match their description, and a number of over-claims in the
 remarks; all are corrected. The subsection "Sharper forms" (Lemma 42, Theorems 43 and 44)
-was written after these reviews; the state of its review is in the last section.
+was written after these reviews and has had a sixth review of its own, which found no
+error and no gap in a proof, and eight points of wording, all applied.
 Everything
 rests on Proposition 7.3 of the paper, which neither I nor the reviewers re-proved.
 
@@ -942,7 +945,7 @@ More precisely, with `f(L) = d_G([0, 2^L))` and for every `A >= 2`,
 
     | lim f  -  int_0^infinity f(B - x) pi(dx) |  <=  C_A B^{1-A}       for all B >= L_*,
 
-where `pi` is the probability law on `[0, infinity)` with density `P(H > x)/E H`, and `H` is
+where `L_* = L_*(A)` is that of Corollary 31, `pi` is the probability law on `[0, infinity)` with density `P(H > x)/E H`, and `H` is
 the first positive value of the walk `U_k = sum_{i <= k} (a_i - log2 3)`. So the density of an
 invariant set is determined, up to `C_A B^{1-A}`, by the set below `2^B`, with constants that
 do not depend on the set.
@@ -1523,7 +1526,8 @@ Remarks.
   error, as the proof above does, cannot give an exponent better than `1/(2 nu)` with
   constants uniform in the function; the proof gives `1/(2 nu + 2)`, and Theorem 43 below
   gives every exponent below `1/(2 nu)`. For `log2 3` one
-  expects D(nu) for every `nu > 1`, which would give every exponent below `1/4`; and
+  expects D(nu) for every `nu > 1`, which by Theorem 43 would give every exponent below
+  `1/2` (Theorem 41 alone would give every exponent below `1/4`); and
   `(log x)^{-1/2}` is the limit of such arguments whatever `nu` is. Whether the
   densities of actual invariant sets converge faster I do not know. The oscillations
   measured for `G_5` and `G_7` have small amplitudes, about `10^{-4}`.
@@ -1622,8 +1626,9 @@ set `G`
 
     | F_m(B) - d(G) |  <=  C_m B^{-m/2}        for all real B >= B_m,
 
-and `|F_m(L + s) - F_m(L)| <= C_m s L^{-m/2}` for `L >= B_m` and `0 <= s <= 1`. No property of
-`log2 3` is used beyond those behind T1 to T3.
+and `|F_m(L + s) - F_m(L)| <= C_m s L^{-m/2}` for `L >= B_m` and `0 <= s <= 1`. No Diophantine
+property of `log2 3` is used; its irrationality enters only through Theorem 32, to identify
+the limit with `d(G)`.
 
 *Proof.* Let `Q_m` be the statement `omega_m(L) <= C_m L^{-m/2}` for `L >= B_m`. `Q_0` holds
 with `C_0 = 1`. Let `m >= 1` and assume `Q_{m-1}`.
@@ -1640,7 +1645,8 @@ Hence `|F_m(L + s) - F_m(L)| <= C' s L^{-m/2}` for large `L`.
 
     | f(L) - E f(Lambda_tau) |  <=  C'_A B^{1-A}        for L >= B >= L_*,
 
-where `Lambda_0 = L` and `tau` is the first `k` with `Lambda_k < B`. If `L` and `B` are both
+where `Lambda_0 = L` and `tau` is the first `k` with `Lambda_k < B` (`L_*` is that of
+Corollary 31 and depends on `A`; below `A = m + 1`). If `L` and `B` are both
 increased by `sigma >= 0`, the walk is translated by `sigma` and `tau` is unchanged; so
 `|f(L + sigma) - E f(B + sigma - V)| <= C'_A B^{1-A}` with the same `V = B - Lambda_tau`.
 Averaging over `sigma = t_1 + ... + t_m`,
@@ -1653,7 +1659,11 @@ from `B - V` to `B` in steps of length at most 1; all base points are at least `
 
     | F_m(L) - F_m(B) |  <=  2 C' (B/2)^{-m/2} + 2^{1 - B/2} + C'_A B^{-m}  <=  C_m B^{-m/2}        for all L >= B >= B_m.
 
-As `L -> infinity`, `F_m(L) -> d` because `f(L) -> d` (Theorem 32). This is `Q_m`. ∎
+As `L -> infinity`, `F_m(L) -> d` because `f(L) -> d` (Theorem 32). This is `Q_m`. (The
+last display alone shows that `F_m` converges, and the induction runs with `lim F_1` in the
+place of `d`: Lemma 42 holds for any constant in `[0, 1]` in that place. Theorem 32, and
+with it the irrationality of `log2 3`, is needed only to know that this limit is the
+natural density.) ∎
 
 Remarks.
 
@@ -1668,17 +1678,25 @@ Remarks.
 
 * *Why averaging over a binary digit helps.* The slowly decaying solutions `e^{s_j L}` have
   `s_j` close to `2 pi i j`: nearly a whole number of cycles per binary digit. Averaging
-  over one digit multiplies such a solution by `(e^{s_j} - 1)/s_j`, which is about
-  `||j theta||/(delta j)` in absolute value: `1.4 * 10^{-4}` for `j = 53` and `0.004` for
-  `j = 12`. The slower a solution decays, the more the average removes of it.
-* *The exponents.* `1/(2 nu)` in Theorem 43 is the limit found in the remark after
-  Theorem 41, so for the raw proportion the method is exhausted up to the constants. In
-  Theorem 44 the solution `j` with `||j theta||` about `L^{-1/2}` contributes about
-  `L^{-m/2} j^{-m-1}` at `L`, so `L^{-m/2}` is what such an argument can give if nothing is
-  assumed about `theta`. Under D(nu) these `j` are large and more should be true; I have not
-  pursued it.
-* The constants `C` of Theorem 43 grow without bound as `eta -> 1/(2 nu)`, and those of
-  Theorem 44 with `m`. Sets invariant above a threshold are covered as in the remarks
+  over one digit multiplies such a solution by `(e^{s_j} - 1)/s_j`, whose absolute value
+  is `||j theta||/(delta j)` to leading order as `||j theta|| -> 0`. The factor is
+  `1.3 * 10^{-4}` for `j = 53` and `0.003` for `j = 12` (the leading term is 1.5% too large
+  for `j = 53` and 36% for `j = 12`). The slower a solution decays, the more the average
+  removes of it.
+* *The exponents.* `1/(2 nu)` in Theorem 43 is the bound found in the remark after
+  Theorem 41. That bound is for a `theta` with `||j theta||` about `j^{-nu}` for infinitely
+  many `j`, which nobody expects of `log2 3` with `nu = 13.3`. So what is exhausted, up to
+  an arbitrarily small loss in the exponent, is the method with D(nu) as its only
+  information on `theta`. In Theorem 44 a solution `j` with `||j theta||` a small multiple
+  of `L^{-1/2}` (about `0.03 sqrt(m) L^{-1/2}`) contributes about `c_m L^{-m/2} j^{-m-1}`
+  at `L`, with `c_1 = 1.75 * 10^{-3}`; at `||j theta|| = L^{-1/2}` itself the solution has
+  already decayed by `e^{-552}`. For a fixed irrational `theta` these `j` tend to infinity
+  with `L`. So the family shows that no exponent above `m/2` holds uniformly in `theta`,
+  and no more than that. Under D(nu) more should be true; I have not pursued it.
+* The constants `C` that the proof of Theorem 43 produces grow without bound as
+  `eta -> 1/(2 nu)` (by a factor of about 75 for each step of the recursion), and those of
+  Theorem 44 with `m` (by about `2^{m + 3/2}` per step). Nothing is shown about the best
+  constants. Sets invariant above a threshold are covered as in the remarks
   after Theorem 41.
 
 *Measured* (`bin/inv_density 28 5 average`; `f(B)` is the proportion of `G_5` among the odd
@@ -1722,8 +1740,8 @@ by half of that. Nothing here says how far they are from the limit.
   (section "Invariant sets"). The slow oscillations described after Corollary 34 are not
   the obstruction: they affect the raw proportion, and the average of Theorem 32 removes
   them.
-* The rate of Theorem 41, `(log x)^{-1/28.6}`, is very slow, and its constant is not
-  computed. It is a bound for all invariant sets at once; for such a bound the exponent
+* The rate of Theorems 41 and 43, `(log x)^{-1/28.6}` and `(log x)^{-0.0375}`, is very
+  slow, and its constant is not computed. It is a bound for all invariant sets at once; for such a bound the exponent
   cannot exceed `1/2` by this kind of argument (last remarks of that section). Nothing
   here says how fast the density of one given set, such as the tree of 1, is approached.
 * The hypothesis `P(alpha)` of `notes/first-passage.md` is not proved by this. Theorem 22
@@ -1879,9 +1897,26 @@ by half of that. Nothing here says how far they are from the limit.
   programme; the roots for 23 values of `j`. Not checked by the reviewer: Rhin's paper and
   the Simons and de Weger paper (not reachable), the statements attributed to Petojević
   and Tamura.
+* A sixth independent review (a referee with no access to my working, writing its own
+  code) read the subsection "Sharper forms": Lemma 42, Theorems 43 and 44, their remarks
+  and the table. It found no error and no gap in a proof, and re-derived every inequality.
+  Eight points of wording, all applied: that the irrationality of `log2 3` does enter
+  Theorem 44, through Theorem 32, to identify the limit (the theorem said that nothing
+  about `log2 3` is used); that "the method is exhausted" holds only with D(nu) as the
+  only information on `log2 3` and up to a loss in the exponent; a stale "every exponent
+  below `1/4`"; two numbers that were values of a leading-order approximation (36% off
+  for `j = 12`); the size of `||j theta||` at which a solution limits Theorem 44; the
+  name "irrationality exponent" for `nu` (it is `nu + 1` in the usual convention); the
+  dependence of `L_*` on `A`; and "the constants grow" (shown only for the constants the
+  proofs produce). Tested by the reviewer: the variation and tail identities of the
+  negative binomial law exactly for `n <= 60`; the two difference formulas on exact
+  solutions to 60 digits, for five roots and `m = 0, ..., 3` (three wrong index
+  conventions are detected); both inequalities of Lemma 42 on a function of the
+  reviewer's own that satisfies the relation with an explicit error, for `L` up to
+  `2 * 10^5` (largest ratio 0.20), and on sums over 834 roots with aligned phases up to
+  `L = 10^9` (largest ratio 0.213); all five rows of the table, with a program of its own.
+  Not checked by the reviewer: T1 to T3, Proposition 30, Corollary 31 and the renewal
+  part of Theorem 32 (taken as given), Rhin's estimate, and the files outside the note.
 * Not reviewed by anyone but me: the comparison of the residue-class statements with the
   literature in the remarks after Corollary 39 (the reviewers could not read that
-  preprint), and the subsection "Sharper forms" (Lemma 42, Theorems 43 and 44) with its
-  check N20, which was written after all five reviews. A sixth review, of that
-  subsection, was under way when this was written; until its result is recorded here,
-  Theorems 43 and 44 have been checked by me only.
+  preprint), and the check N20.

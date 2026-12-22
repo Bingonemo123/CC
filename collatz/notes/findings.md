@@ -246,9 +246,9 @@ the roots to three digits. These oscillations belong to the raw proportion. The 
 average of the proportion that Theorem 32 uses removes every one of them (it is 0.93772
 to 0.93778 for the orbits through 5, for `B` from 22 to 28), so they are not what stands
 between a count and the density; the unknown constants are. For the raw proportion there
-is a rate, `C (ln X)^{-1/28.6}` (Theorem 41 there; Theorems 43 and 44 there, not yet
-reviewed independently, give the exponent 0.0375 and, for the proportion averaged over
-one binary digit of the scale, `C (ln X)^{-1/2}` without any property of `log2 3`).
+is a rate, `C (ln X)^{-1/28.6}` (Theorem 41 there; Theorems 43 and 44 there give the
+exponent 0.0375 and, for the proportion averaged over one binary digit of the scale,
+`C (ln X)^{-1/2}` without any estimate of how well `log2 3` is approximated by fractions).
 
 ---
 

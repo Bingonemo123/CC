@@ -58,10 +58,10 @@ and `notes/literature-2026.md`.** In short:
   * a rate for that density: the proportion of the odd integers up to `x` in a union of
     trees is within `C (log x)^{-1/28.6}` of its density, uniformly in the set
     (Theorem 41, using an estimate of Rhin for `|u log 2 + v log 3|`). Two sharper forms
-    (Theorems 43 and 44) were written last and are checked by their author only so far:
-    the exponent `0.0375`, and, for the proportion averaged over one binary digit of the
-    scale, the rate `(log x)^{-1/2}` with no input about `log2 3` (`(log x)^{-m/2}` for
-    `m` such averages);
+    (Theorems 43 and 44, written last and reviewed separately): the exponent `0.0375`,
+    and, for the proportion averaged over one binary digit of the scale, the rate
+    `(log x)^{-1/2}` with no estimate of how well `log2 3` is approximated by fractions
+    (`(log x)^{-m/2}` for `m` such averages);
   * the handoff's hit counts on a dyadic block: the proportion that reaches 1 within
     `h/delta + w sqrt(2h/delta^3)` odd steps tends to `d_1 Phi(w)`, with `d_1` the natural
     density of the tree of 1 (Corollary 34). The shape of the count is settled; the number
