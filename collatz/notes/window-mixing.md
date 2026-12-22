@@ -60,6 +60,9 @@ Further consequences are in the later sections.
   odd members of `2D`. For a set and its complement with true fates the two shortfalls
   add up to twice the imbalance between even and odd members (Corollary 50); measured for
   two real trees of the map `3n + 1`, this is `1.1/sqrt(K)` at `K` binary digits.
+* The point masses of the paper's Syracuse random variables are sums over the levels of
+  a tree (Proposition 51), and so bound the density of the tree from below:
+  `d(P(a)) >= (2/(a ln(4/3))) limsup 3^n P(Syrac(Z/3^n Z) = a mod 3^n)` (Corollary 52).
 * An invariant set has the same density in every residue class modulo `3^k`, up to
   `C_A D_0^k (log x)^{-A}` for every `A` (Theorem 38). That the shares are equal is known
   for all moduli, with the rate `(log x)^{-1/2}` (Petojević and Tamura); the rate is what
@@ -72,12 +75,15 @@ one defect in the statement of Lemma 21, three one-clause gaps in proofs, three 
 examples that did not match their description, and a number of over-claims in the
 remarks; all are corrected. The subsection "Sharper forms" (Lemma 42, Theorems 43 and 44)
 was written after these reviews and has had a sixth review of its own, which found no
-error and no gap in a proof, and eight points of wording, all applied. The sections "The
-levels of a tree" (Lemma 45, Theorems 46 and 47) and "The three counts of the handoff
-inside one window" (Lemma 48, Proposition 49, Corollary 50) are newer and have so far
-been checked by me only.
-Everything
-rests on Proposition 7.3 of the paper, which neither I nor the reviewers re-proved.
+error and no gap in a proof, and eight points of wording, all applied. The section "The
+levels of a tree" (Lemma 45, Theorems 46 and 47) has had a seventh review: no error and
+no gap in a proof; three digits in two tables were wrong, and the table for Theorem 47
+showed only the centre of the bell, with a wrong explanation of the remaining deviation;
+all corrected. The sections "The three counts of the handoff inside one window"
+(Lemma 48, Proposition 49, Corollary 50) and "The levels of a tree and the Syracuse
+random variables" (Proposition 51, Corollary 52) are newer and have so far been checked
+by me only. Everything rests on Proposition 7.3 of the paper, which neither I nor the
+reviewers re-proved.
 
 For `X = 0` (natural density, any threshold) the conclusion is not new. Petojević and
 Tamura (arXiv:2611.39424, Corollary 12.27) derive it from Tao's theorem by a comparison of
@@ -1735,9 +1741,9 @@ by half of that. Nothing here says how far they are from the limit.
 ## The levels of a tree
 
 Corollary 34 gives the distribution function of the number of odd steps to 1 on a block.
-This section gives the density: how many members of a block need *exactly* `j` steps. The
-answer is a normal density times a fixed function of the fractional part of
-`Lambda + j log2 3`, and the sum of `1/N` over the level `j` of a tree converges to
+This section gives the density: how many members of a block need *exactly* `j` steps. In
+the mean over `Lambda`, the answer is a normal density times a fixed function of the
+fractional part of `Lambda + j log2 3`; and the sum of `1/N` over the level `j` of a tree converges to
 `(1/2) ln(4/3)` times the density of the tree. The statements are for an arbitrary root,
 because they are meant to be used for two trees at once.
 
@@ -1754,7 +1760,8 @@ exactly when `Syr(N)` is, so `P(a)` has a natural density `d(P(a))` among the od
 Notation. `theta = log2 3`, `delta = 2 - theta`. For real `Lambda` let
 `I_Lambda = [2^Lambda, 2^{Lambda+1})`, let `n(Lambda)` be the number of odd integers in
 `I_Lambda`, and let `g_j(Lambda)` be the proportion of them that lie in `B_j(a)` (zero when
-`n(Lambda) = 0`, that is, for `Lambda <= -1`); `g_{-1} = 0`. For a function `f` on the line,
+`n(Lambda) = 0`; this is the case for `Lambda <= -1`, and for `0 < Lambda <= log2 3 - 1`);
+`g_{-1} = 0`. For a function `f` on the line,
 
     (V f)(Lambda)  =  sum_{k >= 1} 2^{-k} f( Lambda + theta - k ),
 
@@ -1806,15 +1813,16 @@ enters through the identity `r_a(y) = n + r_a(Syr^n(y))` alone.
 
 **Theorem 46 (the levels of a tree).** Let `a >= 1` be odd,
 `eps_j = int_R | g_j - V g_{j-1} | dLambda`, and let `N_J` be the least member of the
-union of the `B_j(a)`, `j >= J` (infinity if these are empty). Let `A >= 2` and
-`L_a = max(L_*(A), 2 log2 a)`.
+union of the `B_j(a)`, `j >= J` (infinity if these are empty). Let `A >= 2`, let
+`C_A` and `L_* = L_*(A) >= 1` be those of Lemma 45 (`L_*` may be enlarged), and
+`L_a = max(L_*, 2 log2 a)`.
 
 (a) `sum_j eps_j <= 2 (L_a + theta) + C_A`, and for every `J` with
 `log2 N_J >= L_a + theta`,
 
     sum_{j > J} eps_j  <=  C_A ( log2 N_J - theta )^{1-A}.
 
-(b) `W_j(a)` converges, and
+(b) `W_j(a)` is finite for every `j`, it converges as `j -> infinity`, and
 
     lim_{j -> infinity} W_j(a)  =  (1/2) ln(4/3) d(P(a))  =  0.143841... d(P(a)).
 
@@ -1922,7 +1930,7 @@ and choose `M` with `int_{Lambda > M} f <= eps`; let `f^M = f 1[Lambda <= M]`. L
 `j = j_0 + k`.
 
 *Step 1.* `|| g_j - V^k f || <= sum_{j_0 < i <= j} eps_i <= eps` (induction on `k`:
-`g_j - V^k f = eta_j + G (g_{j-1} - V^{k-1} f)`), and `|| V^k f - V^k f^M || <= eps`. Norms
+`g_j - V^k f = eta_j + V (g_{j-1} - V^{k-1} f)`), and `|| V^k f - V^k f^M || <= eps`. Norms
 without index are in `L^1(R)`.
 
 *Step 2.* `(V^k f^M)(Lambda) = sum_s p_k(s) f^M(Lambda + k theta - s)`, where `p_k(s)` is
@@ -1972,17 +1980,19 @@ Remarks.
 * *What the theorem says about a block.* The proportion of the odd integers of
   `[2^Lambda, 2^{Lambda+1})` that reach `a` in exactly `j` steps is
   `phi_j(Lambda) Psi(frac(Lambda + j theta))` up to an error whose integral over all
-  `Lambda` tends to 0, while the integral of the main term is `delta d(P(a))`. So the
-  error is small against the main term for all `Lambda` in `|Lambda - j delta| <= T sqrt(j)`
-  outside a set of measure `o(sqrt(j))`. It is not a statement for every block: that would
-  need, at least, that `mu` has no atoms, which is not known.
+  `Lambda` tends to 0, while the integral of the main term is `delta d(P(a))`. So, if
+  `d(P(a)) > 0`, the error is small against the main term for all `Lambda` in
+  `|Lambda - j delta| <= T sqrt(j)` outside a set of measure `o(sqrt(j))`. It is not a
+  statement for every block. At an atom of `mu` the function `Psi` jumps, so no formula
+  of this form can hold uniformly near it; whether `mu` has atoms is not known. The
+  convergence is slow: see the measured sizes below.
 * *The count oscillates with the budget.* The phases `frac(Lambda + j theta)` of
   consecutive `j` differ by `0.585`. `Psi` is constant only if `mu` is a multiple of
   Lebesgue measure (its Fourier coefficients are `mu^(k)/(ln 2 + 2 pi i k)`). That `mu` is
   not such a multiple is measured, not proved: for `a = 1` the measured `mu` leaves three
-  quarters of the circle empty, and the measured `Psi` runs between `0.76 delta` and
-  `1.23 delta`. So the number of starts of a block with exactly `R` odd steps rises and
-  falls by about a quarter from one `R` to the next. The distribution function of
+  quarters of the circle empty, and the measured `Psi` runs between `0.75 delta` and
+  `1.24 delta`. So the number of starts of a block with exactly `R` odd steps rises and
+  falls by a quarter to a third from one `R` to the next. The distribution function of
   Corollary 34 does not show this.
 * *The measure `mu`.* If the orbit of `N` reaches `a` after `j` steps with the valuations
   `a_1, ..., a_j`, then `2^{a_1 + ... + a_j} a = 3^j N prod_{k<j} (1 + 1/(3 N_k))` with
@@ -2005,25 +2015,41 @@ Remarks.
   density exactly when `W_j(1)` does not tend to 0. For every root, the sum of the
   reciprocals over a level neither grows nor dies out unless the density is 0: this is
   the reciprocal layer mass that the handoff lists among its secondary quantities, and
-  its limit is now tied to the density. By Mazur's theorem as it is reported (not read
-  here) `d(P(e)) > 0` for every `e` prime to 3, so every such `W_j(e)` has a positive
-  limit.
+  its limit is now tied to the density. If the positive lower density announced in
+  Mazur's preprint (not refereed, not read here) holds, then `d(P(e)) > 0` for every `e`
+  prime to 3, and every such `W_j(e)` has a positive limit.
 * *No rate without knowing the tree.* The bounds are in terms of `N_j`, the least number
   that needs at least `j` steps. For `a = 1` and the `j` up to several hundred this is
   small (27 needs 41 steps), and the bound says nothing; `W_j(1)` is in fact far from its
-  limit up to `j = 40` (table below) because of a few small numbers with long orbits.
+  limit up to about `j = 46` (35% above at `j = 41`, 11% to 15% above at `j = 42` to `46`),
+  and 2% to 4% above up to `j = 70` (table below), because of a few small numbers with
+  long orbits.
 * The theorem for the union of all levels is Corollary 31 and Theorem 32; the Abelian
   argument in (b) uses the existence of the density and nothing else from Theorem 32.
+* *The constant.* `(1/2) ln(4/3)` is the reciprocal of `2/ln(4/3) = 6.952`, the constant
+  that the stochastic models give for the total stopping time divided by `ln n`
+  (Lagarias and Weiss 1992, and the survey of Kontorovich and Lagarias, arXiv:0910.1944,
+  as I recall them; not reread for this note). Those are statements about models. (b) is
+  the same constant as a theorem about the levels of a tree, with the density of the
+  tree as a factor. Pratiher (arXiv:1608.03600v8, November 2026, Section 7; read) states
+  as a conjecture an "octave law" with the same constant: the mean number of points of
+  an orbit in `[y, 2y)` that lie in a class `r` modulo `3^k` tends to
+  `(2 ln 2 / ln(4/3)) P(Syrac(Z/3^k Z) = r)`. That is a statement about the sum of
+  `d(P(a))` over the `a` of an octave; (b) is about the levels of one tree, and I do not
+  see that either implies the other.
 
 *Measured* (`src/levels.c`, `src/levels_report.py`). The part of `W_j(1)` below `2^30` is
 summed exactly; the part between `2^30` and `2^126` is estimated from `4 * 10^8` starts
 with `log2 N` uniform, each followed to 1 with exact arithmetic (none was lost). The
 standard error is `10^{-4}` for `j >= 80`. For `j >= 150` the cut at `2^126` begins to
-remove mass. The limit of Theorem 46 with `d_1 = 1` is `0.143841`.
+remove mass (the reviewer of this section estimates 0.1% at `j = 150`; I have not
+recomputed that). The limit of Theorem 46 with `d_1 = 1` is `0.143841`. The entries for
+`j <= 12` are from a computation without sampling (the tree below `2^22` exactly, closed
+above by the point masses of Proposition 51; lower and upper values agree to `10^{-7}`).
 
 | `j` | 0 | 1 | 2 | 3 | 4 | 5 | 6 | 8 | 10 | 12 |
 |---|---|---|---|---|---|---|---|---|---|---|
-| `W_j(1)` | 1 | 0.263293 | 0.453326 | 0.145947 | 0.204503 | 0.310256 | 0.275862 | 0.150685 | 0.134569 | 0.109037 |
+| `W_j(1)` | 1 | 0.263293 | 0.453326 | 0.145947 | 0.204503 | 0.310255 | 0.275862 | 0.150686 | 0.134569 | 0.109042 |
 
 | `j` | 20 | 28 | 40 | 50 | 60 | 80 | 100 | 120 | 130 | 140 |
 |---|---|---|---|---|---|---|---|---|---|---|
@@ -2046,8 +2072,8 @@ weighted average of Theorem 32 (`bin/inv_density`), `0.93772` to `0.93778` for 5
 The measure `mu` for `a = 1` (levels 110 to 140 together): total mass `0.28796`, against
 `ln(4/3) = 0.28768`. In 128 equal cells of the circle, all of the mass lies in the cells
 86 to 116 and 126, 127, that is, in `[0.672, 0.914)` and `[0.984, 1)`. `Psi/delta` at
-`u = 0, 0.1, ..., 0.9`: 1.193, 1.113, 1.038, 0.969, 0.904, 0.843, 0.787, 0.828, 1.137, 1.228; its mean is `1.001`; the least and largest values on a grid of
-step `0.05` are `0.76` and `1.23` (Theorem 46 allows `ln 2 = 0.69` to `2 ln 2 = 1.39`).
+`u = 0, 0.1, ..., 0.9`: 1.193, 1.113, 1.038, 0.969, 0.904, 0.843, 0.787, 0.828, 1.137, 1.228; its mean is `1.001`; the least and largest values on the 128 cells are `0.75` at `u = 0.67`
+and `1.24` at `u = 0.88` (Theorem 46 allows `ln 2 = 0.69` to `2 ln 2 = 1.39`).
 
 Theorem 47 on three blocks (all odd integers of the block, exact). The columns are the
 proportion with exactly `R` steps and its ratio to `phi_R(L) Psi(frac(L + R theta))`, with
@@ -2072,17 +2098,62 @@ the `Psi` measured above:
 | 82 |  |  |  |  | 0.015388 | 1.025 |
 | 84 |  |  |  |  | 0.013755 | 1.017 |
 
-The ratio is within 6% of 1 at `2^26` and within 3.5% at `2^32`, while the proportion
-itself moves by up to a factor `1.5` from one `R` to the next. The agreement improves slowly, as
-it must: `Psi` was measured at the levels 110 to 140, and the blocks probe the levels 54
-to 85, where the convergence of Theorem 46 is not complete (`W_60` is 2.4% above the
-limit).
+The table covers the even `R` within 8 of `L/delta`, the centre of the bell. There the
+ratio is within 6% of 1 at `2^26` and within 3.5% at `2^32`, while the proportion itself
+moves by up to a factor `1.5` from one `R` to the next. Away from the centre the
+agreement is worse: over `|L - R delta| <= sqrt(2R)` the ratio runs from `0.88` to `1.20`
+at `2^26`, from `0.86` to `1.18` at `2^30` and from `0.87` to `1.14` at `2^32`, and
+`sum_R |proportion - main term|` is `0.19`, `0.17` and `0.17` (the proportions sum to 1). The convergence of Theorem 46 is not the
+cause: at the levels 54 to 85 the level sums are above the limit, and the ratios at the
+centre are below 1. The cause is the bell itself, which is displaced and skew at these
+levels.
+
+The function `g_j` sampled directly (`bin/levels profile`, `src/levels_profile.py`:
+`4 * 10^8` pairs, `Lambda` uniform on `[0, 126)` and `N` uniform among the odd integers of
+`I_Lambda`; `Psi` as measured above; the `L^1` distances on bins of width `1/8`, where
+sampling contributes at most `0.01`):
+
+| `j` | 40 | 60 | 80 | 100 | 120 | 140 | 160 |
+|---|---|---|---|---|---|---|---|
+| `int g_j` (the limit is `delta = 0.41504`) | 0.4778 | 0.4254 | 0.4172 | 0.4168 | 0.4160 | 0.4145 | 0.4147 |
+| mean of `Lambda` on the level, minus `j delta` | 0.74 | 3.04 | 3.50 | 3.58 | 3.64 | 3.64 | 3.59 |
+| variance of `Lambda` on the level, minus `2j` | 24.9 | -4.4 | -13.1 | -13.8 | -16.6 | -18.4 | -24.4 |
+| `int abs(g_j - phi_j Psi( . + j theta))` over `int g_j` | 0.46 | 0.20 | 0.17 | 0.15 | 0.15 | 0.14 | 0.13 |
+| the same with the bell centred at `j delta + 3.6` | 0.38 | 0.22 | 0.16 | 0.12 | 0.10 | 0.09 | 0.08 |
+
+So at the levels that can be reached the error of Theorem 47 is a seventh of the mass,
+and it falls slowly. Most of it is a displacement: the level `j` is centred near
+`j delta + 3.6`, not at `j delta`, which is `O(j^{-1/2})` in `L^1` and does not contradict
+the theorem. The displacement has an exact source. Taking first moments in
+`g_j = V g_{j-1} + eta_j` (`V` moves the first moment by `delta` times the mass, and
+`sum_j int |Lambda| |eta_j|` is finite by Lemma 45 with `A > 2`):
+
+    int Lambda g_j dLambda  =  delta sum_{i < j} int g_i  +  sum_{i <= j} int Lambda eta_i,
+    sum_{i <= j} int Lambda eta_i  ->  int Lambda ( D - V D ) dLambda,     D(Lambda) = sum_i g_i(Lambda),
+
+where `D(Lambda)` is the proportion of the odd integers of `I_Lambda` that lie in `P(a)`. So
+the first moment of the level `j` is `delta` times the total mass of the earlier levels,
+plus a term that converges. If the level masses converge fast enough for
+`sum_i (int g_i - delta d(P(a)))` to converge, the centre of the level `j` is
+`j delta + c(a) + o(1)` with
+
+    c(a)  =  ( delta sum_i ( int g_i - delta d(P(a)) )  +  int Lambda ( D - V D ) dLambda ) / ( delta d(P(a)) ).
+
+For `a = 1`, with `D = 1` wherever the block has an odd integer,
+`int Lambda (D - V D) dLambda = 1 - delta^2/2`, so the second term is
+`1/delta - delta/2 = 2.20`; the measured first term is `1.48`
+(levels up to 160), so `c(1) = 3.68`, against the measured `3.58` to `3.66` at the levels
+100 to 150. The excess mass of the early levels (the numbers below 1000 with long orbits)
+is what moves every later level up. That the series converges is not proved: it needs a
+rate in Theorem 46 (b), which depends on the tree. The identity for the first moment and
+the value of `c(1)` were found by the reviewer of this section; I have rederived the
+identity and recomputed both terms.
 
 The left side of Lemma 45 for `a = 1` (all levels, exact):
 
 | `Lambda` | 8 | 12 | 16 | 20 | 24 | 28 |
 |---|---|---|---|---|---|---|
-| `sum_j abs(g_j - V g_{j-1})` | 0.26100 | 0.06690 | 0.01970 | 0.00497 | 0.00125 | 0.00033 |
+| `sum_j abs(g_j - V g_{j-1})` | 0.26074 | 0.06691 | 0.01974 | 0.00497 | 0.00125 | 0.00033 |
 
 It falls like `5 * 2^{-Lambda/2}`. The lemma proves `C_A Lambda^{-A}`.
 
@@ -2322,6 +2393,105 @@ last column is the mean error of Corollary 50 (b); it halves when `L` is multipl
 as in the first table of this section, and at `L = 64` it is not small against
 `|Delta_G|`.
 
+## The levels of a tree and the Syracuse random variables
+
+The main object of Tao's paper is the random variable
+`Syrac(Z/3^n Z) = F_n(a) mod 3^n` for `a = Geom(2)^n`. Its point masses are sums over a
+level of a tree, with weights that are close to `1/N`. So Theorem 46 bounds the density of
+a tree from below by the point masses at its root.
+
+For odd `N >= 1` and `n >= 0` let `v_n(N) = |a^(n)(N)|`, the number of halvings in the
+first `n` Syracuse steps of `N`, and
+
+    s_n(N)  =  sum_{k < n} log2( 1 + 1/(3 Syr^k(N)) )  >=  0.
+
+**Proposition 51 (point masses of the Syracuse random variables).** Let `a >= 1` be odd
+and `n >= 0`.
+
+(a) `P( Syrac(Z/3^n Z) = a mod 3^n )  =  sum 2^{-v_n(N)}`, the sum over the odd `N >= 1`
+with `Syr^n(N) = a`; and for each such `N`, `3^n 2^{-v_n(N)} = (a/N) 2^{-s_n(N)}`.
+
+(b) If `a` is not on a cycle of `Syr`, then
+
+    3^n P( Syrac(Z/3^n Z) = a mod 3^n )  =  a sum_{N in B_n(a)} 2^{-s_n(N)} / N  <=  a W_n(a).
+
+For the root 1,
+
+    3^n P( Syrac(Z/3^n Z) = 1 mod 3^n )  =  sum_{j <= n} (3/4)^{n-j} sum_{N in B_j(1)} 2^{-s_j(N)} / N  <=  sum_{j <= n} (3/4)^{n-j} W_j(1).
+
+*Proof.* (a) The map `N -> a^(n)(N)` is a bijection from the odd `N >= 1` with
+`Syr^n(N) = a` onto the tuples `b` of `n` positive integers with `F_n(b) = a mod 3^n`. It
+is injective, and maps into that set, because `Syr^n(N) = Aff_b(N) = a` gives
+`N = 2^{|b|} (a - F_n(b)) / 3^n`. It is onto, by induction on `n`; for `n = 0` there is
+nothing to prove. `F_n(b) = 2^{-b_n} (1 + 3 F_{n-1}(b'))` for `b' = (b_1, ..., b_{n-1})`, so
+`F_n(b) = a mod 3^n` holds exactly when `2^{b_n} a = 1 mod 3` and
+`F_{n-1}(b') = M mod 3^{n-1}` for `M = (2^{b_n} a - 1)/3`. This `M` is an odd positive
+integer with `Syr(M) = a` and valuation `b_n`. By induction there is an odd `N >= 1` with
+`a^(n-1)(N) = b'` and `Syr^{n-1}(N) = M`, and then `a^(n)(N) = b` and `Syr^n(N) = a`. The
+probability of the tuple `b` is `2^{-|b|}`, which gives the first formula. For the second
+multiply the relations `3 Syr^k(N) + 1 = 2^{b_{k+1}} Syr^{k+1}(N)` over `k < n`:
+`3^n N 2^{s_n(N)} = 2^{v_n(N)} a`.
+
+(b) If `a` is not on a cycle and `Syr^n(N) = a`, then `Syr^k(N) != a` for `k < n`, so the
+`N` of (a) are the members of `B_n(a)`; and `2^{-s} <= 1`. For `a = 1`: `Syr(1) = 1` with
+valuation 2, so `Syr^n(N) = 1` exactly when `N` is in `B_j(1)` for some `j <= n`, and
+then `v_n(N) = v_j(N) + 2 (n - j)`. ∎
+
+**Corollary 52 (a lower bound for the density of a tree).** For every odd `a` that is
+not on a cycle,
+
+    d(P(a))  >=  ( 2 / (a ln(4/3)) )  limsup_n  3^n P( Syrac(Z/3^n Z) = a mod 3^n ),
+
+and
+
+    d_1  >=  ( 1 / (2 ln(4/3)) )  limsup_n  3^n P( Syrac(Z/3^n Z) = 1 mod 3^n ).
+
+*Proof.* Proposition 51 (b) and Theorem 46 (b): `W_n(a) -> (1/2) ln(4/3) d(P(a))`, and
+`sum_{j <= n} (3/4)^{n-j} W_j(1) -> 4 * (1/2) ln(4/3) d_1`, because the `W_j(1)` converge. ∎
+
+Remarks.
+
+* The law of `Syrac(Z/3^n Z)` gives the mass 0 to the multiples of 3 and has `2 * 3^{n-1}`
+  other points. The corollary says: if the point mass at `a` stays above `c 3^{-n}` for
+  infinitely many `n`, then the orbits through `a` have density at least
+  `2c/(a ln(4/3))`. Theorem 20, which rests on T3, describes this law in total variation
+  at fine scales with an error that is a negative power of `n`; that says nothing about
+  a single point, whose mass is of order `3^{-n}`.
+* In the notation of Wirsching's programme, as far as the opening sections of Tavares'
+  preprint describe it, the point mass is `sum_k e_n(k, a) 2^{-k}`, where `e_n(k, a)` is
+  the number of tuples of `n` valuations with sum `k` that lead to `a`. As I understand
+  that description, which I have read only in part, the criterion of the programme asks
+  for lower bounds for the single counts. The corollary needs a lower bound for this one
+  weighted sum.
+* The same paper of Pratiher derives formally from its octave law the approximation
+  `d(P(a)) ~ (2/(a ln(4/3))) h(a)`, with `h(a)` "the density of the Syracuse law near
+  `a`", approximated by `3^m P(Syrac(Z/3^m Z) = a mod 3^m)`, tests it numerically, and
+  says that it cannot hold literally. Corollary 52 is the half of this that is proved:
+  with the upper limit of the normalised point masses for `h(a)`, the right side is a
+  lower bound. I did not find Proposition 51 in that paper. It proves that the point
+  mass at `-1 mod 3^k` is at least `(3/4) 2^{-k}`, so the normalised point masses are
+  not bounded over the residues; at a fixed integer `a` they are bounded, by
+  Proposition 51 (b), since `W_n(a)` converges.
+* The converse would need the weights `2^{-s}` to stay away from 0 on a fixed part of the
+  mass of the level. `s_n(N) <= 0.481 sum_{k<n} 1/Syr^k(N)`, and no bound for this sum
+  along an orbit is proved. Measured for the root 1 at the levels 110 to 140, `s` lies
+  between `0.086` and `0.328` or below `0.016` on all of the sampled mass (for `s < 1`
+  the point `xi(N)` of Theorem 46 is `1 - s`). If `s < 1` on all of the mass of the
+  levels and `mu` has no atom at 0, then by Theorem 46 (c) the limit of
+  `3^n P(Syrac(Z/3^n Z) = 1 mod 3^n)` exists and equals `int 2^x mu(dx) = Psi(0)`, which is
+  `0.495` on the measured data, against the bound `2 ln(4/3) = 0.575` for density one.
+  Neither condition is proved.
+* Exact values (`src/check_handoff.py`, check N23, and a floating-point run up to
+  `n = 11`): `3^n P(Syrac(Z/3^n Z) = a mod 3^n)` for `n = 1, ..., 11` is
+
+      a = 1:   1.000  1.143  0.992  0.928  0.964  0.955  0.860  0.775  0.697  0.637  0.591
+      a = 5:   2.000  0.571  0.889  1.354  1.180  0.702  0.625  0.553  0.557  0.553  0.445
+      a = 7:   1.000  0.286  0.248  0.367  0.320  0.197  0.188  0.223  0.202  0.181  0.156
+
+  The limits that Theorem 46 and the measured densities allow are at most `0.575`,
+  `0.674` and `0.192`. At these `n` the values still move like the level sums of the
+  first table of the section "The levels of a tree"; they prove nothing about the limit.
+
 ## What this does and does not give
 
 * Theorem 22 and its corollaries up to Corollary 29 say nothing about reaching 1. They
@@ -2343,11 +2513,14 @@ as in the first table of this section, and at `L = 64` it is not small against
   different quantity. Theorem 47 is a local statement for `r` itself, on dyadic blocks,
   but in the mean over the scale: it gives `P(r = R)` on the block at `2^Lambda` for all
   `Lambda` outside a set of small measure, not for every block, and with no rate.
+  Measured, the `L^1` error is still 14% of the mass at the level 140, most of it a
+  displacement of the bell by `3.6`.
 * Theorem 46 ties the reciprocal sums of the levels to the density, for every tree. It
   does not bound the density from below: with the density unknown, the limit of `W_j(1)`
   is unknown too. The mean of the measured `W_j(1)` over the levels 130 to 150 is within
-  `10^{-5}` of `(1/2) ln(4/3)`, and the single levels are within `3 * 10^{-4}` (their
-  sampling error is `10^{-4}`); that is what density one predicts, and it proves nothing.
+  `10^{-4}` of `(1/2) ln(4/3)` (its sampling error is `2 * 10^{-5}`; the cut at `2^126`
+  removes about `5 * 10^{-5}` by the reviewer's estimate), and the single levels are within `3 * 10^{-4}` (their sampling
+  error is `10^{-4}`); that is what density one predicts, and it proves nothing.
 * Proposition 49 moves the three counts of the handoff into one window and costs less
   than the target of the missing estimate. It does not bound the shortfall. Corollary 50
   shows that with true fates the shortfall is the imbalance between the even and the odd
@@ -2355,6 +2528,8 @@ as in the first table of this section, and at `L = 64` it is not small against
   `1.1/sqrt(K)` and `0.4/sqrt(K)` at `K` binary digits, roughly in proportion to
   `d (1 - d)` for the density `d`, with no further decay up to `K = 65536`. So the
   missing estimate is not a consequence of anything that holds for every tree.
+* Corollary 52 is a criterion and not a bound: nothing here bounds the point masses of
+  the Syracuse random variables from below at the scale `3^{-n}`.
 * Corollary 34 turns the handoff's hit fraction on a dyadic block into `d_1 Phi(w)` up to
   `o(1)`. It does not say that `d_1 = 1`, or even that `d_1 > 0`. Theorem 32 reduces
   `d_1 >= 1 - eps` to a finite verification, but with constants that are not computed, and
@@ -2539,6 +2714,46 @@ as in the first table of this section, and at `L = 64` it is not small against
   `L = 10^9` (largest ratio 0.213); all five rows of the table, with a program of its own.
   Not checked by the reviewer: T1 to T3, Proposition 30, Corollary 31 and the renewal
   part of Theorem 32 (taken as given), Rhin's estimate, and the files outside the note.
+* A seventh independent review (a referee with no access to my working, writing its own
+  programs) read the section "The levels of a tree": Lemma 45, Theorems 46 and 47, their
+  remarks and tables. It found no error and no gap in a proof, and rederived the constant
+  of Lemma 45, the Abelian argument of Theorem 46 (b) and the four steps of Theorem 47.
+  Its findings, all applied: a false sentence in the notation (the block has no odd
+  integer also for `0 < Lambda <= log2 3 - 1`; used nowhere); the hypothesis `L_* >= 1`
+  missing from the statement of Theorem 46; a misprint (`G` for `V`); three digits of the
+  table of `W_j` (`j = 5, 8, 12`, taken from the sampled part, which does not carry six
+  decimals) and three entries of the table for Lemma 45 (three-digit values padded with
+  zeros); the table for Theorem 47 covered only the `R` within 8 of the centre, and the
+  text blamed the remaining deviation on the convergence of Theorem 46, which points the
+  other way: the cause is that the level `j` is centred at `j delta + 3.6` and is skew,
+  and the `L^1` error of Theorem 47 is still 14% to 15% of the mass at the levels 100 to
+  140 (now stated, with a table and the first-moment identity, which is the reviewer's);
+  "small against the main term" needed `d(P(a)) > 0`; the claim that a statement for every
+  block needs `mu` to have no atoms was not proved; Mazur's preprint was used as a
+  theorem; `W_j(1)` is far from its limit up to `j = 46`, not 40; `10^{-5}` for the mean
+  of the levels 130 to 150 was more than the sample carries; the extremes of `Psi`. The
+  reviewer also pointed to the constant `2/ln(4/3)` of the stochastic models and to
+  Pratiher's preprint, both now cited. Tested by the reviewer with its own programs: the
+  left side of Lemma 45 exactly for the roots 1, 5, 7, 9, 27, 31, 703 and `Lambda` up to
+  28, integer or not (it falls like `2^{-Lambda/2}` throughout); `W_1, ..., W_13` to nine
+  digits without sampling; `W_j` up to `j = 160` from its own `3 * 10^8` starts (its
+  values and mine differ by 0.9 standard errors in the root mean square); the limit for
+  the roots 1, 5, 7, 31, 703; `mu`, its support and `Psi`; all 26 proportions and ratios
+  of the table for Theorem 47; `g_j` sampled directly; the elementary bounds of
+  Theorem 46 (b); the model. I have recomputed with programs of my own every number of
+  the reviewer that is now in the note (`src/levels_profile.py`, check N24, and the
+  blocks again for all `R`). Not checked by the reviewer: T1 to T3, Lemma 21,
+  Proposition 30, Corollary 31, Theorem 32 and Corollary 34 (taken as given), Mazur's
+  preprint, the densities from `bin/inv_density`, starts above `2^126`, and everything
+  after that section.
+* `src/check_handoff.py`, check N24: `W_1, ..., W_8` for the tree of 1 without sampling
+  (the tree below a bound exactly, closed above by the point masses of Proposition 51,
+  which gives a lower and an upper value `2 * 10^{-7}` apart) against the table; the
+  rule `int Lambda (V f) = int Lambda f + delta int f` on a test function, and
+  `int Lambda (D - V D) = 1 - delta^2/2` by quadrature. Changes that it detects: the
+  weights `2^{-k}` for `3 * 2^{-k}`; returns through 1 counted; predecessors for every `k`;
+  the old value of `W_8`; an entry off by `2 * 10^{-6}`; the first moment moved by
+  `theta - 1`; `D` without the empty blocks; `1 - delta^2`; a shifted `V`.
 * `src/check_handoff.py`, check N21, for the section "The levels of a tree": the levels
   built from the root by predecessors against the levels found by iterating forward
   (roots 1, 5, 7, all odd `N < 2^15`, five levels), and five reciprocal sums from the
@@ -2582,8 +2797,26 @@ as in the first table of this section, and at `L = 64` it is not small against
   windows). The label is also tested end to end: `src/check_win.py` regenerates the
   window positions and compares every key of `bin/win` with a direct big-integer
   computation, for the roots 7, 5 and 27 at 40 to 2000 binary digits.
+* `src/check_handoff.py`, check N23, for Proposition 51: the law of `Syrac(Z/3^n Z)` for
+  `n <= 4` in exact rational arithmetic (it sums to 1 and gives no mass to the multiples
+  of 3); its point masses at 5, 7, 11, 13, 17, 27 against the sums of `3^n 2^{-v}` over the
+  levels built by predecessors, and at 1 against the sum over the levels up to `n` with
+  the weights `(3/4)^{n-j}`; the identity `3^n 2^{-v} = (a/N) 2^{-s}` and the definition of
+  a level, member by member. Changes that it detects: the weights `(1/2)^{n-j}`; level 0
+  left out; `log2(1 + 1/N)` in `s`; the series over the valuations not summed over its
+  period; earlier visits of the root counted; predecessors for every `k`; the point mass
+  taken at `a + 3`; the inequality reversed. `src/syracuse_atoms.py`: the table up to
+  `n = 11`, in floating point.
+* `src/levels.c` (mode `profile`), `src/levels_profile.py`: the table of `g_j` sampled
+  directly. A first version mishandled the blocks between `2^51` and `2^52` (a shift by a
+  negative count), which removed 2% of the mass of the levels near 100; found because
+  the integrals of `g_j` fell below `(2/ln 2) W_j`, and corrected. After the correction
+  the integrals, the means, the variances and the `L^1` distances agree with the
+  reviewer's independent sample to the sampling error.
 * Not reviewed by anyone but me: the comparison of the residue-class statements with the
   literature in the remarks after Corollary 39 (the reviewers could not read that
-  preprint), the checks N20, N21 and N22, and the whole sections "The levels of a tree"
-  (Lemma 45, Theorems 46 and 47) and "The three counts of the handoff inside one window"
-  (Lemma 48, Proposition 49, Corollary 50).
+  preprint), the checks N20 to N24, the measured profile and the first-moment remark
+  added to "The levels of a tree" after its review, and the whole sections "The three
+  counts of the handoff inside one window" (Lemma 48, Proposition 49, Corollary 50) and
+  "The levels of a tree and the Syracuse random variables" (Proposition 51,
+  Corollary 52).

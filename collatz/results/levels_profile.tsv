@@ -1,0 +1,8 @@
+# root 1, 400000000 samples: level j, integral of g_j, mean of Lambda on the level minus j delta, variance minus 2j, L1 distance from phi_j Psi over the integral (bins 1/8), the same on unit bins, the same with the centre at j delta + 3.6 (bins 1/8)
+40	0.4778	0.74	24.9	0.460	0.447	0.383
+60	0.4254	3.04	-4.4	0.203	0.201	0.218
+80	0.4172	3.50	-13.1	0.165	0.162	0.155
+100	0.4168	3.58	-13.8	0.154	0.152	0.117
+120	0.4160	3.64	-16.6	0.148	0.146	0.097
+140	0.4145	3.64	-18.4	0.138	0.137	0.086
+160	0.4147	3.59	-24.4	0.133	0.131	0.076

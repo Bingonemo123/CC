@@ -1432,4 +1432,118 @@ print("   left side of Lemma 48 on windows at 2^29: %.4f (length 2^10), %.4f (2^
       % (l48[0], l48[1], l48[2], e50[7], d50[7], f50[7][0], f50[7][1], e50[5], d50[5], f50[5][0], f50[5][1]))
 check("N22 ingredients of Lemma 48, Proposition 49 and Corollary 50: the exact decomposition of the count in 3D by the power of two, the counts in the proof of Lemma 48, the middle step and the one-step relation on real windows, the two-set form for the orbits through 7 and through 5", bad22 == 0)
 
+
+# ---------------------------------------------------------------------------------------------
+# N23. Proposition 51: the point masses of Syrac(Z/3^n) are sums over the levels of a tree.
+import math as _m23
+from fractions import Fraction as _F23
+def _atoms23(nmax):                                           # exact laws of F_n(Geom(2)^n) mod 3^n, n = 0 ... nmax
+    P = [_F23(1)]; out = [P]
+    for n in range(1, nmax + 1):
+        m, mp = 3 ** n, 3 ** (n - 1); per = 2 * mp            # 2 has order 2 * 3^(n-1) modulo 3^n
+        Pn = [_F23(0)] * m
+        for x in range(m):
+            tot = _F23(0); pw = 1
+            for a in range(1, per + 1):
+                pw = pw * 2 % m
+                if (pw * x - 1) % 3 == 0: tot += _F23(1, 2 ** a) * P[((pw * x - 1) % m) // 3]
+            Pn[x] = tot / (1 - _F23(1, 2 ** per))             # the valuations a, a + per, a + 2 per, ...
+        P = Pn; out.append(P)
+    return out
+def _level23(a, n, cap):                                      # (N, total valuation, s) for the N <= cap with Syr^n(N) = a and no earlier visit
+    lev = [(a, 0, 0.0)]
+    for _ in range(n):
+        nxt = []
+        for M, t, s in lev:
+            if M % 3 == 0: continue
+            k = 1 if M % 3 == 2 else 2
+            while (2 ** k * M - 1) // 3 <= cap:
+                N = (2 ** k * M - 1) // 3
+                if N != a: nxt.append((N, t + k, s + _m23.log2(1 + 1 / (3 * N))))
+                k += 2
+        lev = nxt
+    return lev
+bad23 = 0
+_P23 = _atoms23(4)
+for n in range(5):
+    if sum(_P23[n]) != 1 or any(_P23[n][x] != 0 for x in range(0, 3 ** n, 3) if n >= 1): bad23 += 1
+_cap23 = 2 ** 64
+for a in (5, 7, 11, 13, 17, 27):                              # not on a cycle
+    for n in range(1, 5):
+        lev = _level23(a, n, _cap23)
+        for N, t, s in lev[:200]:
+            c = 0; x = N                                      # the definitions: n Syracuse steps of N end at a with total valuation t
+            for _ in range(n): x = 3 * x + 1; v = (x & -x).bit_length() - 1; x >>= v; c += v
+            if x != a or c != t: bad23 += 1
+            if abs(3.0 ** n * 2.0 ** -t - (a / N) * 2.0 ** -s) > 1e-12 * 3.0 ** n * 2.0 ** -t: bad23 += 1
+        atom = float(3 ** n * _P23[n][a % 3 ** n])
+        tree = sum(3.0 ** n * 2.0 ** -t for N, t, s in lev)
+        if abs(tree - atom) > 1e-9: bad23 += 1
+        if not atom <= a * sum(1.0 / N for N, t, s in lev) + 1e-9: bad23 += 1
+if any(s < 0 for N, t, s in _level23(7, 3, _cap23)): bad23 += 1
+a1_23 = []
+for n in range(1, 5):                                         # the root 1, which is fixed with valuation 2
+    tot = 0.75 ** n                                           # level 0: N = 1, s = 0
+    for j in range(1, n + 1): tot += 0.75 ** (n - j) * sum(3.0 ** j * 2.0 ** -t for N, t, s in _level23(1, j, _cap23))
+    a1_23.append(tot)
+    if abs(tot - float(3 ** n * _P23[n][1])) > 1e-9: bad23 += 1
+print("   3^n P(Syrac(Z/3^n) = a) for n = 1 ... 4: a = 1: %s; a = 5: %s; a = 7: %s"
+      % (", ".join("%.5f" % v for v in a1_23), ", ".join("%.5f" % float(3 ** n * _P23[n][5 % 3 ** n]) for n in range(1, 5)), ", ".join("%.5f" % float(3 ** n * _P23[n][7 % 3 ** n]) for n in range(1, 5))))
+check("N23 Proposition 51: the exact law of Syrac(Z/3^n) for n <= 4, its point masses against the sums over the levels of the trees of 5, 7, 11, 13, 17, 27 and of the root 1, the weight (a/N) 2^-s of a member", bad23 == 0)
+
+
+# ---------------------------------------------------------------------------------------------
+# N24. The first level sums without sampling, and the first-moment identity behind the centre of a level.
+import math as _m24, sys as _s24
+_s24.setrecursionlimit(10000)
+_th24 = _m24.log2(3); _dl24 = 2 - _th24
+_JM24 = 8; _X24 = 1 << 22
+_A24 = [[1.0]]                                               # A_m(rho) = 3^m P(Syrac(Z/3^m) = rho), floating point
+for m in range(1, _JM24 + 1):
+    mod, mp = 3 ** m, 3 ** (m - 1); row = [0.0] * mod
+    for x in range(mod):
+        if x % 3 == 0: continue
+        tot = 0.0; pw = 1
+        for k in range(1, 70):
+            pw = pw * 2 % mod
+            if (pw * x - 1) % 3 == 0: tot += 3.0 / 2.0 ** k * _A24[m - 1][((pw * x - 1) % mod) // 3]
+        row[x] = tot
+    _A24.append(row)
+_cnt24 = [0]
+def _rec24(M, m):                                            # sum of 1/N over the N != 1 ... with Syr^m(N) = M, no visit of 1 on the way
+    if m == 0: return 1.0 / M
+    if M % 3 == 0: return 0.0
+    if M * 2 ** m > _X24 * 3 ** m: return _A24[m][M % 3 ** m] / M   # every descendant within m steps exceeds X
+    _cnt24[0] += 1
+    k = 1 if M % 3 == 2 else 2; tot = 0.0
+    while k < 150:
+        N = ((M << k) - 1) // 3
+        if N != 1: tot += _rec24(N, m - 1)
+        k += 2
+    return tot
+bad24 = 0
+_tab24 = {1: 0.263293, 2: 0.453326, 3: 0.145947, 4: 0.204503, 5: 0.310255, 6: 0.275862, 8: 0.150686}   # the table of the note
+w24 = []
+for j in range(1, _JM24 + 1):
+    lo = _rec24(1, j); hi = lo * (1 + 1 / (3 * _X24)) ** j
+    w24.append(lo)
+    if j in _tab24 and not (lo - 6e-7 <= _tab24[j] <= hi + 6e-7): bad24 += 1
+    if hi - lo > 2e-7: bad24 += 1
+# int Lambda (V f) = int Lambda f + delta int f, on a test function; and int Lambda (D - V D) = 1 - delta^2/2
+def _D24(x): return 1.0 if (-1 < x <= 0 or x > _th24 - 1) else 0.0
+def _V24(f, x): return sum(2.0 ** -k * f(x + _th24 - k) for k in range(1, 60))
+def _f24(x): return max(0.0, 1 - abs(x - 3.3) / 2.5)
+_h24 = 2e-3; _m0 = _m1 = _mv = _mD = 0.0; x = -70.0
+while x < 70.0:
+    xm = x + _h24 / 2
+    fv = _f24(xm); _m0 += fv * _h24; _m1 += xm * fv * _h24; _mv += xm * _V24(_f24, xm) * _h24
+    if -3 < xm < 60: _mD += xm * (_D24(xm) - _V24(_D24, xm)) * _h24
+    x += _h24
+if abs(_mv - _m1 - _dl24 * _m0) > 1e-3: bad24 += 1
+if abs(_mD - (1 - _dl24 ** 2 / 2)) > 2e-3: bad24 += 1
+if abs((1 - _dl24 ** 2 / 2) / _dl24 - (1 / _dl24 - _dl24 / 2)) > 1e-12 or abs(1 / _dl24 - _dl24 / 2 - 2.2019) > 1e-4: bad24 += 1
+print("   W_1 ... W_8 without sampling: %s (%d nodes below the closing bound); int Lambda (D - V D) = %.4f, 1 - delta^2/2 = %.4f"
+      % (", ".join("%.7f" % v for v in w24), _cnt24[0], _mD, 1 - _dl24 ** 2 / 2))
+check("N24 the level sums W_1 ... W_8 of the tree of 1 without sampling against the table of the note; the first moment under V and the constant 1 - delta^2/2", bad24 == 0)
+
 sys.exit(0 if ok else 1)

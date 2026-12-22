@@ -66,14 +66,17 @@ and `notes/literature-2026.md`.** In short:
     `h/delta + w sqrt(2h/delta^3)` odd steps tends to `d_1 Phi(w)`, with `d_1` the natural
     density of the tree of 1 (Corollary 34). The shape of the count is settled; the number
     `d_1` is not bounded from below by anything here.
-  * the levels of a tree, for every root `a` (Theorems 46 and 47; newest, checked by me
-    only so far): the sum of `1/N` over the starts that reach `a` in exactly `j` odd steps
+  * the levels of a tree, for every root `a` (Theorems 46 and 47; reviewed independently,
+    no error found in a proof): the sum of `1/N` over the starts that reach `a` in exactly `j` odd steps
     tends to `(1/2) ln(4/3) = 0.1438` times the density of the tree; and the proportion of
     a block `[2^L, 2^(L+1))` with exactly `j` steps is a normal density in `L` times a
     fixed function of the fractional part of `L + j log2 3`, in the mean over `L`. For two
     disjoint trees the two limits add up to at most `0.1438`. Measured for the roots 1, 5
-    and 7: the level sums of the tree of 1 are `0.14384` for `j` from 130 to 150, and the
-    count with exactly `R` steps moves by a quarter from one `R` to the next;
+    and 7: the mean of the level sums of the tree of 1 over `j` from 130 to 150 is
+    `0.14384`, and the count with exactly `R` steps moves by a quarter to a third from
+    one `R` to the next. The local limit theorem converges slowly: at the levels 100 to
+    140 its error is still a seventh of the mass, mostly because the level `j` is centred
+    at `j delta + 3.6` and not at `j delta`;
   * the three counts of the handoff inside one window (Lemma 48, Proposition 49,
     Corollary 50; newest, checked by me only so far): for every window `D`, the hits of
     `3D` at budget `S` are three times the hits among the odd members of `2D` at budget
@@ -85,6 +88,10 @@ and `notes/literature-2026.md`.** In short:
     `0.56/sqrt(K)` for `K`-digit windows of length 64, for each of the two, up to
     `K = 65536`. So the inequality the handoff asks for the tree of 1 is false for the
     tree of 7 of the same map.
+  * the point masses of Tao's Syracuse random variables are sums over the levels of a
+    tree (Proposition 51), so a lower bound `c 3^{-n}` for the point mass at `a` for
+    infinitely many `n` gives the density `2c/(a ln(4/3))` for the orbits through `a`
+    (Corollary 52; newest, checked by me only so far). No such lower bound is proved.
   * The raw proportion converges slowly. Below `2^28` the proportion of the integers whose
     orbit passes through 5 is 0.938 with a ripple of `1.3 * 10^{-4}` that falls by 3% between
     `2^20` and `2^27`; the frequencies and decay rates of its three strongest components are
@@ -137,6 +144,8 @@ Nothing here proves or disproves the Collatz conjecture.
 | `src/levels.c`, `src/levels_report.py` | the levels of the tree of an odd root: reciprocal sums, the phase measure, blocks with exactly `R` steps, the one-step relation level by level (Lemma 45 to Theorem 47 of `notes/window-mixing.md`) |
 | `src/three_counts.py`, `src/three_mean.c` | Proposition 49 on real windows (the error of the one-window form of the three counts), and the mean of the signed three-count against the density of the step count |
 | `src/tree_gap.c`, `src/tree_gap_big.py` | two trees inside `3n + 1`: the three-count with true fates for the orbits through a root against the rest, directly up to 110 binary digits, and from `bin/win ... root` at any height |
+| `src/syracuse_atoms.py` | the point masses of `Syrac(Z/3^n)` at a few integers, against the sums over the levels of their trees (Proposition 51) |
+| `src/levels_profile.py` | the proportion of a block with exactly `j` steps, sampled directly (`bin/levels profile`), against the main term of Theorem 47; the centre of a level |
 | `src/neg_descent.py` | mirror-map windows relabelled by descent |
 | `src/analyze_win.py`, `src/analyze_neg.py`, `src/flux_law.py` | band averages from window files |
 | `src/run_grid.sh`, `src/summarize.py` | the full grid and its tables |

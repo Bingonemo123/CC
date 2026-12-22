@@ -102,11 +102,17 @@ it to windows. Given those three statements it proves:
   `0.0270, 0.0158, 0.0081, 0.0043, 0.0022` at `K` = 256, 1024, 4096, 16384, 65536, that is
   `0.56/sqrt(K)` with no further decay. The inequality that the handoff needs for the tree
   of 1 is therefore false for the tree of 7 of the same map; a proof for the tree of 1
-  must use a property that the tree of 7 lacks.
+  must use a property that the tree of 7 lacks;
+* the point mass at `a` of the Syracuse random variable `Syrac(Z/3^n Z)` of Tao's paper is
+  the sum of `2^{-v}` over the level `n` of the tree of `a` (`v` the number of halvings),
+  and `3^n 2^{-v}` is `a/N` times a factor at most 1 (Proposition 51 there). With
+  Theorem 46 this gives `d(P(a)) >= (2/(a ln(4/3))) limsup 3^n P(Syrac = a mod 3^n)`
+  (Corollary 52): a tree has positive density as soon as the point mass at its root does
+  not fall below the order `3^{-n}`. No lower bound of that kind is proved.
 
 None of this bounds `d_1` from below. The proofs have been reviewed independently, part by
-part; the status of each review is at the end of that note (the last four items are the
-newest and have been checked by me only so far). The pair estimate of the
+part; the status of each review is at the end of that note (the last three items are the
+newest and have been checked by me only so far; the levels of a tree have been reviewed). The pair estimate of the
 handoff's Step 1 is proved in the Petojević and Tamura preprint (`notes/pair-chain.md`).
 
 Everything below is marked as **exact** (proved or brute-force checked), **measured**
