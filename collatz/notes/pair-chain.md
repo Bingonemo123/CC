@@ -710,7 +710,8 @@ Remarks.
   `c sqrt(log x/log log x)` at a positive proportion of the integers, at every scale `x`. The conjecture is equivalent to: for every `c > 0` there are arbitrarily
   large `t` for which fewer than `c 2^t` of the `n` in `[2^t, 2^{t+1})` begin such a run.
 * *Nothing decides between (i) and (ii).* Both sides are about heights where nothing can be
-  computed: `c_a` and `X_a` are not effective and `C_3` is not computed, and every integer below `2^71` reaches
+  computed: `c_a` is effective only through Lemma A of `notes/predecessor-constant.md` and
+  is then below `exp(-a^{1/6})` for an `a > 2^71`, `C_3` is not computed, and every integer below `2^71` reaches
   1. For the map `3n - 1`, whose cycles through 5 and 17 avoid 1, the analogue of (i) is
   false; if the analogue of Mazur's theorem holds there (not checked), it is in case (ii).
   Measured (`src/basins_3nm1.py`): among random `n` in `[2^t, 2^{t+1})`,
