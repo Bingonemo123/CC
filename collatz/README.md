@@ -92,6 +92,15 @@ and `notes/literature-2026.md`.** In short:
     tree (Proposition 51), so a lower bound `c 3^{-n}` for the point mass at `a` for
     infinitely many `n` gives the density `2c/(a ln(4/3))` for the orbits through `a`
     (Corollary 52; newest, checked by me only so far). No such lower bound is proved.
+  * visits to an octave (Lemma 53, Theorem 54, Corollary 55; newest, checked by me only
+    so far): the mean number of points of an orbit in `[y, 2y)` and in a class `r` modulo
+    `3^k` exists, and its lower limit as `y -> infinity` is at least
+    `(ln 2 / ln(4/3)) P(Syrac(Z/3^k) = r)` for the odd points and twice that for all
+    points. This is the lower half of the "octave law" that Pratiher (arXiv:1608.03600v8)
+    states as a conjecture; summed over the classes, the trees rooted at the odd numbers
+    of an octave have densities that add up to at least `2.409 - o(1)`. The upper half is
+    a statement about returns to an octave from far below and is not proved. Measured on
+    200000 orbits per octave: `2.411` odd points at `2^45`, against `2.409`.
   * The raw proportion converges slowly. Below `2^28` the proportion of the integers whose
     orbit passes through 5 is 0.938 with a ripple of `1.3 * 10^{-4}` that falls by 3% between
     `2^20` and `2^27`; the frequencies and decay rates of its three strongest components are
@@ -145,6 +154,7 @@ Nothing here proves or disproves the Collatz conjecture.
 | `src/three_counts.py`, `src/three_mean.c` | Proposition 49 on real windows (the error of the one-window form of the three counts), and the mean of the signed three-count against the density of the step count |
 | `src/tree_gap.c`, `src/tree_gap_big.py` | two trees inside `3n + 1`: the three-count with true fates for the orbits through a root against the rest, directly up to 110 binary digits, and from `bin/win ... root` at any height |
 | `src/syracuse_atoms.py` | the point masses of `Syrac(Z/3^n)` at a few integers, against the sums over the levels of their trees (Proposition 51) |
+| `src/octave.py` | visits of real orbits to an octave by residue class modulo 9, against the Syracuse law (Theorem 54) |
 | `src/levels_profile.py` | the proportion of a block with exactly `j` steps, sampled directly (`bin/levels profile`), against the main term of Theorem 47; the centre of a level |
 | `src/neg_descent.py` | mirror-map windows relabelled by descent |
 | `src/analyze_win.py`, `src/analyze_neg.py`, `src/flux_law.py` | band averages from window files |

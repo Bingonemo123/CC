@@ -108,11 +108,24 @@ it to windows. Given those three statements it proves:
   and `3^n 2^{-v}` is `a/N` times a factor at most 1 (Proposition 51 there). With
   Theorem 46 this gives `d(P(a)) >= (2/(a ln(4/3))) limsup 3^n P(Syrac = a mod 3^n)`
   (Corollary 52): a tree has positive density as soon as the point mass at its root does
-  not fall below the order `3^{-n}`. No lower bound of that kind is proved.
+  not fall below the order `3^{-n}`. No lower bound of that kind is proved;
+* the mean number of visits of an orbit to an octave `[y, 2y)`, by residue class `r`
+  modulo `3^k`, exists and is in the limit `y -> infinity` at least
+  `(ln 2/ln(4/3)) P(Syrac(Z/3^k Z) = r)` for the odd points, and twice that for all
+  points of the orbit of `n -> n/2, (3n+1)/2` (Theorem 54 there). The proof follows an
+  orbit from a block a little above the octave, for which the density statement of
+  Theorem 32 is shown to hold already (Lemma 53), through the steps that are modelled
+  exactly. This is the lower half of the octave law conjectured by Pratiher
+  (arXiv:1608.03600v8). In the tree picture: the trees rooted at the odd numbers of an
+  octave have densities that add up to at least `2.409 - o(1)`, and the preimages of an
+  octave under many Syracuse steps carry at least its harmonic mass. The upper half
+  would bound the returns of an orbit to an octave from far below, which nothing here
+  controls. Measured on real orbits, the two sides agree to the sampling error from
+  `2^30` on.
 
 None of this bounds `d_1` from below. The proofs have been reviewed independently, part by
-part; the status of each review is at the end of that note (the last three items are the
-newest and have been checked by me only so far; the levels of a tree have been reviewed). The pair estimate of the
+part; the status of each review is at the end of that note (the last four items are the
+newest and have been checked by me only so far; an independent review of them is under way; the levels of a tree have been reviewed). The pair estimate of the
 handoff's Step 1 is proved in the Petojević and Tamura preprint (`notes/pair-chain.md`).
 
 Everything below is marked as **exact** (proved or brute-force checked), **measured**

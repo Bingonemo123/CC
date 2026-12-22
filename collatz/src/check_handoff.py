@@ -1546,4 +1546,242 @@ print("   W_1 ... W_8 without sampling: %s (%d nodes below the closing bound); i
       % (", ".join("%.7f" % v for v in w24), _cnt24[0], _mD, 1 - _dl24 ** 2 / 2))
 check("N24 the level sums W_1 ... W_8 of the tree of 1 without sampling against the table of the note; the first moment under V and the constant 1 - delta^2/2", bad24 == 0)
 
+
+# ---------------------------------------------------------------------------------------------
+# N25. The finite ingredients of Lemma 53 and Theorem 54 (visits to an octave).
+import math as _m25, random as _r25, sys as _s25
+from fractions import Fraction as _Fr25
+MUT25 = 0
+_th25 = _m25.log2(3); _dl25 = 2 - _th25
+_rn25 = _r25.Random(25)
+bad25 = 0
+def _syr25(N):
+    M = 3 * N + 1; v = (M & -M).bit_length() - 1
+    return M >> v, v
+def _T25(n): return n // 2 if n % 2 == 0 else (3 * n + 1) // 2
+def _Fres25(b, mod):                                          # F_k(b) modulo mod = 3^k', b of length k
+    k = len(b); tot = 0
+    for i in range(k):
+        e = sum(b[i:]) if MUT25 != 1 else sum(b[:i + 1])
+        tot += 3 ** (k - 1 - i) * pow(pow(2, e, mod), -1, mod)
+    return tot % mod
+def _Fex25(a):
+    k = len(a); return sum(_Fr25(3 ** (k - 1 - i), 2 ** sum(a[i:])) for i in range(k))
+# (1) the T-orbit between two odd points, the residues modulo 3^k0 and the sizes of its points
+for _ in range(60):
+    N = _rn25.getrandbits(_rn25.randrange(8, 50)) | 1
+    zs = [N]; a = []
+    for k in range(10):
+        z, v = _syr25(zs[-1]); zs.append(z); a.append(v)
+    pts = [N]
+    for k in range(1, 11):
+        top = a[k - 1] - 1 if MUT25 != 2 else a[k - 1]
+        pts += [zs[k] << m for m in range(top, -1, -1)]
+    t = N; orb = [N]
+    for _i in range(len(pts) - 1):
+        t = _T25(t); orb.append(t)
+    if orb != pts: bad25 += 1
+    for k in range(1, 11):
+        Fk = _Fex25(a[:k]); s = sum(a[:k])
+        if _Fr25(3 ** k * N, 2 ** s) + Fk != zs[k] or not (0 < Fk < _Fr25(3, 2) ** k): bad25 += 1
+        for k0 in (1, 2, 3):
+            if k < k0: continue
+            fr = _Fres25(a[k - k0:k], 3 ** k0)
+            for m in range(a[k - 1]):
+                if (zs[k] << m) % 3 ** k0 != (fr << m) % 3 ** k0: bad25 += 1
+    if any(zs[i + 1] >= 2 * zs[i] for i in range(10)): bad25 += 1
+# (2) the counts g_y are the same for N and Syr(N) when both are at least 2y; for the odd points N >= 2y is enough
+_y25 = 37.5
+def _orbset25(N):
+    S = set(); t = N
+    while t not in S:
+        S.add(t); t = _T25(t)
+    return S
+_need25 = 0
+for r in (1, 2):
+    E = [e for e in range(1, 200) if _y25 <= e < 2 * _y25 and e % 3 == r]
+    def g(N, odd): return sum(1 for e in E if e in _orbset25(N) and (e % 2 == 1 or not odd))
+    for N in range(1, 3000, 2):
+        z = _syr25(N)[0]
+        if N >= (2 * _y25 if MUT25 != 9 else _y25):
+            if g(N, True) != g(z, True): bad25 += 1
+            lim = 2 * _y25 if MUT25 != 3 else 0
+            if z >= lim:
+                if g(N, False) != g(z, False): bad25 += 1
+            elif g(N, False) != g(z, False): _need25 += 1
+if _need25 == 0: bad25 += 1                                    # the second condition is needed for the even points
+# (3) residue classes of the tuples of valuations in [0, H), H a multiple of 2^Q
+_h25 = 19.5236; _Q25 = _m25.ceil(3 * _h25 / 4); _H25 = 2 ** _Q25 * int(2 ** (_h25 - _Q25))
+if not (_Q25 == 15 and _H25 == 753664 and 2 ** _h25 - 2 ** _Q25 < _H25 <= 2 ** _h25): bad25 += 1
+if (_H25 / 2) / (2 ** (_h25 - 1) + 1) < 1 - 2 ** (2 - _h25 / 4): bad25 += 1
+_n025 = 4; _k025 = 2; _yy25 = 2 ** 16.5
+cls25 = {}
+for N in range(1, _H25, 2):
+    z = N; a = []
+    for k in range(_n025):
+        z, v = _syr25(z); a.append(v)
+    if sum(a) <= 9: cls25.setdefault(tuple(a), []).append(N)
+for a, Ns in cls25.items():
+    md = 2 ** (sum(a) + 1) if MUT25 != 10 else 2 ** sum(a)
+    if len(Ns) != _H25 // md or any((N - Ns[0]) % md for N in Ns) or not (0 < Ns[0] < md): bad25 += 1
+if len(cls25) != 126: bad25 += 1                               # tuples of 4 positive integers with sum at most 9
+# (4) the count of the first n0 steps against the model, tuple by tuple: | mean - model | <= 12 (number of pairs) 2^|a| / H
+_worst25 = 0.0; _tot25 = [0.0, 0.0]
+for r in (1, 2, 4, 5, 7, 8):
+    for a, Ns in cls25.items():
+        pairs = [(k, m) for k in range(_k025, _n025 + 1) for m in range(a[k - 1])]
+        true = 0
+        for N in Ns:
+            z = N
+            for k in range(1, _n025 + 1):
+                z = _syr25(z)[0]
+                if k >= _k025:
+                    for m in range(a[k - 1]):
+                        e = z << m
+                        if _yy25 <= e < 2 * _yy25 and e % 9 == r: true += 1
+        model = 0.0
+        for (k, m) in pairs:
+            if (_Fres25(a[k - _k025:k], 9) << m) % 9 != r: continue
+            ell = 2 ** m * 3 ** k * _H25 / 2 ** sum(a[:k])
+            model += min(1.0, 2 * _yy25 / ell) - min(1.0, _yy25 / ell)
+        bound = 12 * len(pairs) * 2 ** sum(a) / _H25 if MUT25 != 4 else 0.02 * len(pairs) * 2 ** sum(a) / _H25
+        d = abs(true / len(Ns) - model)
+        if d > bound: bad25 += 1
+        _worst25 = max(_worst25, d / bound)
+        _tot25[0] += true / len(Ns) * 2.0 ** -sum(a); _tot25[1] += model * 2.0 ** -sum(a)
+# (5) the points that repeat: preimages below X, members of a level below 2^h, the periodic point of a tuple
+for z in (1, 5, 7, 11, 13, 4095, 4097):
+    X = 1 << 20
+    pre = [(z * 2 ** i - 1) // 3 for i in range(1, 60) if (z * 2 ** i - 1) % 3 == 0 and (z * 2 ** i - 1) // 3 < X]
+    if any(_syr25(w)[0] != z for w in pre) or len(pre) > _m25.log2(3 * X + 1): bad25 += 1
+lev25 = {}
+for N in range(1, 1 << 14, 2):
+    z = N
+    for j in range(1, 4):
+        z = _syr25(z)[0]; lev25[(j, z)] = lev25.get((j, z), 0) + 1
+if any(c > (14 + j + 2) ** j for (j, z), c in lev25.items()): bad25 += 1
+for e in ((2,), (2, 2), (1, 2), (3, 1, 1), (1, 1, 4)):
+    p = len(e); z = _Fex25(e) / (1 - _Fr25(3 ** p, 2 ** sum(e)))
+    if _Fr25(3 ** p, 2 ** sum(e)) * z + _Fex25(e) != z: bad25 += 1
+    if e in ((2,), (2, 2)) and z != 1: bad25 += 1
+if sum(2 ** (s - 1) for s in range(1, 21)) >= 2 ** 20: bad25 += 1   # tuples of positive integers with sum at most 20
+# (6) the function w and the renewal sum
+def _w25(x): return 2.0 ** -max(x - 1, 0.0) - 2.0 ** -max(x, 0.0)
+for x in (0.0, 0.3, 0.999, 5.5, -2.25):
+    if abs(sum(_w25(x - t) for t in range(-80, 80)) - 1) > 1e-12: bad25 += 1
+if abs(sum(_w25(-1 + i * 1e-3 + 5e-4) for i in range(60000)) * 1e-3 - 1) > 1e-6: bad25 += 1
+def _lp25(j, s):                                              # log of p_j(s)
+    if j == 0: return 0.0 if s == 0 else -1e300
+    if s < j: return -1e300
+    return _m25.lgamma(s) - _m25.lgamma(j) - _m25.lgamma(s - j + 1) - s * _m25.log(2)
+def _ren25(c, n, M1=60):
+    tot = 0.0
+    for j in range(n + 1):
+        x0 = c + j * (_th25 if MUT25 != 8 else _th25 - 0.05)
+        for s in range(max(j, _m25.ceil(x0 - M1)), _m25.floor(x0) + 1):
+            if j == 0 and s != 0: continue
+            wv = _w25(x0 - s)
+            if wv > 0: tot += _m25.exp(_lp25(j, s)) * wv
+    return tot
+ren25 = [(c, _ren25(c, _m25.ceil(5 * c))) for c in (5, 10, 20, 40, 80, 160)]
+if any(abs(v - 1 / _dl25) > tol for (c, v), tol in zip(ren25, (0.7, 0.4, 0.2, 0.05, 5e-3, 1e-3))): bad25 += 1
+def _bell25(c):
+    return sum((4 * _m25.pi * j) ** -0.5 * _m25.exp(-(c - j * _dl25) ** 2 / (4 * j)) for j in range(1, int(6 * c) + 50))
+if any(abs(_bell25(c) - 1 / _dl25) > tol for c, tol in ((100, 2e-2), (1000, 2e-3), (10000, 2e-4))): bad25 += 1
+_T = 3.0; _c = 4000.0
+_part = sum((4 * _m25.pi * j) ** -0.5 * _m25.exp(-(_c - j * _dl25) ** 2 / (4 * j)) for j in range(1, 40000) if abs(j - _c / _dl25) <= _T * _c ** 0.5)
+if abs(_part - _m25.erf(_T * (_dl25 ** 3 / 2) ** 0.5 / 2 ** 0.5) / _dl25) > 5e-3: bad25 += 1
+# (7) the law of Syrac(Z/3^k0) and the sum over the even points
+def _law25(k0, vmax=200):                                     # exact law of (F_k0(b) mod 3^k0, b_k0)
+    mod = 3 ** k0; per = 2 * 3 ** (k0 - 1); out = {}
+    pre = {0: _Fr25(1)}
+    for i in range(k0 - 1):                                   # x -> (1 + 3x) 2^-c
+        nxt = {}
+        for x, p in pre.items():
+            for j in range(1, per + 1):
+                x2 = (1 + 3 * x) * pow(pow(2, j, mod), -1, mod) % mod
+                nxt[x2] = nxt.get(x2, 0) + p * _Fr25(1, 2 ** j) / (1 - _Fr25(1, 2 ** per))
+        pre = nxt
+    for x, p in pre.items():
+        for v in range(1, vmax):
+            x2 = (1 + 3 * x) * pow(pow(2, v, mod), -1, mod) % mod
+            out[(x2, v)] = out.get((x2, v), 0) + p * _Fr25(1, 2 ** v)
+    return out
+rho25 = {}
+for k0 in (1, 2, 3):
+    L = _law25(k0); mod = 3 ** k0
+    rho = {}
+    for (x, v), p in L.items(): rho[x] = rho.get(x, 0) + p
+    rho25[k0] = rho
+    for r in rho:
+        tot = sum(p for (x, v), p in L.items() for m in range(v) if (x << m) % mod == r)
+        fac = 2 if MUT25 != 5 else _Fr25(3, 2)
+        if abs(tot - fac * rho[r]) > _Fr25(1, 2 ** 150): bad25 += 1
+    if abs(sum(rho.values()) - 1) > _Fr25(1, 2 ** 150): bad25 += 1
+for r, num in ((8, 22), (2, 16), (4, 11), (1, 8), (5, 4), (7, 2)):
+    if abs(rho25[2][r] - _Fr25(num, 63)) > _Fr25(1, 2 ** 150): bad25 += 1
+# (8) the arithmetic of Lemma 53
+for L in (2, 10, 1000, 10 ** 6, 10 ** 12):
+    if 3 * (_m25.ceil(L ** 0.125) + 1) > 3 * L ** 0.125 + 6: bad25 += 1
+for j0 in list(range(1, 60)) + [200, 1000]:
+    sm = sum(2.0 ** (3 * j ** 0.125 - j - (3 * j0 ** 0.125 - j0)) for j in range(j0, j0 + 200))
+    if sm > (2.85 if MUT25 != 6 else 1.2): bad25 += 1
+if any(3 * (x + 1e-3) ** 0.125 - (x + 1e-3) >= 3 * x ** 0.125 - x for x in (1, 1.5, 2, 10, 100)): bad25 += 1
+if 1 / (1 - 2 ** -0.625) > 2.85: bad25 += 1
+# (9) the sum of n geometric variables is rarely above h/2 when n <= h/8
+for n, h in ((4, 32), (8, 64), (16, 128), (30, 240)):
+    tail = 1 - sum(_m25.exp(_lp25(n, s)) for s in range(n, h // 2 + 1))
+    b1 = (1 / (2 ** 0.5 - 1)) ** n * 2 ** (-h / 4)
+    if not (tail <= b1 <= 2 ** (-h / (12 if MUT25 != 7 else 5))): bad25 += 1
+# (10) the walk of the T-orbit: the probability of never rising above the start, and the number of visits of an interval of length 1
+def _stay25(n):
+    cur = {(0, 0): 1.0}
+    for i in range(n):
+        nxt = {}
+        for (u, z), p in cur.items():
+            for (u2, z2) in ((u, z + 1), (u + 1, z)):
+                if u2 * (_th25 - 1) - z2 <= 0: nxt[(u2, z2)] = nxt.get((u2, z2), 0.0) + p / 2
+        cur = nxt
+    return sum(cur.values())
+p1_25 = _stay25(400)
+if not (p1_25 > 0.2 and _stay25(300) - p1_25 < 1e-4): bad25 += 1
+_vis25 = []; _vodd25 = []
+for _ in range(6000):
+    Wt = 40.0 + _m25.log2(1 - _rn25.random()) + _th25 - 1; v = vo = 0; odd = True   # W_1; it is the first point after the odd start
+    i = 0
+    while Wt > -30 and i < 5000:
+        bit = _rn25.getrandbits(1)                            # 1: the point W_i is odd
+        if 0 <= Wt < 1:
+            v += 1
+            if bit: vo += 1
+        Wt += (_th25 - 1) if bit else -1
+        i += 1
+    _vis25.append(v); _vodd25.append(vo)
+mv25 = sum(_vis25) / len(_vis25); mo25 = sum(_vodd25) / len(_vodd25)
+if abs(mv25 - 2 / _dl25) > 0.25 or abs(mo25 - 1 / _dl25) > 0.15: bad25 += 1
+p0_25 = p1_25 / 2
+for i in range(1, 12):
+    if sum(1 for v in _vis25 if v >= i + 1) / len(_vis25) > (1 - p0_25) ** i + 0.02: bad25 += 1
+# (11) the harmonic mass of an octave
+if abs(0.5 * _m25.log(4 / 3) / _dl25 - _m25.log(2) / 2) > 1e-12: bad25 += 1
+if abs(sum(1.0 / a for a in range(2 ** 16 + 1, 2 ** 17, 2)) - _m25.log(2) / 2) > 1e-4: bad25 += 1
+for a in (1001, 1003, 1005):
+    W1 = sum(3.0 / (2 ** k * a - 1) for k in range(1, 80) if (2 ** k * a - 1) % 3 == 0)
+    if abs(a * W1 - {2: 2, 1: 1, 0: 0}[a % 3]) > 2e-3: bad25 += 1
+# (12) real orbits: the odd points and all points in an octave, per start
+_lamr = 30; _yr = 1 << _lamr; _no = _na = 0; _ns25 = 3000
+for _ in range(_ns25):
+    N = _rn25.getrandbits(90) | (1 << 89) | 1
+    while N > 1:
+        M = 3 * N + 1; v = (M & -M).bit_length() - 1; N = M >> v
+        if _yr <= N < 2 * _yr: _no += 1
+        for m in range(v):
+            if _yr <= (N << m) < 2 * _yr: _na += 1
+if abs(_no / _ns25 - 1 / _dl25) > 0.25 or abs(_na / _ns25 - 2 / _dl25) > 0.4: bad25 += 1
+print("   count of the first steps against the model: largest difference %.3f of the bound, totals %.4f and %.4f; renewal sums %s (1/delta = %.4f)"
+      % (_worst25, _tot25[0], _tot25[1], ", ".join("%.4f" % v for c, v in ren25), 1 / _dl25))
+print("   p_1 = %.4f; walk: %.3f points and %.3f odd points per octave; real orbits at 2^30: %.3f odd points, %.3f points; the second condition matters in %d cases"
+      % (p1_25, mv25, mo25, _no / _ns25, _na / _ns25, _need25))
+check("N25 Lemma 53 and Theorem 54: the T-orbit and its residues, invariance above 2y, the count of the first steps against the model tuple by tuple, the renewal sum, the law modulo 3^k and the even points, the walk, real orbits", bad25 == 0)
+
 sys.exit(0 if ok else 1)
