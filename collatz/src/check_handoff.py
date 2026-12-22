@@ -612,4 +612,232 @@ for trial in range(40):
         if (vals[0] * 2 ** j - (c + 3 ** o * xi)) % mod != 0: bad += 1
 check("N12 a leg maps interval-uniform x residue law mod 3^E exactly to the same form mod 3^(E+o)", bad == 0)
 
+
+# ---------------------------------------------------------------------------------------------
+# Checks for notes/window-mixing.md (Lemma 18 to Theorem 22).
+import cmath as _cmath
+from itertools import product as _product
+
+def _res(fr, mod):                       # residue of a Fraction with odd-power-of-two denominator
+    return fr.numerator * pow(fr.denominator, -1, mod) % mod
+
+def _F(a):                               # F_n(a) = sum_m 3^(n-m) 2^-(a_m + ... + a_n)
+    n = len(a); tot = Fraction(0); suf = 0
+    for m in range(n, 0, -1):
+        suf += a[m - 1]
+        tot += Fraction(3 ** (n - m), 2 ** suf)
+    return tot
+
+def _X(a):                               # X_n(a) = sum_i 3^(i-1) 2^-(a_1 + ... + a_i) = F_n(reversed a)
+    return _F(tuple(reversed(a)))
+
+def _compositions(total, parts):
+    if parts == 0:
+        if total == 0: yield ()
+        return
+    for first in range(1, total - parts + 2):
+        for rest in _compositions(total - first, parts - 1):
+            yield (first,) + rest
+
+def _pn(n, t):                           # P(|Geom(2)^n| = t)
+    if n == 0: return Fraction(1 if t == 0 else 0)
+    return Fraction(comb(t - 1, n - 1), 2 ** t) if t >= n else Fraction(0)
+
+# N14. Section 7.1 of Tao's paper with the pair sums fixed (the step that Lemma 19 uses): for
+#      every value of (b_1, ..., b_J) and of a_n when n is odd, the mean of chi(X_n) over the
+#      tuples with these pair sums is the product of the f(3^(2j-2) 2^-b_[1,j], b_j) times one
+#      factor of modulus 1;  |f(x, 3)| = |cos(pi theta)|;  and X_n = 2^-a_1 (1 + 3 X') with the
+#      character identity used when p is odd.
+bad14 = 0; n14 = 0
+for n in (4, 5, 6, 7):
+    q = 3 ** n; J = n // 2
+    for xi in (1, 2, 5, 3 ** (n - 1) + 1):
+        def chi(x_res, q=q, xi=xi): return _cmath.exp(-2j * _cmath.pi * xi * (x_res % q) / q)
+        def fpair(x_res, b): return sum(chi(x_res * (2 ** a2 + 3)) for a2 in range(1, b)) / (b - 1)
+        for bs in _product(range(2, 6), repeat=J):
+            for an in ((1, 2, 3) if n % 2 else (None,)):
+                acc = 0; cnt = 0
+                for a2s in _product(*[range(1, b) for b in bs]):
+                    a = []
+                    for b, a2 in zip(bs, a2s): a += [b - a2, a2]
+                    if an: a.append(an)
+                    acc += chi(_res(_X(a), q)); cnt += 1
+                lhs = acc / cnt
+                rhs = 1; pre = 0
+                for j, b in enumerate(bs, start=1):
+                    pre += b
+                    rhs *= fpair(3 ** (2 * j - 2) * pow(2, -pre, q), b)
+                if an: rhs *= chi(3 ** (n - 1) * pow(2, -(pre + an), q))
+                n14 += 1
+                if abs(lhs - rhs) > 1e-9: bad14 += 1
+        for j in range(1, J + 1):
+            for l in range(0, 12):
+                x = 3 ** (2 * j - 2) * pow(2, -l, q)
+                th = (xi * 3 ** (2 * j - 2) * pow(2, -l + 1, q) % q) / q
+                if abs(abs(fpair(x, 3)) - abs(_cmath.cos(_cmath.pi * th))) > 1e-9: bad14 += 1
+        if n >= 5:
+            q1 = 3 ** (n - 1)
+            for a in _product(range(1, 4), repeat=n):
+                if (_X(a) - Fraction(1, 2 ** a[0]) * (1 + 3 * _X(a[1:]))) != 0: bad14 += 1
+                xi1 = xi * pow(2, -a[0], q1) % q1
+                lhs = chi(_res(_X(a), q))
+                rhs = chi(pow(2, -a[0], q)) * _cmath.exp(-2j * _cmath.pi * xi1 * _res(_X(a[1:]), q1) / q1)
+                if xi1 % 3 == 0 or abs(lhs - rhs) > 1e-9: bad14 += 1
+print("   %d values of the pair sums compared" % n14)
+check("N14 product formula for fixed pair sums, |f(x,3)|, reduction for an odd boundary", bad14 == 0 and n14 > 1000)
+
+# N15. Identities (1), (2), the splitting of X_n at a prefix, injectivity of the offset map on the
+#      tuples with N(a) < 3^n, and the inequality of Lemma 18 with its constants: for the tuple
+#      with the smallest admissible partial sums, N(a) < 3^n.
+bad15 = 0
+_random.seed(15)
+for trial in range(300):
+    n = _random.randint(1, 6); M = _random.randint(0, 4)
+    a = tuple(_random.randint(1, 4) for _ in range(n)); a2 = tuple(_random.randint(1, 4) for _ in range(M))
+    if _F(a2 + a) != Fraction(3 ** n, 2 ** sum(a)) * _F(a2) + _F(a): bad15 += 1                 # (1)
+    c = a2 + a; N = len(c)
+    for Mp in range(0, N + 1):
+        if _res(_F(c), 3 ** Mp) != _res(_F(c[N - Mp:]), 3 ** Mp): bad15 += 1                      # (2)
+    for k1 in range(1, n):                                                                        # split
+        l = sum(a[:k1])
+        if _X(a) != _X(a[:k1]) + Fraction(3 ** k1, 2 ** l) * _X(a[k1:]): bad15 += 1
+n15 = 0
+for n in (5, 6, 7):
+    for k1 in (2, 3, 4, 5):
+        for l in range(k1, 13):
+            seen = {}
+            for a in _compositions(l, k1):
+                Na = sum(3 ** (j - 1) * 2 ** (l - sum(a[:j])) for j in range(1, k1 + 1))
+                if Na != _X(a) * 2 ** l: bad15 += 1
+                if Na < 3 ** n:
+                    n15 += 1
+                    if Na % 3 ** n in seen: bad15 += 1
+                    seen[Na % 3 ** n] = a
+worst = 0.0
+for Cc in (2, 3, 5):
+    for n in list(range(2, 400)) + [1000, 3000]:
+        Lam = math.log2(n)
+        l = math.floor(n * math.log2(3) - 3 * Cc * Cc * Lam)
+        if l < 1: continue
+        pref = 0; j = 0
+        while True:
+            j += 1
+            sj = max(j, math.ceil(2 * j - Cc * (math.sqrt(j * Lam) + Lam)))
+            if sj >= l: break                                  # the tuple ends here: a_[1,k+1] = l
+            # tuple of length j + 1 with smallest admissible sums s_1..s_j and total l
+            pref += 3 ** (j - 1) * 2 ** (l - sj)
+            Nmax = pref + 3 ** j
+            # the last partial sum l must itself be admissible
+            if l >= 2 * (j + 1) - Cc * (math.sqrt((j + 1) * Lam) + Lam):
+                ratio = Nmax / 3 ** n
+                worst = max(worst, ratio)
+                if Nmax >= 3 ** n: bad15 += 1
+print("   %d tuples with N(a) < 3^n; largest N(a)/3^n under the hypotheses of Lemma 18: %.3g" % (n15, worst))
+check("N15 identities (1), (2), splitting at a prefix, separation of offsets (Lemma 18)", bad15 == 0 and n15 > 100)
+
+# N16. Lemma 21 in exact arithmetic.  y has the law mu(I, nu) (nu a tilted Syracuse law of level
+#      M); checked: (i) the starts with given valuations a and residue r form a progression of
+#      difference 2^(t+1) 3^M with K_t - 1 .. K_t + 1 terms; (ii) their images are exactly the odd
+#      z = R(a, r) modulo 3^(n+M) in Aff_a(I); (vii) the residue law modulo 3^M' is the tilted law
+#      with tilt p_(n-M')(t - s)/p_n(t); and the inequality of the lemma,
+#          sum |true - model| <= 2 q + 16/K + Theta sum_{t in S} Osc_{M', n+M}(gamma_t).
+#      For K = 4 the term 16/K makes the inequality empty; the last three cases have K >= 128,
+#      where the two sides differ by less than 0.2.  (Three changes to the model were tried, each
+#      makes them fail: the coarse law without its tilt, the image interval scaled by 1.02, and
+#      the law of the sum shifted by one.)
+def _tilted(Mlev, g, smax):              # law of F_M(a'') mod 3^M under the weight g(|a''|)
+    law = {}
+    for tot in range(Mlev, smax + 1):
+        w = g(tot)
+        if w == 0: continue
+        for a2 in _compositions(tot, Mlev):
+            r_ = _res(_F(a2), 3 ** Mlev)
+            law[r_] = law.get(r_, 0) + w * Fraction(1, 2 ** tot)
+    return law
+
+def _stage_case(u, K, n, beta, M, Mp, S, g, smax):
+    bad = 0
+    nu = _tilted(M, g, smax) if M > 0 else {0: Fraction(1)}
+    if sum(nu.values()) != 1: bad += 1
+    Theta = max(g(s_) for s_ in range(M, smax + 1)) if M > 0 else Fraction(1)
+    l = K * 2 ** (beta + 1) * 3 ** M
+    lo = math.ceil(u); hi = math.ceil(u + l)             # integers of [u, u + l)
+    groups = {}; true = {}; Znorm = Fraction(0)
+    for y in range(lo, hi):
+        if y % 2 == 0: continue
+        w = nu.get(y % 3 ** M, Fraction(0)); Znorm += w
+        a = []; v = y
+        for _ in range(n):
+            v = 3 * v + 1; e = (v & -v).bit_length() - 1; v >>= e; a.append(e)
+        a = tuple(a)
+        groups.setdefault((a, y % 3 ** M), []).append((y, v))
+        if w: true[(sum(a), v)] = true.get((sum(a), v), 0) + w
+    for key in true: true[key] /= Znorm
+    for (a, r_), lst in groups.items():
+        t = sum(a)
+        if t > beta: continue
+        Kt = Fraction(l, 2 ** (t + 1) * 3 ** M)
+        ys = [y for y, _ in lst]; zs = [z for _, z in lst]
+        if not (Kt - 1 <= len(ys) <= Kt + 1): bad += 1
+        if any(ys[i + 1] - ys[i] != 2 ** (t + 1) * 3 ** M for i in range(len(ys) - 1)): bad += 1
+        Fa = _F(a); mod = 3 ** (n + M)
+        R = (_res(Fa, mod) + 3 ** n * pow(2, -t, mod) * r_) % mod
+        A0 = Fraction(3 ** n, 2 ** t) * u + Fa; A1 = Fraction(3 ** n, 2 ** t) * (u + l) + Fa
+        want = [z for z in range(math.ceil(A0), math.ceil(A1)) if z % 2 == 1 and z % mod == R]
+        if want != zs: bad += 1
+        B0 = Fraction(3 ** n, 2 ** t) * u; B1 = Fraction(3 ** n, 2 ** t) * (u + l)
+        Lset = [z for z in range(math.ceil(B0), math.ceil(B1)) if z % 2 == 1 and z % mod == R]
+        if len(set(Lset) ^ set(zs)) > 2 or not (Kt - 1 <= len(Lset) <= Kt + 1): bad += 1
+    # gamma_t and the model
+    lhs = Fraction(0); osc_sum = Fraction(0)
+    for t in S:
+        mod = 3 ** (n + M); gam = {}
+        for tot in (range(M, smax + 1) if M > 0 else [0]):
+            w2 = (g(tot) / Theta) if M > 0 else Fraction(1)
+            if w2 == 0: continue
+            for a2 in (_compositions(tot, M) if M > 0 else [()]):
+                for a in _compositions(t, n):
+                    R = _res(_F(a2 + a), mod)
+                    gam[R] = gam.get(R, 0) + w2 * Fraction(1, 2 ** (tot + t))
+        coarse = {}
+        for R, w in gam.items(): coarse[R % 3 ** Mp] = coarse.get(R % 3 ** Mp, 0) + w
+        osc = Fraction(0)
+        for R in range(mod):
+            osc += abs(gam.get(R, 0) - coarse.get(R % 3 ** Mp, 0) / 3 ** (n + M - Mp))
+        osc_sum += osc
+        pt = _pn(n, t)
+        nu_new = {r_: Theta * w / pt for r_, w in coarse.items()}        # rho_t mod 3^M'
+        tilt = _tilted(Mp, lambda s_, t=t: _pn(n - Mp, t - s_) / pt, t)   # step (vii)
+        if {k_: v_ for k_, v_ in nu_new.items() if v_} != {k_: v_ for k_, v_ in tilt.items() if v_}: bad += 1
+        B0 = Fraction(3 ** n, 2 ** t) * u; B1 = Fraction(3 ** n, 2 ** t) * (u + l)
+        zs = [z for z in range(math.ceil(B0), math.ceil(B1)) if z % 2 == 1]
+        Zp = sum(nu_new.get(z % 3 ** Mp, 0) for z in zs)
+        model = {z: pt * nu_new.get(z % 3 ** Mp, 0) / Zp for z in zs}
+        keys = set(model) | {z for (tt, z) in true if tt == t}
+        lhs += sum(abs(true.get((t, z), 0) - model.get(z, 0)) for z in keys)
+    q_ = 1 - sum(_pn(n, t) for t in S)
+    lhs += q_ + sum(w for (tt, z), w in true.items() if tt not in S)
+    rhs = 2 * q_ + Fraction(16) / K + Theta * osc_sum
+    if lhs > rhs: bad += 1
+    return bad, float(lhs), float(rhs), float(Theta * osc_sum)
+
+bad16 = 0; rows16 = []
+g_one = lambda s_: Fraction(1)
+g_prev = lambda s_: _pn(1, 6 - s_) / _pn(3, 6)             # the tilt left by a stage with n = 3, M' = 2, t = 6
+for (u, K, n, beta, M, Mp, S, g, smax) in [
+        (Fraction(0), 4, 3, 9, 0, 2, range(3, 10), g_one, 0),
+        (Fraction(98765), 4, 3, 9, 0, 1, range(3, 10), g_one, 0),
+        (Fraction(123457, 3), 5, 4, 10, 0, 2, range(5, 11), g_one, 0),
+        (Fraction(10 ** 9 + 7), 8, 4, 9, 0, 3, range(4, 10), g_one, 0),
+        (Fraction(5000), 4, 3, 7, 2, 2, range(3, 8), g_prev, 5),
+        (Fraction(777777, 5), 6, 3, 8, 2, 1, range(4, 9), g_prev, 5),
+        (Fraction(31), 4, 4, 8, 1, 2, range(4, 9), lambda s_: _pn(2, 6 - s_) / _pn(3, 6), 4),
+        (Fraction(271828), 256, 3, 9, 0, 2, range(3, 10), g_one, 0),
+        (Fraction(10 ** 12 + 39, 7), 200, 4, 10, 0, 3, range(4, 11), g_one, 0),
+        (Fraction(314159), 128, 3, 7, 2, 2, range(3, 8), g_prev, 5)]:
+    b_, lhs_, rhs_, osc_ = _stage_case(u, K, n, beta, M, Mp, S, g, smax)
+    bad16 += b_; rows16.append((n, M, Mp, K, lhs_, rhs_, osc_))
+print("   (n, M, M', K, distance, bound, oscillation term): " + ", ".join("(%d, %d, %d, %d, %.3f, %.3f, %.3f)" % v for v in rows16))
+check("N16 one stage (Lemma 21): progressions, image identity, tilt formula, the inequality", bad16 == 0)
+
 sys.exit(0 if ok else 1)
