@@ -146,11 +146,28 @@ it to windows. Given those three statements it proves:
   density, as Mazur's preprint announces, `d(D) = 0` holds exactly when no orbit is
   unbounded. Measured: real orbits return from a
   factor `2^beta` below with frequency `0.6 * 2^{-beta}` to `0.7 * 2^{-beta}` (`src/returns.py`).
+- **Every invariant set has its share of every octave, if neighbouring orbits meet**
+  (Proposition 60, Lemma 61, Theorem 62, Corollary 63; conditional). Assume the pair
+  estimate of the handoff's Step 1 in the form: for most starts, two starts at a small
+  distance have orbits that meet. Then for every set `G` that is invariant above a
+  threshold the mean of `1_G(N) min(g_y(N), M)` lies, in the limit, between
+  `d(G) (2 rho(r)/delta - eps(M))` and `d(G) 2 rho(r)/delta + M d(G cap D)`. So the cut-off
+  octave law holds on every set of bounded orbits with the factor `d(G)`, the mean count
+  per member is the same for every such set in every residue class modulo a power of 3,
+  and the excess of the previous item sits on the unbounded orbits alone. The exact step
+  is Proposition 60: on a block of `2^beta` integers an invariant set is independent of the
+  first `sigma` parities up to the proportion of the pairs at distance below `2^sigma` that
+  have not met within `beta` ticks. The proof is not effective (it needs `log2 y` above
+  about 9000). Measured at `2^30` and `2^45` on `10^6` orbits each (`src/octave_share.py`):
+  the tree of 5, 7, 17 or 85 and the cut-off count are uncorrelated within 2.1 standard
+  errors. This uses both trees at once, and the outcome is negative for this kind of
+  statistic: it cannot tell one tree from another.
 
 None of this bounds `d_1` from below. The proofs have been reviewed independently, part by
-part; the status of each review is at the end of that note (all items have been reviewed;
-the last one, the upper half of the octave law, in a tenth review that found no error and
-no gap, and nine points of wording, which are applied). The pair estimate of the
+part; the status of each review is at the end of that note (all items have been reviewed
+except the last one, the share of an invariant set, which is the newest and has been
+checked by me only so far; the one before it, the upper half of the octave law, in a tenth
+review that found no error and no gap, and nine points of wording, which are applied). The pair estimate of the
 handoff's Step 1 is proved in the Petojević and Tamura preprint (`notes/pair-chain.md`).
 
 Everything below is marked as **exact** (proved or brute-force checked), **measured**

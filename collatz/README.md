@@ -124,6 +124,25 @@ and `notes/literature-2026.md`.** In short:
     preprint that is not refereed and was not read here), `d(D) = 0` means that no orbit
     is unbounded at all. None of this shows that any orbit is bounded, and none of it
     distinguishes the tree of 1.
+  * how the points in an octave are divided between invariant sets (Proposition 60,
+    Lemma 61, Theorem 62, Corollary 63; newest, checked by me only so far, and
+    conditional). Assume the pair estimate: two starts at a small distance have orbits
+    that meet, for most starts (proved in the Petojević and Tamura preprint, which is not
+    refereed; `notes/pair-chain.md` has the chain and an outline, not a proof). Then for
+    every set `G` that is invariant above a threshold, the mean of `1_G(N) min(g_y(N), M)`
+    is in the limit between `d(G) (2 rho(r)/delta - eps(M))` and
+    `d(G) 2 rho(r)/delta + M d(G cap D)`. So on every set of bounded orbits the octave law
+    for cut-off counts holds with the factor `d(G)`; per member, every such set has the
+    same mean count in every residue class; and the excess over the octave law is
+    carried by the unbounded orbits alone. The part that does not need the pair estimate
+    is an exact inequality (Proposition 60): on a block, an invariant set is independent
+    of the first `sigma` parities of the orbit, up to the proportion of the pairs at
+    distance below `2^sigma` that have not met. The proof says nothing at reachable
+    heights (it needs `log2 y` above about 9000). Measured there anyway, on `10^6` orbits
+    per octave: the tree of 5, 7, 17 or 85 and the cut-off count are uncorrelated to
+    within 2.1 standard errors, at a resolution of `0.001`. This is a negative result for
+    one kind of approach: no count of visits to an octave in residue classes modulo a
+    power of 3 can tell the tree of 1 from another tree.
   * The raw proportion converges slowly. Below `2^28` the proportion of the integers whose
     orbit passes through 5 is 0.938 with a ripple of `1.3 * 10^{-4}` that falls by 3% between
     `2^20` and `2^27`; the frequencies and decay rates of its three strongest components are
@@ -180,6 +199,7 @@ Nothing here proves or disproves the Collatz conjecture.
 | `src/tree_band.py` | the same three-count by window length, over all windows and inside a band, from `bin/win ... root` |
 | `src/octave.py` | visits of real orbits to an octave by residue class modulo 9, against the Syracuse law (Theorem 54) |
 | `src/returns.py` | how often a real orbit comes back to an octave from a factor `2^beta` below it, and how often it climbs by a factor `2^beta` (Theorem 58, Corollary 59) |
+| `src/octave_share.py` | the visits to an octave against the tree of the orbit (roots 5, 7, 17, 85): the mean of `1_G min(g, M)` against the proportion of `G` times the mean of `min(g, M)` (Theorem 62) |
 | `src/levels_profile.py` | the proportion of a block with exactly `j` steps, sampled directly (`bin/levels profile`), against the main term of Theorem 47; the centre of a level |
 | `src/neg_descent.py` | mirror-map windows relabelled by descent |
 | `src/analyze_win.py`, `src/analyze_neg.py`, `src/flux_law.py` | band averages from window files |

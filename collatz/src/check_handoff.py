@@ -1988,8 +1988,8 @@ for _ in range(1500):
     _tot26 += 1
     if late:
         _late26 += 1
-        ok = o[i0] >= (_zz26 if MUT26 != 12 else 8 * _zz26) or _inA26(o, _zz26, _yy26)
-        if not ok: bad26 += 1
+        _ok26 = o[i0] >= (_zz26 if MUT26 != 12 else 8 * _zz26) or _inA26(o, _zz26, _yy26)   # not `ok`: that is the flag of the whole file
+        if not _ok26: bad26 += 1
 if not (_tot26 > 1400 and 0.02 < _late26 / _tot26 < 0.4): bad26 += 1
 # (9) returns on real orbits: a point >= y after a point below y 2^-beta, against 2^-beta
 _ret26 = [0] * 5; _nr26 = 6000; _yr26 = 2 ** 24
@@ -2010,5 +2010,211 @@ print("   walk: P(sup > x) 2^x = %s; pi([0,1]) = %.3f, E H = %.3f; ren(x) = %s (
 print("   real orbits: U(y) below y in %d cases (fails above in %d), A(z, y) above z in %d cases; late visits in %d of %d starts; returns from a factor 2^beta below, times 2^beta: %s"
       % (_cU26, _fU26, _cA26, _late26, _tot26, ", ".join("%.2f" % (_ret26[be] / _nr26 * 2 ** be) for be in range(5))))
 check("N26 Lemma 56, Lemma 57 and Theorem 58: the martingale and the end of the walk, the growth of the iterates, the sets U(y) and A(z, y) on real orbits, the block against the density, the cut-off counts, the whole renewal sum, late visits and returns", bad26 == 0)
+
+# N27. The finite ingredients of Proposition 60, Lemma 61 and Theorem 62 (the share of an invariant set in an octave).
+import math as _m27, random as _r27
+from fractions import Fraction as _Fr27
+MUT27 = 0
+_rn27 = _r27.Random(27)
+bad27 = 0
+_th27 = _m27.log2(3)
+def _T27(n): return n >> 1 if n % 2 == 0 else (3 * n + 1) >> 1
+def _met27(n, h, t):                                          # the two T-orbits have the same value after the same number of odd steps at a tick <= t
+    a, b, qa, qb = n, n + h, 0, 0
+    for _ in range(t):
+        if a & 1: a = (3 * a + 1) >> 1; qa += 1
+        else: a >>= 1
+        if b & 1: b = (3 * b + 1) >> 1; qb += 1
+        else: b >>= 1
+        if a == b and qa == qb: return True
+    return False
+_mem27 = {}
+def _in27(N, root):                                           # the orbit of N passes through root
+    key = (N, root)
+    if key in _mem27: return _mem27[key]
+    x = N; r = False
+    while x > 1:
+        if x == root: r = True; break
+        x = _T27(x)
+    _mem27[key] = r
+    return r
+# (1) the pair (N, N + c), N odd and c even, is the pair (T(N), T(N) + 3c/2); the count of the unmet pairs in a block is a count over residues
+_beta27 = 10; _sig27 = 4
+_f27 = {}
+for c in range(2, 2 ** _sig27, 2):
+    h = 3 * c // 2 if MUT27 != 2 else c
+    _f27[c] = sum(1 for n in range(2 ** (_beta27 - 1)) if not _met27(n, h, _beta27 - 1))
+for _ in range(300):
+    N = _rn27.getrandbits(40) | 1; c = 2 * _rn27.randrange(1, 50)
+    if _T27(N + c) != _T27(N) + 3 * c // 2: bad27 += 1
+# (2) Proposition 60 as a statement on integers
+_viol27 = 0; _cases27 = 0; _worst27 = 0.0
+for root in (5, 7, 17):
+    N0 = root + 1
+    for K in (N0, 37, 1000, 12345):
+        X = K * 2 ** _beta27                                  # X >= 2^beta N_0, a multiple of 2^beta
+        odd = range(X + 1, X + 2 ** _beta27, 2)
+        ind = {N: _in27(N, root) for N in range(X + 1, X + 2 ** _beta27 + 2 ** _sig27, 2)}
+        diffmax = 0
+        for c in range(2, 2 ** _sig27, 2):
+            unmet = 0; diff = 0
+            for N in odd:
+                m = _met27(N, c, _beta27)
+                if not m: unmet += 1
+                if ind[N] != ind[N + c]:
+                    diff += 1
+                    if m: bad27 += 1                          # met and above the threshold: the same membership
+            if unmet != _f27[c]: bad27 += 1                   # exactly 2^(beta-1) f_(beta-1)(3c/2)
+            if diff > unmet: bad27 += 1
+            diffmax = max(diffmax, diff)
+        gB = sum(1 for N in odd if ind[N])
+        for trial in range(6):
+            if trial < 3: psi = {r: _rn27.random() for r in range(1, 2 ** _sig27, 2)}
+            else: psi = {r: float(_rn27.randrange(2)) for r in range(1, 2 ** _sig27, 2)}
+            pbar = sum(psi.values()) / len(psi)
+            if MUT27 == 3: pbar = sum(psi.values()) / 2 ** _sig27
+            S0 = sum(psi[N % 2 ** _sig27] for N in odd if ind[N])
+            _cases27 += 1
+            if abs(S0 - pbar * gB) > diffmax + 2 ** _sig27 + 1e-9: bad27 += 1
+            _worst27 = max(_worst27, abs(S0 - pbar * gB) / (diffmax + 2 ** _sig27))
+    # without the hypothesis on X: a block at 0 holds pairs that have met and differ
+    for c in range(2, 2 ** _sig27, 2):
+        for N in range(1, 2 ** _beta27, 2):
+            if _met27(N, c, 400) and _in27(N, root) != _in27(N + c, root):
+                _viol27 += 1
+                if MUT27 == 1: bad27 += 1
+if _viol27 == 0: bad27 += 1
+# (3) the first n_0 valuations with sum below sigma are a function of N modulo 2^sigma, and each tuple a takes 2^(sigma - |a| - 1) of the odd residues
+def _vals27(N, n):
+    a = []
+    for _ in range(n):
+        M = 3 * N + 1; v = (M & -M).bit_length() - 1; a.append(v); N = M >> v
+    return tuple(a)
+for n0, sg in ((2, 6), (3, 8), (4, 9)):
+    X = _rn27.randrange(1, 10 ** 6) * 2 ** sg
+    cnt = {}
+    for N in range(X + 1, X + 2 ** sg, 2):
+        a = _vals27(N, n0)
+        if sum(a) < sg:
+            cnt[a] = cnt.get(a, 0) + 1
+            if _vals27(N + 2 ** sg * _rn27.randrange(1, 10 ** 6), n0) != a: bad27 += 1
+    for a, k in cnt.items():
+        want = 2 ** (sg - sum(a) - 1) if MUT27 != 4 else 2 ** (sg - sum(a))
+        if k != want: bad27 += 1
+# (4) the count c(N) of the first n_0 steps as a function c(a; x) of the tuple and of the position; its jump points
+def _F27(a):                                                  # F_k(a) = sum_i 3^(k-i) 2^-(a_i + ... + a_k)
+    k = len(a); tot = _Fr27(0); tail = 0
+    for i in range(k, 0, -1):
+        tail += a[i - 1]; tot += _Fr27(3 ** (k - i), 2 ** tail)
+    return tot
+def _pairs27(a, y, k0, r):                                    # the pairs (k, m) that satisfy the condition on the residue, with their affine maps
+    out = []
+    for k in range(k0, len(a) + 1):
+        Fq = _F27(a[k - k0:k]); Fk = _F27(a[:k]) if MUT27 != 5 else _Fr27(0); sk = sum(a[:k])
+        for m in range(a[k - 1]):
+            v = 2 ** m * Fq
+            if (v.numerator * pow(v.denominator, -1, 3 ** k0)) % 3 ** k0 != r: continue
+            out.append((_Fr27(2 ** m * 3 ** k, 2 ** sk), 2 ** m * Fk))
+    return out
+def _c27(prs, x, y): return sum(1 for (A, Bc) in prs if y <= A * x + Bc < 2 * y)
+def _jumps27(prs, y):
+    js = []
+    for (A, Bc) in prs:
+        js.append((y - Bc) / A); js.append((2 * y - Bc) / A)
+    return js
+_nj27 = 0
+for _ in range(400):
+    n0 = _rn27.randrange(3, 9); k0 = _rn27.randrange(1, 3); r = _rn27.choice([t for t in range(3 ** k0) if t % 3])
+    lam = _rn27.randrange(8, 16); y = _Fr27(_rn27.randrange(2 ** lam, 2 ** (lam + 1)), 1)
+    N = _rn27.randrange(2 ** lam, 2 ** (lam + 6)) | 1
+    a = _vals27(N, n0)
+    if _rn27.random() < 0.5:                                  # y on the orbit itself: then the offset F_k decides whether the point counts
+        ks = _rn27.randrange(k0, n0 + 1); x = N
+        for k in range(ks):
+            Mx = 3 * x + 1; x = Mx >> ((Mx & -Mx).bit_length() - 1)
+        ms = _rn27.randrange(a[ks - 1]); y = _Fr27(2 ** ms * x); r = (2 ** ms * x) % 3 ** k0
+    prs = _pairs27(a, y, k0, r)
+    direct = 0; x = N                                         # directly on the orbit
+    for k in range(1, n0 + 1):
+        M = 3 * x + 1; v = (M & -M).bit_length() - 1; x = M >> v
+        if k >= k0:
+            for m in range(v):
+                if y <= 2 ** m * x < 2 * y and (2 ** m * x) % 3 ** k0 == r: direct += 1
+    if _c27(prs, N, y) != direct: bad27 += 1
+    x1 = _Fr27(_rn27.randrange(1, 2 ** (lam + 6))); x2 = x1 + _rn27.randrange(1, 2 ** (lam + 4))
+    js = _jumps27(prs, y); between = sum(1 for j in js if x1 < j <= x2)
+    if abs(_c27(prs, x2, y) - _c27(prs, x1, y)) > between: bad27 += 1
+    _nj27 += between
+    # the offset: 2^m F_k = 2^m 3^k 2^-s_k Theta_k with 0 < Theta_k <= 2^(s_(k-1)) / 2
+    for k in range(1, n0 + 1):
+        th = _F27(a[:k]) * _Fr27(2 ** sum(a[:k]), 3 ** k)
+        if th != sum(_Fr27(2 ** sum(a[:i - 1]), 3 ** i) for i in range(1, k + 1)): bad27 += 1
+        cap = _Fr27(2 ** sum(a[:k - 1]), 2 if MUT27 != 6 else 6)
+        if not (0 < th <= cap): bad27 += 1
+# (5) a pair with a jump point in [eta H, H) has its walk value in [lambda - l - 1, lambda + 1]
+_win27 = 0
+for _ in range(3000):
+    n0 = _rn27.randrange(4, 14); a = tuple(min(int(_rn27.expovariate(_m27.log(2))) + 1, 12) for _ in range(n0))
+    lam = _rn27.randrange(14, 30); y = 2 ** lam; hh = lam + _rn27.randrange(3, 9); H = 2 ** hh; l = _rn27.randrange(1, 4); eta = _Fr27(1, 2 ** l)
+    if 2 ** (sum(a) - 2) > eta * H: continue
+    for k in range(1, n0 + 1):
+        Fk = _F27(a[:k]); sk = sum(a[:k])
+        for m in range(a[k - 1]):
+            A = _Fr27(2 ** m * 3 ** k, 2 ** sk); Bc = 2 ** m * Fk
+            j1 = (y - Bc) / A; j2 = (2 * y - Bc) / A
+            if eta * H <= j1 < H or eta * H <= j2 < H:
+                W = m + k * _th27 - sk + hh - l
+                lo = lam - l - 1 if MUT27 != 7 else lam - l + 0.5
+                _win27 += 1
+                if not (lo - 1e-9 <= W <= lam + 1 + 1e-9): bad27 += 1
+if _win27 < 500: bad27 += 1
+# (6) the walk of the T-orbit visits a unit interval at most 2/p_1 times in the mean (p_1 = 0.286)
+_vis27 = 0; _nw27 = 4000
+for _ in range(_nw27):
+    W = 40.0 + _rn27.random()
+    while W > -12:
+        if 0 <= W < 1: _vis27 += 1
+        W += -1.0 if _rn27.random() < 0.5 else _th27 - 1
+_mv27 = _vis27 / _nw27
+if not (4.5 < _mv27 < 5.15 and _mv27 < (2 / 0.286 if MUT27 != 9 else 1 / 0.286)): bad27 += 1
+# (7) P( sum of n geometric variables >= 4n ) <= (2.4143/4)^n, exactly: fewer than n successes in 4n - 1 fair trials
+for n in range(1, 121):
+    N = 4 * n - 1
+    p = _Fr27(sum(_m27.comb(N, j) for j in range(n)), 2 ** N)
+    base = _Fr27(60356, 100000) if MUT27 != 8 else _Fr27(50, 100)
+    if p > base ** n: bad27 += 1
+# (8) summation by parts
+for _ in range(200):
+    n = _rn27.randrange(2, 40)
+    Ps = [_rn27.random() * 5 for _ in range(n)]; Sx = [_rn27.uniform(-3, 3) for _ in range(n + 1)]
+    lhs = abs(sum(Ps[l] * (Sx[l + 1] - Sx[l]) for l in range(n)))
+    tv = sum(abs(Ps[l] - Ps[l - 1]) for l in range(1, n))
+    if lhs > (Ps[0] + Ps[-1] + tv) * max(abs(v) for v in Sx) + 1e-9: bad27 += 1
+# (9) real orbits: the count cut off at M and the membership in a tree are uncorrelated (and a set made from the count is not)
+_lam27 = 22; _y27 = 2 ** _lam27; _ns27 = 30000
+_rows27 = []
+for _ in range(_ns27):
+    N = _rn27.getrandbits(27) | (1 << 26) | 1
+    g = 0; thr = False; x = N
+    while x > 1:
+        if _y27 <= x < 2 * _y27: g += 1
+        if x == 7: thr = True
+        x = _T27(x)
+    _rows27.append((g, thr))
+_z27 = []
+for M in (2, 8):
+    if MUT27 != 10: ind = [1.0 if t else 0.0 for (_, t) in _rows27]
+    else: ind = [1.0 if g >= 3 else 0.0 for (g, _) in _rows27]
+    v = [float(min(g, M)) for (g, _) in _rows27]
+    d = sum(ind) / _ns27; mv = sum(v) / _ns27
+    pr = [(ind[j] - d) * (v[j] - mv) for j in range(_ns27)]
+    cov = sum(pr) / _ns27; se = _m27.sqrt(sum((t - cov) ** 2 for t in pr) / _ns27 / _ns27)
+    _z27.append(cov / se)
+    if abs(cov) > 4.5 * se: bad27 += 1
+print("   Proposition 60 on %d blocks and functions: largest ratio of the two sides %.3f; met pairs that differ in a block at 0: %d; jump points tested: %d; pairs in the window: %d"
+      % (_cases27, _worst27, _viol27, _nj27, _win27))
+print("   visits of the walk to a unit interval: %.3f (2/p_1 = %.2f); covariance of the tree of 7 and the cut-off count at y = 2^22, in standard errors: %s"
+      % (_mv27, 2 / 0.286, ", ".join("%+.1f" % z for z in _z27)))
+check("N27 Proposition 60, Lemma 61 and Theorem 62: pairs that have met, the block inequality, the first valuations modulo 2^sigma, the count as a step function of the position, the window of the walk, the tail of the sum, summation by parts, real orbits", bad27 == 0)
 
 sys.exit(0 if ok else 1)
