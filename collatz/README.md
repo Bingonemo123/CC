@@ -110,11 +110,12 @@ and `notes/literature-2026.md`.** In short:
     `2 * 10^6` orbits per octave: `2.409` and `2.410` odd points at `2^30` and `2^45`, against
     `2.409`; at `2^20` the count is lower by 0.65%.
   * the upper half of the octave law and the unbounded orbits (Lemmas 56 and 57,
-    Theorem 58, Corollary 59; newest, checked by me only so far). Let `D` be the set of
-    the unbounded orbits; it has a density `d(D)`, and it is not known whether
-    `d(D) = 0`. For the counts cut off at any fixed `M`, the sum over the classes exceeds
-    the octave law by at least `d(D) - o(1)` and by at most `M d(D) + o(1)`. So for such
-    counts the octave law holds exactly when almost no orbit is unbounded, and
+    Theorem 58, Corollary 59; reviewed independently: no error and no gap, nine points of
+    wording applied). Let `D` be the set of the unbounded orbits; it has a density `d(D)`,
+    and it is not known whether `d(D) = 0`. For the count of all points in the octave cut
+    off at a fixed `M`, the mean is in the limit between `2/delta + d(D) - eps(M)` and
+    `2/delta + M d(D)`, where `eps(M)` tends to 0 as `M` grows. So the means of the cut-off
+    counts agree with the octave law, up to such an error, exactly when almost no orbit is unbounded, and
     Pratiher's conjecture implies that almost no orbit is unbounded. Two statements
     about bounded orbits come out of the proof: the bounded orbits that return to an
     octave `[y, 2y)` from below `y 2^{-sqrt(log2 y)/2}` have a density that tends to 0, and

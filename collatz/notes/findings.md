@@ -148,9 +148,9 @@ it to windows. Given those three statements it proves:
   factor `2^beta` below with frequency `0.6 * 2^{-beta}` to `0.7 * 2^{-beta}` (`src/returns.py`).
 
 None of this bounds `d_1` from below. The proofs have been reviewed independently, part by
-part; the status of each review is at the end of that note (all items have been reviewed
-except the last one, the upper half of the octave law, which is the newest and has been
-checked by me only so far). The pair estimate of the
+part; the status of each review is at the end of that note (all items have been reviewed;
+the last one, the upper half of the octave law, in a tenth review that found no error and
+no gap, and nine points of wording, which are applied). The pair estimate of the
 handoff's Step 1 is proved in the Petojević and Tamura preprint (`notes/pair-chain.md`).
 
 Everything below is marked as **exact** (proved or brute-force checked), **measured**

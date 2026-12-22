@@ -1961,7 +1961,7 @@ if _prev26 > 1e-3: bad26 += 1
 def _w26(x): return 2.0 ** -max(x - 1, 0.0) - 2.0 ** -max(x, 0.0)
 def _psi26(c):
     tot = _w26(c)                                             # j = 0: S_0 = 0
-    for j in range(1, int(8 * max(c, 6)) + 60):
+    for j in range(1, int(8 * max(c, 6)) + 1500):            # 1500 more terms than the place of the peak: the tail of the sum decays slowly
         s0 = int(_m26.floor(c + j * _th26)) + 1               # w(c + j theta - s) > 0 only for s < c + j theta
         for s in range(max(j, s0 - 70), s0):
             tot += _m26.exp(_lp26(j, s)) * _w26(c + j * _th26 - s)

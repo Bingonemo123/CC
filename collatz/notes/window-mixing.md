@@ -75,10 +75,12 @@ Further consequences are in the later sections.
   numbers of an octave have densities that add up to at least `2.409 - o(1)`. The upper
   half is not proved; it is a statement about returns to an octave from far below.
 * What the missing upper half is. Let `D` be the set of the unbounded orbits. For the
-  counts cut off at any fixed `M` the octave law holds up to a term between `d(D)` and
-  `M d(D)` (Theorem 58). So for such counts it holds exactly when almost no orbit is
-  unbounded, and the conjectured law implies that almost no orbit is unbounded
-  (Corollary 59); whether `d(D) = 0` is open. Bounded orbits return to an octave from a
+  count of all points of the orbit in the octave, cut off at a fixed `M`, the mean is in
+  the limit between `2/delta + d(D) - eps_3(M)` and `2/delta + M d(D)`, where `eps_3(M)` tends
+  to 0 as `M` grows; for one residue class it is at most `2 rho(r)/delta + M d(D)`
+  (Theorem 58). So the means of the cut-off counts are within `eps_1(M)` of the values of
+  the octave law exactly when almost no orbit is unbounded, and the conjectured law
+  implies that almost no orbit is unbounded (Corollary 59); whether `d(D) = 0` is open. Bounded orbits return to an octave from a
   factor `2^{sqrt(log2 y)/2}` below it with a density that tends to 0, and almost every
   orbit is unbounded or stays below `N^{1+o(1)}`.
 * An invariant set has the same density in every residue class modulo `3^k`, up to
@@ -108,9 +110,15 @@ reviewer gave the repair, which is now in the proof. It also found 13 points of 
 two of them substantial: a remark concluded, from measurements at fixed window lengths,
 that the handoff's inequality is false for the tree of 7, which those measurements do
 not show; and the summary of Corollary 52 left out the hypothesis that excludes the
-root 1, for which the constant is a quarter. All are corrected. The section "The upper
-half of the octave law and the unbounded orbits" (Lemmas 56 and 57, Theorem 58,
-Corollary 59) is the newest and has so far been checked by me only. Everything rests on
+root 1, for which the constant is a quarter. All are corrected. A tenth review read the
+section "The upper half of the octave law and the unbounded orbits" (Lemmas 56 and 57,
+Theorem 58, Corollary 59) and found no error and no gap. It found nine points of wording:
+one sentence inside the proof of Theorem 58 was false as written (it said that the points
+of the orbit before `Syr(N)` are at least `Syr(N)`, which the start `N` need not be; the
+conclusion drawn from it holds), the summary said "the octave law holds up to a term
+between `d(D)` and `M d(D)`" where the lower bound is proved only for the count of all
+points and with an error `eps_3(M)`, and three digits of the renewal sum in the checking
+log were partial sums. All are corrected. Everything rests on
 Proposition 7.3 of the paper, which neither I nor the reviewers re-proved.
 
 For `X = 0` (natural density, any threshold) the conclusion is not new. Petojević and
@@ -2953,20 +2961,21 @@ Remarks.
 
 Theorem 54 leaves open whether orbits come back to an octave from far below. This section
 says what that question is. An orbit that is unbounded comes back to every octave above its
-start, and it is shown here that, in the limit, no other orbits come back. So for counts
-that are cut off at a fixed `M` the octave law holds up to a term that is bounded from both
-sides by the density of the unbounded orbits, and it holds for these counts exactly when
-that density is zero.
+start, and it is shown here that, in the limit, no other orbits come back. So for the count
+of all points cut off at a fixed `M` the mean is in the limit between `2/delta + d(D) - eps_3(M)`
+and `2/delta + M d(D)`, where `d(D)` is the density of the unbounded orbits (for one residue
+class it is at most `2 rho(r)/delta + M d(D)`); and the means of the cut-off counts are within
+`eps_1(M)` of the values of the octave law exactly when that density is zero.
 
 Let `D` be the set of the odd `N` whose orbit is unbounded. An orbit is bounded exactly when
 it ends in a cycle. `D` is invariant, so it has a natural density `d(D)` by Theorem 32. The
-Collatz conjecture says that `D` is empty. As far as I know it is not known whether
+Collatz conjecture implies that `D` is empty. As far as I know it is not known whether
 `d(D) = 0`, nor whether `d(D) < 1`: that almost all orbits attain almost bounded values
 (Tao) does not make them bounded.
 
 The notation is that of the last section: `k_0`, `r`, `rho(r)`, `E(y)`, `g_y`,
 `lambda = log2 y`, and `G_i = G_i(y) = { N : g_y(N) >= i }`. Let also `g*_y(N)` be the number
-of all points of the T-orbit of `N` in `[y, 2y)`, without a condition on the residue, and
+of the distinct points of the T-orbit of `N` in `[y, 2y)`, without a condition on the residue, and
 `G*_i = { N : g*_y(N) >= i }`, `m*(y)` the mean of `g*_y`. By Step 1 of the proof of
 Theorem 54 these sets have natural densities, and `sum_{i <= M} d(G_i)` is the mean of
 `min(g_y, M)` over the odd integers: the limit of `(2/x) sum_{N odd, N <= x} min(g_y(N), M)`.
@@ -3003,8 +3012,8 @@ apart from the probability `2^{h - L_1}` of a climb to the threshold.
 `Syr(x) + 1 <= (3x + 1)/2 + 1 = (3/2)(x + 1)`, so `Syr^j(x) + 1 <= (3/2)^j (x + 1)` and
 `(3 Syr^j(x) + 1)/2 < (3/2)^{j+1} (x + 1)`. Let `L_*(A) <= L <= L_1`, `I = [0, 2^L)` and take the
 parameters of the proof of Corollary 31: `M' = ceil(L^{1/8})`, `n = M' + 1`, `m = 1`. Then
-`n log2(3/2) + L + 1 <= 0.585 (l_1^{1/8} + 2) + L + 1 <= l_1`, that is
-`(3/2)^n (2^L + 1) <= N_1`. So for an odd `y` in `I` and `j < n`,
+`n log2(3/2) + L + 1 <= 0.585 (l_1^{1/8} + 2) + L + 1 <= l_1`, hence
+`(3/2)^n (2^L + 1) <= (3/2)^n 2^{L+1} <= N_1`. So for an odd `y` in `I` and `j < n`,
 `(3 Syr^j(y) + 1)/2 < N_1`, and `y` is in `G` exactly when `Syr^n(y)` is. An odd `y''` in
 `3 * 2^{-a} I` has `y'' + 1 <= (3/2)(2^L + 1)`, so `(3 Syr^j(y'') + 1)/2 < N_1` for `j < M'`,
 and `y''` is in `G` exactly when `Syr^{M'}(y'')` is. These two facts are all that the proof
@@ -3052,8 +3061,8 @@ of that proof are used:
 
   (F1) the odd `N < H` are a proportion at least `1 - 2^{2-h/4}` of the odd integers of
        `[0, 2^h)`, so `E_h f <= E^H f + M 2^{2-h/4}` for `0 <= f <= M`;
-  (F2) for a set `Q` of tuples `a` of `n_0` positive integers with `|a| <= h/2`,
-       `P^H( a^(n_0)(N) in Q ) = P( Geom(2)^{n_0} in Q )`, and
+  (F2) for a set `S` of tuples `a` of `n_0` positive integers with `|a| <= h/2`,
+       `P^H( a^(n_0)(N) in S ) = P( Geom(2)^{n_0} in S )`, and
        `P^H( |a^(n_0)(N)| > h/2 ) <= 2^{-h/12}`;
   (F3) on the event `|a^(n_0)(N)| <= h/2`, `N` is coupled with a pair `(a, u)` of the model
        in such a way that the expected number of pairs `(k, m)` that count in one of
@@ -3117,8 +3126,8 @@ and the variance `2 n_0`, and `2 - theta - 1/4 > 0.16`; by Chebyshev's inequalit
 probability is at most `2 n_0 / (0.16 n_0 - 1)^2`, which tends to 0.
 
 *The third term.* Put `A* = A(z, y) \ D`. If `N >= z` and `Syr(N) >= z`, the points of the
-T-orbit of `N` before `Syr(N)` are at least `Syr(N) >= z`, so `N` is in `A(z, y)` exactly
-when `Syr(N)` is. `D` is invariant. So `A*` satisfies the hypothesis of Lemma 53 with
+T-orbit of `N` before `Syr(N)` are `N >= z` and numbers `2^m Syr(N) >= Syr(N) >= z`; none of
+them is below `z`, so `N` is in `A(z, y)` exactly when `Syr(N)` is. `D` is invariant. So `A*` satisfies the hypothesis of Lemma 53 with
 `N_0 = z`. By Lemma 56 with `A = 2` and `B = h + 1`,
 
     P_h( A* )  <=  C_3 ( d(A*) + C_2 (h+1)^{-1} + C 2^{3 (h+2)^{1/8} - b - 1} )
@@ -3157,13 +3166,15 @@ repeated point, so the `c*(N)` numbers counted are distinct points of the T-orbi
 the point `Syr^{n_0}(N)`. After that point the T-orbit is unbounded; let `v` be its first
 point `>= y`. The point before `v` is some `u < y`, and `v <= (3u + 1)/2 < 2y`. So `v` is a
 further point in `[y, 2y)`, and `g*_y(N) >= c*(N) + 1`. For every odd `N`,
-`min(g*_y, M) >= min(c*, M) - M 1[R]`. With `M' = floor(M/2)` and
-`min(c_1 + c_2, M) >= min(c_1, M') + min(c_2, M')`,
+`min(g*_y, M) >= min(c*, M) - M 1[R]`. With `M_2 = floor(M/2)` and
+`min(c_1 + c_2, M) >= min(c_1, M_2) + min(c_2, M_2)`,
 
-    min(g*_y, M)  >=  min(c_1, M') + min(c_2, M')  +  1[ N in D, Syr^{n_0}(N) < y ]  -  1[ c* >= M ]  -  M 1[R].
+    min(g*_y, M)  >=  min(c_1, M_2) + min(c_2, M_2)  +  1[ N in D, Syr^{n_0}(N) < y ]  -  1[ c* >= M ]  -  M 1[R].
 
-Now take `E_h`. By Steps 5 to 7 of the proof of Theorem 54,
-`E_h[ min(c_r, M') ] >= 2 rho(r)/delta - eps_1(M') - o(1)`, and `rho(1) + rho(2) = 1`. By (F1) to
+Now take `E_h`. By Steps 3 and 5 to 7 of the proof of Theorem 54,
+`E_h[ min(c_r, M_2) ] >= 2 rho(r)/delta - eps_1(M_2) - o(1)`, and `rho(1) + rho(2) = 1`. (For
+`M = 1`, where `M_2 = 0` is outside the range `M >= 1` of that proof, this is trivial: the left
+side is 0 and `eps_1(0) = 4/p_1^2 >= 4 > 2 rho(r)/delta`, because `rho(r) <= 2/3`.) By (F1) to
 (F3) and Step 6 there, `P_h( c* >= M ) <= P( V >= M ) + o(1) <= (1 - p_1/2)^{M-1} + o(1)`. By
 (F1) and Step 4 there, `P_h(R)` tends to 0. As in Step 4 above, with `y` in place of `z`,
 `Syr^{n_0}(N) >= y` requires `|a| < n_0 (theta + 1/6) + 1` and has a probability that tends to
@@ -3209,17 +3220,21 @@ all large `h`,
 
     d_{U*}( [0, 2^h) )  <=  2^{h - L_1}  +  C_0 2^{1 - B_0/2}  +  C'_2 B_0^{-1},        h - L_1  =  -2 (h-1)^{1/8} + lambda^{1/8} + 3,
 
-and `h - L_1 -> -infinity`. So the proportion of the set among the odd integers of
-`[2^{h-1}, 2^h)` tends to 0 as `h -> infinity`, and the set has density zero. ∎
+and `h - L_1 -> -infinity`. The proportion of the set among the odd integers of
+`[2^{h-1}, 2^h)` is at most `2 d_{U*}( [0, 2^h) )`, because that block holds half of the odd
+integers of `[0, 2^h)`. So it tends to 0 as `h -> infinity`, and the set has density zero. ∎
 
 Remarks.
 
 * *What this says about the open half.* The inequality that Theorem 54 does not prove
   contains the statement that the unbounded orbits have density zero. That is not a
   technical gap. In the other direction, if the unbounded orbits have density zero, then
-  the law holds for the counts cut off at any `M`; what would then still be missing for
+  the law holds for the counts cut off at any `M`, up to `eps_1(M)`; what would then still be missing for
   the means themselves is a bound for the orbits with many points in one octave, uniformly
   in `y`.
+* *Not effective.* Theorem 58 (a) and Corollary 59 (c), (d) hold for `y` above a bound
+  `Y(B_0)` with `B_0 >= L_*(2)`, and `L_*` comes from Tao's theorem with constants that are
+  not computed. So they give no bound at any given height.
 * *If predecessor sets have positive density, density zero means empty.* Suppose that one
   orbit is unbounded, and let `e` be an odd number on it; `e = Syr(N)` for some `N`, so `e`
   is not divisible by 3. Every orbit through `e` is unbounded, so `D` contains `P(e)`, and
@@ -3239,10 +3254,11 @@ Remarks.
   stage. In the model the proportion of the `N` whose orbit reaches `N 2^beta` is of the
   order `2^{-beta}` for every `beta`.
 * *Measured* (`src/returns.py`, 200000 random starts for each line). The proportion of the
-  starts of 100 and 130 binary digits whose orbit has a point `>= y` after a point below
-  `y 2^{-beta}` is `0.61, 0.63, 0.64, 0.66, 0.64, 0.65` times `2^{-beta}` for
-  `beta = 0, 2, 4, 6, 8, 10` at `y = 2^30`, and `0.61, 0.63, 0.63, 0.65, 0.65, 0.69` at
-  `y = 2^45` (497 and 510 orbits at `beta = 8`, 127 and 134 at `beta = 10`). The
+  starts whose orbit has a point `>= y` after a point below `y 2^{-beta}` is
+  `0.61, 0.63, 0.64, 0.66, 0.64, 0.65` times `2^{-beta}` for `beta = 0, 2, 4, 6, 8, 10` at
+  `y = 2^30` (starts of 100 binary digits), and `0.61, 0.63, 0.63, 0.65, 0.65, 0.69` at
+  `y = 2^45` (starts of 130 binary digits); these are 497 and 510 orbits at `beta = 8`,
+  127 and 134 at `beta = 10`. The
   proportion of the odd `N < 2^h` whose orbit reaches `2^{h + beta}` is
   `0.61, 0.62, 0.63, 0.64, 0.58, 0.63` times `2^{-beta}` for the same `beta` at `h = 30`, and
   `0.61, 0.63, 0.62, 0.61, 0.59, 0.57` at `h = 60`. The bound `2^{h - L_1}` of Lemma 57 is the
@@ -3681,7 +3697,7 @@ Remarks.
   `P(H > 1) = 0.50`, `E H = 1.44` and `pi([0, 1]) = 0.50`, so that `C_3` is about 6; the two
   inequalities for the cut-off counts; the mean, the variance and the two Chebyshev
   bounds for the sum of the valuations, from the exact `p_n`; the whole renewal sum
-  `ren(x)` from the exact `p_j`: `1.3988, 2.4045, 2.4091, 2.4094, 2.4094` at
+  `ren(x)` from the exact `p_j`: `1.3999, 2.4091, 2.4094, 2.4094, 2.4094` at
   `x = 0, 5, 20, 80, 160`, and bounded for all `x`; on 1500 real orbits at `y = 2^22` the
   three parts of the orbit and what a late visit requires (223 late visits); returns on
   6000 real orbits against `2^{-beta}`. Changes that it detects: the maximal inequality
@@ -3698,6 +3714,26 @@ Remarks.
   sections of the eighth and ninth reviews after them (the new proof of the rounding
   term in Proposition 49, which is the reviewer's; the rewritten remark "Two trees
   inside the same map" with its conditional statement, the table by length and band and
-  `src/tree_band.py`; the larger sample of the octave table), and the whole section "The
-  upper half of the octave law and the unbounded orbits" (Lemmas 56 and 57, Theorem 58,
-  Corollary 59).
+  `src/tree_band.py`; the larger sample of the octave table), and what was changed in the
+  section "The upper half of the octave law and the unbounded orbits" after its review
+  (the corrections listed in the next point).
+* A tenth review (an independent reader) of the section "The upper half of the octave law
+  and the unbounded orbits": no error and no gap. It checked how the earlier results are
+  used and quoted (the relation of Corollary 31 for a set that is invariant only below a
+  threshold, the facts (F1) to (F3), the chain Lemma 56, Lemma 53, Lemma 57 with its
+  parameters, the order of the limits), and tested with programs of its own: the growth
+  bounds in exact arithmetic (240000 cases), the sets `U(y)` and `A(z, y)` being carried
+  along (each fails without its hypothesis), the walk and its maximal inequality, the
+  renewal sum, the two cut-off inequalities as statements on integers (42400 cases; the
+  lower one fails without the term `1[c* >= M]`), the three parts of the orbit on 343600
+  real orbits up to `lambda = 6400`, Lemma 57 on the real set `U(2^28)` (all odd `N < 2^28`),
+  and the returns and climbs with another seed (its program and `src/returns.py` differ by
+  at most 2.1 standard errors). Nine points of wording, all applied: the false sentence in
+  Step 4 ("the points before `Syr(N)` are at least `Syr(N)`"), "hence" for "that is" in
+  Lemma 57, the case `M = 1` and "Steps 3 and 5 to 7" in Theorem 58 (b), the over-compressed
+  summary, "implies" for "says", "up to `eps_1(M)`", three wrong digits of `ren(x)` (the
+  check summed too few terms; it now sums 1500 more), the starts of the measured remark,
+  and letters used twice. It did not check Tao's theorems, Lemma 21, Proposition 30,
+  Corollary 31, Theorem 32, Lemma 53, Theorem 54 and Corollary 55 themselves, could not
+  open Feller's book or search the literature on `d(D)`, and notes that nothing about `D`
+  itself can be seen numerically, since no unbounded orbit is known.
