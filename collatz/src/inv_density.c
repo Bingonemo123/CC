@@ -1,0 +1,106 @@
+/* inv_density.c - density of an invariant set at the scale 2^L, and its harmonic relation.
+
+   usage: inv_density maxbits a            3N + 1: the odd N whose orbit passes through the odd a
+          inv_density maxbits 0            3N - 1: the odd N whose orbit ends in the cycle of 1
+          inv_density maxbits a spectrum   Fourier amplitudes of f on the windows [k, k+1)
+
+   f(L) is the proportion of the odd N in [2^L, 2^(L+1)) that lie in the set, for real L.
+   Both kinds of set are invariant above a threshold.  The harmonic relation (Corollary 31
+   of notes/window-mixing.md, proved for 3N + 1 only) reads
+   f(L) = sum_a 2^-a f(L + log2(3) - a).  A function e^(sL) satisfies it exactly when
+   e^(s log2 3) = 2 e^s - 1.  For each j with j log2 3 close to an integer there is a root s
+   near 2 pi i j with a small negative real part (about -4 pi^2 ||j log2 3||^2 / delta^3,
+   delta = 2 - log2 3), so a component of f of frequency j should lose the factor exp(Re s)
+   per unit of L.  The spectrum mode solves the equation by Newton's method and prints that
+   factor next to the measured amplitudes and their mean ratio.  Needs 2^(maxbits-1) bytes. */
+#include <stdio.h>
+#include <stdlib.h>
+#include <math.h>
+#include <stdint.h>
+#include <complex.h>
+static uint8_t *bas; static uint64_t LIM;
+static int basin_small(uint64_t n) {             /* follow until a known cycle element */
+    for (;;) {
+        if (n == 1) return 0;
+        if (n == 5 || n == 7) return 1;
+        if (n == 17 || n == 25 || n == 37 || n == 55 || n == 41 || n == 61 || n == 91) return 2;
+        n = 3 * n - 1; n >>= __builtin_ctzll(n);
+    }
+}
+int main(int argc, char **argv) {
+    int mb = argc > 1 ? atoi(argv[1]) : 26;
+    uint64_t tgt = argc > 2 ? strtoull(argv[2], 0, 10) : 0;
+    LIM = 1ULL << mb;
+    bas = malloc(LIM / 2);                         /* index (N-1)/2; 0 = in the set */
+    if (!bas) return 1;
+    if (tgt == 0) for (uint64_t N = 1; N < LIM; N += 2) {
+        if (N < 128) { bas[N / 2] = basin_small(N); continue; }
+        unsigned __int128 n = N;
+        for (;;) {
+            n = 3 * n - 1; n >>= __builtin_ctzll((uint64_t)n);
+            if (n < N) { bas[N / 2] = bas[(uint64_t)n / 2]; break; }
+        }
+    }
+    else for (uint64_t N = 1; N < LIM; N += 2) {   /* 3N + 1: does the orbit of N pass through tgt? */
+        unsigned __int128 n = N;
+        for (;;) {
+            if (n == tgt) { bas[N / 2] = 0; break; }
+            if (n < N || n == 1) { bas[N / 2] = n == 1 ? 1 : bas[(uint64_t)n / 2]; break; }
+            n = 3 * n + 1; n >>= __builtin_ctzll((uint64_t)n);
+        }
+    }
+    /* prefix counts of basin 0 at fine resolution */
+    uint64_t *pre = malloc((LIM / 2 / 1024 + 2) * sizeof(uint64_t));
+    uint64_t c = 0;
+    for (uint64_t i = 0; i < LIM / 2; i++) { if (i % 1024 == 0) pre[i / 1024] = c; c += (bas[i] == 0); }
+    pre[LIM / 2 / 1024] = c;
+    #define CNT(x) ({ uint64_t _i = (uint64_t)(x) / 2; if (_i > LIM / 2) _i = LIM / 2; uint64_t _b = _i / 1024, _s = pre[_b]; for (uint64_t _j = _b * 1024; _j < _i; _j++) _s += (bas[_j] == 0); _s; })
+    double l3 = log2(3.0);
+    if (argc > 3) {                                   /* spectrum of f on unit windows */
+        int js[] = {5, 12, 24, 29, 41, 53, 65, 94, 106}; int nj = sizeof js / sizeof js[0];
+        double dl = 2 - l3; int a0 = 20, a1 = mb - 2; if (a1 < a0) { a0 = mb - 6; }
+        const int PTS = 2000;
+        double *fv = malloc(sizeof(double) * PTS * (a1 - a0 + 1));
+        for (int a = a0; a <= a1; a++) for (int i = 0; i < PTS; i++) {
+            double L = a + (double)i / PTS, lo = pow(2, L), hi = pow(2, L + 1);
+            fv[(a - a0) * PTS + i] = (double)(CNT(hi) - CNT(lo)) / ((hi - lo) / 2);
+        }
+        printf("  j  ||j log2 3||  factor per unit of L: root, measured   amplitude on [a, a+1), a = %d .. %d\n", a0, a1);
+        for (int q = 0; q < nj; q++) {
+            int j = js[q]; double x = j * l3, eta = x - floor(x + 0.5);
+            double complex e = I * 2 * M_PI * eta / dl, rot = cexp(I * 2 * M_PI * eta);
+            for (int it = 0; it < 60; it++) {         /* root of e^(s log2 3) = 2 e^s - 1, s = 2 pi i j + e */
+                double complex F = rot * cexp(e * l3) - 2 * cexp(e) + 1, dF = l3 * rot * cexp(e * l3) - 2 * cexp(e);
+                e -= F / dF;
+            }
+            double first = 0, last = 0, amp[64];
+            for (int a = a0; a <= a1; a++) {
+                double m = 0, re = 0, im = 0;
+                for (int i = 0; i < PTS; i++) m += fv[(a - a0) * PTS + i];
+                m /= PTS;
+                for (int i = 0; i < PTS; i++) { double ph = 2 * M_PI * j * (double)i / PTS, v = fv[(a - a0) * PTS + i] - m; re += v * cos(ph); im -= v * sin(ph); }
+                amp[a - a0] = 2 * sqrt(re * re + im * im) / PTS;
+                if (a == a0) first = amp[0];
+                last = amp[a - a0];
+            }
+            printf("%3d   %.5f                %.4f  %.4f            ", j, fabs(eta), exp(creal(e)), a1 > a0 ? pow(last / first, 1.0 / (a1 - a0)) : 0.0);
+            for (int a = a0; a <= a1; a++) printf(" %.1e", amp[a - a0]);
+            printf("\n");
+        }
+        return 0;
+    }
+    for (double L = 10.0; L <= mb - 1 + 1e-9; L += 0.25) {
+        double lo = pow(2, L), hi = pow(2, L + 1);
+        double f = (double)(CNT(hi) - CNT(lo)) / ((hi - lo) / 2);
+        double pred = 0, wsum = 0;
+        for (int a = 1; a <= 40; a++) {
+            double La = L + l3 - a; if (La + 1 > mb || La < 3) continue;
+            double l2 = pow(2, La), h2 = pow(2, La + 1);
+            pred += ldexp(1.0, -a) * (double)(CNT(h2) - CNT(l2)) / ((h2 - l2) / 2); wsum += ldexp(1.0, -a);
+        }
+        printf("L=%6.2f  f=%.5f", L, f);
+        if (wsum > 0.49) printf("  harmonic mean over a>=%d: %.5f (weight %.3f)  diff %+.5f", wsum > 0.99 ? 1 : 2, pred / wsum, wsum, f - pred / wsum);
+        printf("\n");
+    }
+    return 0;
+}

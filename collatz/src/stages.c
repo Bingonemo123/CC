@@ -1,6 +1,6 @@
 /* stages.c - sums of Syracuse valuations over successive stages, beyond the free binary digits.
 
-     stages h mode extra n_1 n_2 ... n_J        (J <= 5, h <= 34)
+     stages h mode extra n_1 n_2 ... n_J        (J <= 4, h <= 34)
 
    For all odd N in the window [X, X + 2^h): t_1 is the sum of the first n_1 Syracuse valuations,
    t_2 the sum of the next n_2, and so on.  Printed: the sum of |empirical - product| between the
@@ -17,7 +17,7 @@
 #include <string.h>
 #include <math.h>
 typedef unsigned __int128 u128;
-#define TM 64
+static int TM = 64;                         /* largest stage sum + 1, set from the number of stages */
 static double nb(int n, int t) {            /* P(|Geom(2)^n| = t) = C(t-1, n-1) 2^-t */
     if (t < n) return 0;
     double c = 1;
@@ -25,10 +25,11 @@ static double nb(int n, int t) {            /* P(|Geom(2)^n| = t) = C(t-1, n-1) 
     return c * pow(2.0, -t);
 }
 int main(int argc, char **argv) {
-    if (argc < 5 || argc > 9) { fprintf(stderr, "usage: stages h mode extra n_1 ... n_J (J <= 5)\n"); return 1; }
+    if (argc < 5 || argc > 8) { fprintf(stderr, "usage: stages h mode extra n_1 ... n_J (J <= 4)\n"); return 1; }
     int h = atoi(argv[1]); int mode = atoi(argv[2]); int ex = atoi(argv[3]); int J = argc - 4; int n[8];
     if (h < 2 || h > 34 || ex < 0 || h + ex > 62) { fprintf(stderr, "need 2 <= h <= 34, h + extra <= 62\n"); return 1; }
     for (int j = 0; j < J; j++) n[j] = atoi(argv[4 + j]);
+    TM = J == 1 ? 4096 : J == 2 ? 512 : 64;
     u128 X;
     if (mode == 0) X = (u128)1 << h;                         /* lowest window */
     else if (mode == 1) X = ((u128)1 << (h + ex)) - ((u128)1 << h);   /* ends at a power of two */
@@ -57,10 +58,10 @@ int main(int argc, char **argv) {
     printf(":  sum |empirical - product| = %.4f   (overflow share %.5f)\n", tv, (double)over / tot);
     /* per-stage marginal distance */
     for (int j = 0; j < J; j++) {
-        double m[TM]; memset(m, 0, sizeof m);
+        double *m = calloc(TM, sizeof(double));
         for (size_t idx = 0; idx < sz; idx++) if (cnt[idx]) { size_t r = idx; for (int q = J - 1; q > j; q--) r /= TM; m[r % TM] += cnt[idx]; }
         double d = 0; for (int t = 0; t < TM; t++) d += fabs(m[t] / tot - nb(n[j], t));
-        printf("   stage %d (n=%d): marginal distance %.4f\n", j + 1, n[j], d);
+        printf("   stage %d (n=%d): marginal distance %.4f\n", j + 1, n[j], d); free(m);
     }
     return 0;
 }

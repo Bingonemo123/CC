@@ -10,9 +10,12 @@ repository. This note rebuilds the statement from scratch as far as could be don
 rigour, says exactly which part is only outlined, and proves that the order `1/sqrt(ln N)` is
 the best that synchronous meeting can give.
 
-Lemmas 1 to 4 and Theorem 1 are **proved**. The upper bound (Proposition 5) is an **outline**:
-its two structural inputs are proved and machine-checked, the probabilistic bookkeeping is
-described but not written out.
+Lemmas 1 to 4 and Theorem 1 are **proved**. The upper bound (Proposition 5) is an **outline**
+here: its two structural inputs are proved and machine-checked, the probabilistic
+bookkeeping is described but not written out. A complete proof of the upper bound, by the
+same mechanism, is in a preprint of November 2026 (Petojević and Tamura,
+arXiv:2611.39424v1, Theorem 13.19), which was read for this repository; see the note after
+Proposition 5.
 
 ## Setting
 
@@ -148,6 +151,24 @@ and it suffices that the time between attempts has tail `O(1/sqrt(s))`, with
    attempts.
 
 None of the three is deep, but the write-up with constants has not been done here. ∎
+
+*Note (December 2026).* Petojević and Tamura, arXiv:2611.39424v1, prove this claim:
+their Theorem 13.19 gives `f_n(c) <= min{1, C sqrt( (1 + log(2 + |c|))/(n + 1) )}` for the
+proportion `f_n(c)` of residues modulo `2^n` for which `n` and `n + c` have not met in the
+sense used here (same value at the same tick with the same number of odd steps), with an
+effectively computable constant that is not evaluated. Their chain
+`T^n(beta + c) = 3^{k_n} T^n(beta) + B_n` is the chain `(J, g)` of this note, and their
+proof has the three facts of the outline: the level is a martingale whose changes are fair
+signs and it returns to 0 from level `k` within `n` steps except with probability about
+`|k|/sqrt(n)` (their Lemma 13.18); the holding times are controlled through
+`v_2(3^{|k|} - 1)` (their Lemma 11.5); a fractional moment of the displacement contracts
+(their Lemmas 11.7 and 13.5, with the exponent 1/10 where Lemma 4(a) here has 1/2). They
+attribute the `3n + 1` case to an earlier preprint of D. Leen, which I could not read. A
+reader working for this repository checked the chain of implications of the proof of
+Theorem 13.19 by hand and found no gap; the certified numerical constants of the
+intermediate lemmas were not rechecked. Their lower bound `sqrt(2/(pi (n + 1)))`
+(Proposition 12.3) is Theorem 1 here. So the pair estimate of the handoff's Step 1 can be
+taken from that paper, subject to its not being refereed yet.
 
 ## What the simulation adds
 

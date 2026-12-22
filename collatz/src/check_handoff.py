@@ -740,7 +740,7 @@ check("N15 identities (1), (2), splitting at a prefix, separation of offsets (Le
 #      difference 2^(t+1) 3^M with K_t - 1 .. K_t + 1 terms; (ii) their images are exactly the odd
 #      z = R(a, r) modulo 3^(n+M) in Aff_a(I); (vii) the residue law modulo 3^M' is the tilted law
 #      with tilt p_(n-M')(t - s)/p_n(t); and the inequality of the lemma,
-#          sum |true - model| <= 2 q + 16/K + Theta sum_{t in S} Osc_{M', n+M}(gamma_t).
+#          sum_{t in S, z} |true - model| + |P(t not in S) - q| <= 16/K + Theta sum_{t in S} Osc_{M', n+M}(gamma_t).
 #      For K = 4 the term 16/K makes the inequality empty; the last three cases have K >= 128,
 #      where the two sides differ by less than 0.2.  (Three changes to the model were tried, each
 #      makes them fail: the coarse law without its tilt, the image interval scaled by 1.02, and
@@ -816,8 +816,8 @@ def _stage_case(u, K, n, beta, M, Mp, S, g, smax):
         keys = set(model) | {z for (tt, z) in true if tt == t}
         lhs += sum(abs(true.get((t, z), 0) - model.get(z, 0)) for z in keys)
     q_ = 1 - sum(_pn(n, t) for t in S)
-    lhs += q_ + sum(w for (tt, z), w in true.items() if tt not in S)
-    rhs = 2 * q_ + Fraction(16) / K + Theta * osc_sum
+    lhs += abs(sum(w for (tt, z), w in true.items() if tt not in S) - q_)   # the values outside S are one state
+    rhs = Fraction(16) / K + Theta * osc_sum
     if lhs > rhs: bad += 1
     return bad, float(lhs), float(rhs), float(Theta * osc_sum)
 
@@ -839,5 +839,58 @@ for (u, K, n, beta, M, Mp, S, g, smax) in [
     bad16 += b_; rows16.append((n, M, Mp, K, lhs_, rhs_, osc_))
 print("   (n, M, M', K, distance, bound, oscillation term): " + ", ".join("(%d, %d, %d, %d, %.3f, %.3f, %.3f)" % v for v in rows16))
 check("N16 one stage (Lemma 21): progressions, image identity, tilt formula, the inequality", bad16 == 0)
+
+# N17. Proposition 30 (a stage forgets all but its last M' steps), the part that is new there:
+#      the model law Q = sum_{t in S} p_n(t) mu(I'_t, nu'_t) of Lemma 21 against the law of
+#      Syr^M'(y'') for y'' uniform on the odd integers of 3^m 2^-|c| I, c = Geom(2)^m, m = n - M',
+#      restricted to |c| + t'' in S.  The proof gives a distance of at most 18/K.  (With
+#      K = 512 the distance found is 1e-5 against the bound 0.035.  Three changes were tried,
+#      each breaks the bound: the interval of y'' scaled by 1.02, nu'_t without its tilt, and
+#      one step fewer undone.)
+def _syr_steps(y, k):
+    t = 0
+    for _ in range(k):
+        y = 3 * y + 1; e = (y & -y).bit_length() - 1; y >>= e; t += e
+    return y, t
+
+def _odd_in(lo, hi):                     # the odd integers of the real interval [lo, hi)
+    a = math.ceil(lo); b = math.ceil(hi)
+    if a % 2 == 0: a += 1
+    return range(a, b, 2)
+
+def _undo_case(u, K, n, beta, Mp, S):
+    m = n - Mp; l = K * 2 ** (beta + 1); S = set(S)
+    Q = {}
+    for t in S:
+        pt = _pn(n, t)
+        nu = _tilted(Mp, lambda s_, t=t: _pn(n - Mp, t - s_) / pt, t)
+        sc = Fraction(3 ** n, 2 ** t)
+        zs = _odd_in(sc * u, sc * (u + l))
+        Z = sum(nu.get(z % 3 ** Mp, 0) for z in zs)
+        for z in zs:
+            w = nu.get(z % 3 ** Mp, 0)
+            if w: Q[z] = Q.get(z, 0) + pt * w / Z
+    P2 = {}
+    for sc_ in range(m, beta - Mp + 1):
+        pc = _pn(m, sc_)
+        if pc == 0: continue
+        f = Fraction(3 ** m, 2 ** sc_)
+        ys = _odd_in(f * u, f * (u + l)); cnt = len(ys)
+        for y in ys:
+            z, t2 = _syr_steps(y, Mp)
+            if sc_ + t2 in S: P2[z] = P2.get(z, 0) + pc / cnt
+    return sum(abs(P2.get(z, 0) - Q.get(z, 0)) for z in set(P2) | set(Q))
+
+bad17 = 0; rows17 = []
+for (u, K, n, beta, Mp, S) in [
+        (Fraction(271828), 512, 3, 8, 2, range(3, 9)),
+        (Fraction(123457, 3), 64, 4, 10, 2, range(5, 11)),
+        (Fraction(10 ** 12 + 39, 7), 32, 4, 10, 3, range(4, 11)),
+        (Fraction(0), 256, 3, 8, 1, range(3, 9))]:
+    d_ = _undo_case(u, K, n, beta, Mp, S)
+    if d_ > Fraction(18, K): bad17 += 1
+    rows17.append((n, Mp, K, float(d_), 18.0 / K))
+print("   (n, M', K, distance, bound 18/K): " + ", ".join("(%d, %d, %d, %.6f, %.4f)" % v for v in rows17))
+check("N17 undoing the last M' steps of a stage (Proposition 30): model of Lemma 21 = untilted start after m steps", bad17 == 0)
 
 sys.exit(0 if ok else 1)
