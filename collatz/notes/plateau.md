@@ -78,6 +78,25 @@ count of starts that reach 1 within `R` odd steps must grow when `R` is raised.
     * `sum_j 2^{A_j}/3^j <= 3 x_0 e^{B_0/3}`, so `A_j - j log2 3 -> -infinity`.
     * The same count with the power `theta` in place of the square root gives
       `min_theta log2(1 + 3^theta)/(1 + theta) = 0.9654`, at `theta = 0.40`.
+    * Applying the count recursively does better. Let `V(Y)` be the number of states of the
+      path in `[1, Y]`, and group the states `s <= 2^k` by the number `J` of odd ticks among
+      their next `k`.
+      * In a group the states have distinct residues modulo `2^k`, so there are at most
+        `binom(k, J)` of them.
+      * Their images `T^k(s) <= 3^J (s/2^k + 1) <= 2 * 3^J` are distinct states of the path,
+        so there are at most `V(2 * 3^J)` of them.
+
+      So `V(2^k) <= sum_J min( binom(k, J), V(2 * 3^J) )`. Induction on `k` closes for every
+      `alpha > H(log_3 2) = 0.94996`, where `H` is the binary entropy:
+      * the terms with `3^J` below about `2^k` use the hypothesis;
+      * the others use the binomial count, whose sum over `J >= k / log2 3` is
+        `2^{k H(log_3 2) + o(k)}`.
+
+      Hence `V(Y) = O_alpha(Y^alpha)` for every `alpha > 0.94996`, against 0.9667. The words
+      left uncontrolled are those along which `T^k` can exceed the start, so going below this
+      exponent needs information about those words. (`src/check_plateau.py` has no part of
+      this; the inequality `T^k(n) <= 3^J (n/2^k + 1)` was checked on `2 * 10^5` random
+      cases, and the induction numerically up to `k = 3200`.)
 
 ## A further restriction on a sole missing start
 
@@ -134,4 +153,5 @@ Tao's estimate nor any density statement in this repository says anything about 
 So §5 does not open a route that the density results here could feed.
 
 The lemma of §6 is a clean, elementary statement about the "no unbounded orbit" half of
-the conjecture. It is the part worth keeping.
+the conjecture. It is the part worth keeping, with the exponent improved above to any number
+above `0.94996`.
