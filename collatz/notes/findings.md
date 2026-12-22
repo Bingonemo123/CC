@@ -183,7 +183,8 @@ it to windows. Given those three statements it proves:
   analytic input from an earlier paper, also read, with its counting steps and arithmetic
   checked but not every estimate), bounded gaps between
   the starts that reach 1 would give the conjecture. The handoff's Section 3 gives one
-  such start in every `[A, 4A/3)`; with Mazur's positive density of the tree of 1 and the
+  such start in every `[A, 4A/3)` (as a case of its construction for every target; for the
+  target 1 this is trivial); with Mazur's positive density of the tree of 1 and the
   rate of Theorem 43 of `notes/window-mixing.md` there is one in every
   `[X, X + X (log X)^{-0.0375})` for large `X`, and if some integer does not reach 1, also one
   that does not (Corollary 8 of `notes/pair-chain.md`; for the tree of 1 alone the numbers

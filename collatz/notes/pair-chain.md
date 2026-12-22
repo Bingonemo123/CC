@@ -33,10 +33,15 @@ in the coordinates of this note and checked step by step. The result is theirs.
   against `sqrt(log x)`; a closed set of positive density contains long runs of
   consecutive integers; and if every run of a bounded number of consecutive integers
   contains a start that reaches 1, then almost every integer reaches 1.
+* Corollaries 7 and 8, given Mazur's theorems: either every integer reaches 1, or the
+  starts that do not reach 1 begin runs of about `c sqrt(log x/log log x)` consecutive
+  non-reachers at a positive proportion of the integers, and both kinds of start occur in
+  every window `[X, X + X (log X)^{-0.0375})` for large `X`.
 
 The part from Lemma 8 to Corollary 6 has had one independent review (no error in the proofs;
-the statement of Corollary 6 (d) and several remarks were corrected). Corollary 7 has not
-been reviewed in depth.
+the statement of Corollary 6 (d) and several remarks were corrected). Corollaries 7 and 8
+have had one independent review (no error; one step of a proof and several remarks were
+corrected).
 
 ## Setting
 
@@ -678,9 +683,10 @@ consecutive integers none of which reaches 1.
 
 *Proof.* (ii) excludes (i). Suppose that (i) fails, and let `E` be the set of the positive
 integers that do not reach 1. Then `E` is not empty, and for every `n >= 1`, `n` is in `E`
-exactly when `T(n)` is. An orbit that does not reach 1 has a point `a` not divisible by 3
-(if `n = 2^j u` with `u` odd, the number `3u + 1`, or its half `T(u)`), `a` does not reach 1,
-and `E` contains every start that reaches `a`. So `#(E cap [1, X)) >= c_a X` for `X >= X_a`.
+exactly when `T(n)` is. An orbit that does not reach 1 passes through
+`a = T(u) = (3u + 1)/2 ≡ 2 (mod 3)`, where `u` is its first odd point; for such `a`, reaching
+`a` means the same for `T` and for `n/2`, `3n + 1` (the values that `T` skips are of the form
+`3m + 1`). `a` does not reach 1, and `E` contains every start that reaches `a`. So `#(E cap [1, X)) >= c_a X` for `X >= X_a`.
 
 *Every dyadic block has a positive share.* Let `b_s = #(E cap [2^s, 2^{s+1}))`. Doubling maps
 `E cap [2^s, 2^{s+1})` into `E cap [2^{s+1}, 2^{s+2})` injectively, so `b_s` does not decrease. Let
@@ -699,22 +705,25 @@ Remarks.
   proportion `O(c C_3)` of the windows of length `W_t` are of one kind, and the number of
   runs in (ii) is the number of the members of `E` in the block up to `O( W_t Phi_W 2^t )`.
   So (ii) is Mazur's Corollary 1.2 (positive lower density of `E` unless `E` is empty)
-  written in terms of runs; the content added here is that a counterexample would not be
-  one orbit or a sparse set but a positive proportion of runs of length about
-  `c sqrt(log x/log log x)` at every scale `x`. The conjecture is equivalent to: for every `c > 0` there are arbitrarily
+  written in terms of runs. The content added here is the runs: by Mazur a counterexample
+  is not a sparse set, and by Corollary 6 (a) its members then start runs of length about
+  `c sqrt(log x/log log x)` at a positive proportion of the integers, at every scale `x`. The conjecture is equivalent to: for every `c > 0` there are arbitrarily
   large `t` for which fewer than `c 2^t` of the `n` in `[2^t, 2^{t+1})` begin such a run.
 * *Nothing decides between (i) and (ii).* Both sides are about heights where nothing can be
-  computed: `c_a`, `X_a` and `C_3` are not effective, and every integer below `2^71` reaches
+  computed: `c_a` and `X_a` are not effective and `C_3` is not computed, and every integer below `2^71` reaches
   1. For the map `3n - 1`, whose cycles through 5 and 17 avoid 1, the analogue of (i) is
   false; if the analogue of Mazur's theorem holds there (not checked), it is in case (ii).
   Measured (`src/basins_3nm1.py`): among random `n` in `[2^t, 2^{t+1})`,
   the proportion for which `n, ..., n + 7` all miss the basin of 1 under `3n - 1` is 0.33,
-  0.45, 0.54, 0.60 for `t = 32, 128, 512, 2048` (3000 to 20000 samples), rising towards the
-  share 2/3 of the other two basins; the proportion of the `n` for which `n` and `n + 1` lie
-  in different basins is 0.33, 0.22, 0.13, 0.08. So the second case is not absurd in
-  itself, and an argument that holds for both maps cannot exclude it.
+  0.45, 0.54, 0.60 for `t = 32, 128, 512, 2048` (1000 to 20000 samples), rising towards the
+  share of the other two basins (measured: about 0.67; their densities are not known); the
+  proportion of the `n` for which `n` and `n + 1` lie in different basins is 0.33, 0.22,
+  0.13, 0.08. (An independent program of the second review, with other seeds and larger
+  samples, gave 0.327, 0.449, 0.539, 0.603 and 0.324, 0.221, 0.132, 0.077, and 0.639 and
+  0.039 at `t = 8192`.) So the second case is not absurd in itself, and, if that analogue of
+  Mazur's theorem holds, an argument that holds for both maps cannot exclude it.
 
-## Corollary 8 (both trees in every window of relative length `(log x)^{-0.0375}`)
+## Corollary 8 (both kinds of start in every window of relative length `(log x)^{-0.0375}`)
 
 Assume the Diophantine condition D(nu) of `notes/window-mixing.md` (by Rhin's estimate, as
 quoted there, it holds with `nu = 13.3`), and let `0 < eta < 1/(2 nu)` (`1/(2 nu) = 0.0375...`).
@@ -739,16 +748,22 @@ Then `#(G ∩ [X, X + H)) >= d(G) H/2 - 2 C' (X + H) (log X)^{-eta'}`, which is 
 large `X` because `eta < eta'` and `H <= X`. (b) The odd starts that reach 1 form an invariant
 set `G_1`. A start `2^j m` with `m` odd reaches 1 exactly when `m` does, so the density of
 all starts that reach 1 is `d(G_1) (1/2)(1 + 1/2 + 1/4 + ...) = d(G_1)`, and it is positive
-by Mazur's theorem. Apply (a). (c) If some integer does not reach 1, the odd integers that
-do not reach 1 form an invariant set, and it has positive lower density by Mazur's
-predecessor theorem (its orbit has a point `e` prime to 3, and every start that reaches `e`
-is in it; see Corollary 7). Apply (a) to `G_1` and to that set. ∎
+by Mazur's theorem. Apply (a). (c) If some integer does not reach 1, let `E` be the set of
+all positive integers that do not reach 1 and `G_E` the set of its odd members. `G_E` is
+invariant, and `E` is the disjoint union of the sets `2^j G_E`. The orbit of a member of `E`
+passes through a point `e ≡ 2 (mod 3)` (proof of Corollary 7), and every start that reaches
+`e` is in `E`. So by Mazur's predecessor theorem `E` has positive lower density, and by the
+computation in (b) its density is `d(G_E)`; hence `d(G_E) > 0`. Apply (a) to `G_1` and to
+`G_E`. (Mazur's predecessor theorem includes `a = 1`, so (b) and (c) need only that theorem;
+it rests on the log-time paper in any case.) ∎
 
 Remarks.
 
-* *Against the handoff.* The handoff's Section 3 has a start that reaches 1 in every
-  `[A, 4A/3)`, for every `A`, by an explicit construction. (b) replaces the relative length
-  `1/3` by `(log X)^{-0.0375}`, for large `X` only and with a threshold that is not computed.
+* *Against the handoff.* The handoff's Section 3 has a predecessor of `f` in every
+  `[A, 4A/3)` with `A >= 64 f`, by a construction that works for every target `f`; for the
+  target 1 alone this is trivial (`2^j`, `5 * 2^{j-2}`, `3 * 2^{j-1}`, `7 * 2^{j-2}`, `2^{j+1}` have
+  consecutive ratios at most `5/4`). (b) replaces the relative length `1/3` by
+  `(log X)^{-0.0375}`, for large `X` only and with a threshold that is not computed.
   What Corollary 6 (d) needs is a start that reaches 1 in every window of length
   `o( sqrt(log X/log log X) )`. Between `X (log X)^{-0.0375}` and `sqrt(log X)` nothing is
   proved here.
@@ -757,27 +772,35 @@ Remarks.
   `2^{-70}`: every `[X, X (1 + 2^{-70}))` with `X >= 2^70` contains a start that reaches 1, with
   no threshold. (b) is better than this only where `(log X)^{-eta} < 2^{-70}`, that is for
   `log X > 2^{70/eta}`, more than `2^{1862}` for every admissible `eta`. Its content is
-  asymptotic, and it is (c), which also applies to the starts that do not reach 1, for
-  which nothing like the trivial witness exists.
-* *What a second tree would look like.* If a positive integer does not reach 1, then at
+  asymptotic; the substance is (c), which also applies to the starts that do not reach 1,
+  for which nothing like the trivial witness exists.
+* *What a second kind would look like.* If a positive integer does not reach 1, then at
   every large height `x` the starts that reach 1 and those that do not are both present in
-  every window of length `x (log x)^{-0.0375}` ((c)); outside a proportion
-  `O( sqrt(eps')/eps )` of the windows of length `x^{eps'}`, each of the two kinds fills more
-  than `1 - eps` of the window (Corollary 4 with `W = x^{eps'}`: `max_{c < W} f_t(c)` is at most
-  `C_3 sqrt( (1 + log2(1 + W))/t )`, about `C_3 sqrt(eps')` for a block of `2^t` integers at the
-  height `x = 2^{t+1}`); and each forms runs of `c sqrt(log x/log log x)` consecutive integers
-  starting at a positive proportion of the integers (Corollary 7). So the two would
-  alternate in stretches of length between about `x^{eps'}` and `x (log x)^{-0.0375}`. For
-  `3n - 1` this is what the three basins do, as far as can be measured; nothing here shows
-  that it cannot happen for `3n + 1`.
+  every window of length `x (log x)^{-0.0375}` ((c)), in proportions within `o(1)` of their
+  densities; outside a proportion `O( C_3 sqrt(eps')/eps )` of the windows of length
+  `x^{eps'}`, one of the two kinds fills more than `1 - eps` of the window (Corollary 4 with
+  `W = x^{eps'}`: `max_{c < W} f_t(c)` is at most `C_3 sqrt( (1 + log2(1 + W))/t )`, about
+  `C_3 sqrt(eps')` for a block of `2^t` integers at the height `x = 2^{t+1}`; this says
+  something only for `eps' < (eps/C_3)^2`); and runs of one kind of length about
+  `c sqrt(log x/log log x)` start at a positive proportion of the integers (Corollary 7 for
+  the starts that do not reach 1; for those that reach 1 the same proof, with Mazur's lower
+  density of the tree of 1 in place of that of a predecessor set). The windows of length
+  `x^{eps'}` that are mostly of one kind need not be of one kind throughout: the proved runs
+  are much shorter. For `3n - 1` the first two are what the measurements show at the heights
+  that can be reached (`src/basins_3nm1.py`; in the second review, 85% of 40 windows of 1024
+  integers at `t = 2048` were filled to at least 90% by one kind, with about 40 changes of
+  basin in each, against 46% of 100 windows at `t = 128`); nothing here shows that it cannot
+  happen for `3n + 1`.
 * *The exponent.* `1/(2 nu)` is the limit of the argument of Theorem 43 (remark after
   Theorem 41 of `notes/window-mixing.md`). If the linear independence measure of
   `1, log 2, log 3` is at most 7.616, as a search summary attributes to Rhin (not read),
   (a) to (c) hold with every `eta < 0.0656` (`notes/window-mixing.md`, the remark after
   D(13.3)); if `log2 3` has every irrationality exponent
   above 2, the exponent becomes every number below `1/2`, and `(log x)^{-1/2}` is the limit
-  of such arguments. An exponent above that would need a bound for the density of `G` in
-  windows that is not derived from the density of `G` in `[0, x)`.
+  of such arguments. An exponent above that would need either a rate for the density of
+  `G` in `[0, x)` that uses more than the relation of Corollary 31 and Lemma 40 (b) of
+  `notes/window-mixing.md`, or a bound for the density of `G` in windows that is not derived
+  from its density in `[0, x)`.
 * *Literature.* The question of Petojević and Tamura (their Problem 14.6) on
   `sup_{1/Lambda <= lambda <= Lambda} |F(lambda x)/(lambda x) - F(x)/x|` is of this kind;
   Theorem 43 bounds it by `O( (log x)^{-eta} )` for fixed `Lambda`, which is a bound, not the
@@ -837,4 +860,16 @@ by about `4.82 J`. This is the gap `r_high - r_low` of the split windows in
   over-claim in the remark "Both trees at once" and in the first remark after Corollary 7,
   the growth condition `W = o( sqrt(log x/log log x) )` stated too weakly, and five smaller
   points; all are applied.
-* Not reviewed in depth: Corollary 7 (the second review checked its proof briefly).
+* A third review, of Corollaries 7 and 8 and their remarks, with programs of its own: no
+  error in the proofs. It found one missing step in the proof of Corollary 8 (c) (Mazur's
+  theorem counts all starts, (a) needs the odd ones; the passage is now written out), a
+  false "each of the two kinds" for "one of the two kinds", runs claimed for both kinds
+  where Corollary 7 gives them for one, a remark that mixed windows mostly of one kind with
+  runs of one kind, an over-claim about what a better exponent would need, the sample sizes
+  and the limiting share in the `3n - 1` measurements, `C_3` called not effective (it is
+  effective, only not computed), a conclusion about `3n - 1` that needs the analogue of
+  Mazur's theorem, the handoff's Section 3 misquoted (it is for every target `f` once
+  `A >= 64 f`, and trivial for the target 1), and points of wording; all are applied. It
+  confirmed the `3n - 1` values with its own faster program.
+* `src/basins_3nm1.py`: the basins of `3n - 1` and the run and neighbour statistics quoted
+  after Corollary 7.

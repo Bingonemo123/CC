@@ -161,9 +161,11 @@ and `notes/literature-2026.md`.** In short:
   had an independent review: no error, one case missing in an older lemma, now added. The
   rate (Lemmas 8 and 9, Theorem 3) and Corollaries 4 to 6 have had a second review: no
   error in the proofs; the last sentence of Corollary 6 (d) was vacuous as stated and is
-  corrected, and several remarks were narrowed. `C` is not computed.
-* **What it gives for two trees** (`notes/pair-chain.md`, Corollaries 4 and 6; checked by
-  me only). Any two sets closed under the map, such as the tree of 1 and a second tree,
+  corrected, and several remarks were narrowed. `C` is not computed. Corollaries 7 and 8
+  have had a third review: no error in the proofs; one step in the proof of Corollary 8 (c)
+  written out, and several remarks narrowed.
+* **What it gives for two trees** (`notes/pair-chain.md`, Corollaries 4 and 6, reviewed
+  with the rate; Corollaries 7 and 8, reviewed separately). Any two sets closed under the map, such as the tree of 1 and a second tree,
   are almost never both present in a window of `W` consecutive integers at the height
   `x` when `W sqrt(log W) << sqrt(log x)`; a closed set of positive density contains runs
   of that length; and if every run of a bounded number of consecutive integers (or one
@@ -171,8 +173,8 @@ and `notes/literature-2026.md`.** In short:
   almost every integer reaches 1. With Mazur's theorem that predecessor sets have
   positive lower density (read here; its elementary part checked, its analytic input
   from an earlier paper of his, read, not every estimate checked), the conjecture would follow from such bounded
-  gaps. The handoff's Section 3 has a start that reaches 1 in every
-  interval `[A, 4A/3)`. With Mazur's positive density of the tree of 1 and the rate of
+  gaps. The handoff's Section 3 has a predecessor of `f` in every interval `[A, 4A/3)` with
+  `A >= 64 f` (for the target 1 this is trivial). With Mazur's positive density of the tree of 1 and the rate of
   Theorem 43 of `notes/window-mixing.md`, every interval `[X, X + X (log X)^{-0.0375})`
   contains one for large `X`, and if some integer does not reach 1, also one that does not
   (`notes/pair-chain.md`, Corollary 8; for the tree of 1 this beats the trivial witness
