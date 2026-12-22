@@ -238,10 +238,17 @@ summable along the walk, and the renewal theorem then gives a limit: every union
 has a natural density (Theorem 32 there). A drift like `sin(sqrt(ln X))` is excluded. What
 remains is slower than it looks: the exact solutions of the relation contain oscillations
 in `log2 X` of frequency `j` whenever `j log2 3` is close to an integer, and the one with
-`j = 53` loses half of its size only every 144 binary digits. They are visible in the
-proportion of the integers whose orbit passes through 5 (0.938, with a ripple of
-`1.3 * 10^{-4}` that does not decay between `2^20` and `2^27`) and in the basins of the
-mirror map; the measured decay rates agree with the roots to three digits.
+`j = 53` loses half of its size only every 143 binary digits. They are visible in the
+proportion, below `2^28`, of the integers whose orbit passes through 5 (0.938, with a
+ripple of `1.3 * 10^{-4}` that falls by 3% between `2^20` and `2^27`) and in the basins of
+the mirror map; for the three strongest frequencies the measured decay rates agree with
+the roots to three digits. These oscillations belong to the raw proportion. The weighted
+average of the proportion that Theorem 32 uses removes every one of them (it is 0.93772
+to 0.93778 for the orbits through 5, for `B` from 22 to 28), so they are not what stands
+between a count and the density; the unknown constants are. For the raw proportion there
+is a rate, `C (ln X)^{-1/28.6}` (Theorem 41 there; Theorems 43 and 44 there, not yet
+reviewed independently, give the exponent 0.0375 and, for the proportion averaged over
+one binary digit of the scale, `C (ln X)^{-1/2}` without any property of `log2 3`).
 
 ---
 

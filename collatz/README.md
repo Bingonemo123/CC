@@ -57,15 +57,21 @@ and `notes/literature-2026.md`.** In short:
     the Petojević and Tamura preprint);
   * a rate for that density: the proportion of the odd integers up to `x` in a union of
     trees is within `C (log x)^{-1/28.6}` of its density, uniformly in the set
-    (Theorem 41, using an estimate of Rhin for `|u log 2 + v log 3|`);
+    (Theorem 41, using an estimate of Rhin for `|u log 2 + v log 3|`). Two sharper forms
+    (Theorems 43 and 44) were written last and are checked by their author only so far:
+    the exponent `0.0375`, and, for the proportion averaged over one binary digit of the
+    scale, the rate `(log x)^{-1/2}` with no input about `log2 3` (`(log x)^{-m/2}` for
+    `m` such averages);
   * the handoff's hit counts on a dyadic block: the proportion that reaches 1 within
     `h/delta + w sqrt(2h/delta^3)` odd steps tends to `d_1 Phi(w)`, with `d_1` the natural
     density of the tree of 1 (Corollary 34). The shape of the count is settled; the number
     `d_1` is not bounded from below by anything here.
-  * Densities of this kind converge slowly. The proportion of the integers whose orbit
-    passes through 5 is 0.938 with a ripple of `1.3 * 10^{-4}` that has not decayed between
-    `2^20` and `2^27`; its frequencies and decay rates are those of the roots of
-    `e^{s log2 3} = 2 e^s - 1`, to three digits (`bin/inv_density`).
+  * The raw proportion converges slowly. Below `2^28` the proportion of the integers whose
+    orbit passes through 5 is 0.938 with a ripple of `1.3 * 10^{-4}` that falls by 3% between
+    `2^20` and `2^27`; the frequencies and decay rates of its three strongest components are
+    those of the roots of `e^{s log2 3} = 2 e^s - 1`, to three digits. The weighted average
+    of Theorem 32 removes these oscillations: it stays between 0.93772 and 0.93778
+    (`bin/inv_density`).
 * The pair estimate of the handoff's Step 1 is proved in a preprint of November 2026
   (Petojević and Tamura, read for this repository; `notes/pair-chain.md`).
 * **The descent theorem for full blocks is not new.** A search in December 2026 found it in a 2026 preprint with the
@@ -108,7 +114,7 @@ Nothing here proves or disproves the Collatz conjecture.
 | `src/offset_extra.py` | the offset of `n` steps modulo `3^(n+e)` (Theorem 36 of `notes/window-mixing.md`) |
 | `src/stages.c` | sums of valuations over successive stages for every odd member of a window |
 | `src/steps_clt.py` | the number of Syracuse steps to 1, or down to the floor of a window, against the normal law |
-| `src/inv_density.c` | density of an invariant set by scale: mean-value relation, spectrum, residue classes, fine sampling |
+| `src/inv_density.c` | proportion of an invariant set by scale: mean-value relation, spectrum, residue classes, fine sampling, weighted average |
 | `src/neg_descent.py` | mirror-map windows relabelled by descent |
 | `src/analyze_win.py`, `src/analyze_neg.py`, `src/flux_law.py` | band averages from window files |
 | `src/run_grid.sh`, `src/summarize.py` | the full grid and its tables |
@@ -142,6 +148,7 @@ Nothing here proves or disproves the Collatz conjecture.
     bin/inv_density 28 5 spectrum         # its oscillations in log2 of the scale against the predicted decay
     bin/inv_density 28 7 classes 27       # the same proportion in each residue class modulo 27
     bin/inv_density 28 5 fine 26 512      # the proportion on [2^L, 2^(L+1)) for L = 26 ... 27 (second figure of the report)
+    bin/inv_density 28 5 average          # the weighted average of Theorem 32 next to the raw proportion
 
 A window file has one line per window: the odd-step counts of `D`, `2D`, `3D` as `count:members`
 lists separated by `|`. For the mirror map the key is `1000000 * cycle + count`.

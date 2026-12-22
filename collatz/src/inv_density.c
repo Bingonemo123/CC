@@ -6,14 +6,18 @@
           inv_density maxbits a classes q  the proportion in each residue class modulo q,
                                            among the odd N of [2^(maxbits-1), 2^maxbits)
           inv_density maxbits a fine k n   f(L) for L = k, k + 1/n, ..., k + 1
+          inv_density maxbits a average    the proportion, its average int f(B - x) pi(dx) of
+                                           Theorem 32 and its averages over one and two binary
+                                           digits (Theorem 44), for B = 18, 18.5, ...
 
    f(L) is the proportion of the odd N in [2^L, 2^(L+1)) that lie in the set, for real L.
    Both kinds of set are invariant above a threshold.  The harmonic relation (Corollary 31
    of notes/window-mixing.md, proved for 3N + 1 only) reads
    f(L) = sum_a 2^-a f(L + log2(3) - a).  A function e^(sL) satisfies it exactly when
    e^(s log2 3) = 2 e^s - 1.  For each j with j log2 3 close to an integer there is a root s
-   near 2 pi i j with a small negative real part (about -4 pi^2 ||j log2 3||^2 / delta^3,
-   delta = 2 - log2 3), so a component of f of frequency j should lose the factor exp(Re s)
+   near 2 pi i j with a small negative real part (-4 pi^2 ||j log2 3||^2 / delta^3 to leading
+   order as ||j log2 3|| -> 0, delta = 2 - log2 3; for j = 53 this is 4% off, for j = 12 it is
+   twice the true value), so a component of f of frequency j should lose the factor exp(Re s)
    per unit of L.  The spectrum mode solves the equation by Newton's method and prints that
    factor next to the measured amplitudes and their mean ratio.  Needs 2^(maxbits-1) bytes. */
 #include <stdio.h>
@@ -59,6 +63,62 @@ int main(int argc, char **argv) {
     pre[LIM / 2 / 1024] = c;
     #define CNT(x) ({ uint64_t _i = (uint64_t)(x) / 2; if (_i > LIM / 2) _i = LIM / 2; uint64_t _b = _i / 1024, _s = pre[_b]; for (uint64_t _j = _b * 1024; _j < _i; _j++) _s += (bas[_j] == 0); _s; })
     double l3 = log2(3.0);
+    if (argc > 3 && argv[3][0] == 'a') {              /* the average of Theorem 32 */
+        /* g(B) = int f(B - x) pi(dx), pi with density P(H > x)/E H, H the first positive value of
+           the walk with steps a - log2 3.  Since int_0^inf f(B - x) P(H > x) dx = E int_0^H f(B - x) dx,
+           g(B) = E[ I(B) - I(B - H) ] / E H with I an antiderivative of f.  H is sampled. */
+        const int G = 2048; const double Lmin = 0.0; int NL = (int)((mb - Lmin) * G) + 1;   /* f = 0 below L = 0 */
+        double *Ic = malloc(sizeof(double) * NL), *I1 = malloc(sizeof(double) * NL), pc = 0, p1 = 0;
+        for (int i = 0; i < NL; i++) {
+            double L = Lmin + (double)i / G; uint64_t lo = (uint64_t)ceil(pow(2, L)), hi = (uint64_t)ceil(pow(2, L + 1));
+            double fc = lo / 2 ? (double)CNT(lo) / (double)(lo / 2) : 0;
+            double f1 = hi <= LIM && hi / 2 > lo / 2 ? (double)(CNT(hi) - CNT(lo)) / (double)(hi / 2 - lo / 2) : 0;
+            Ic[i] = i ? Ic[i - 1] + (pc + fc) / (2 * G) : 0; I1[i] = i ? I1[i - 1] + (p1 + f1) / (2 * G) : 0;
+            pc = fc; p1 = f1;
+        }
+        #define AT(T, L) ({ double _x = ((L) - Lmin) * G; if (_x < 0) _x = 0; int _i = (int)_x; if (_i >= NL - 1) _i = NL - 2; (T)[_i] + ((T)[_i + 1] - (T)[_i]) * (_x - _i); })
+        /* H = phi + i with phi in (0, 1] and i geometric, P(i >= m) = 2^-m, independent of phi
+           (the step that crosses 0 is geometric and has no memory).  phi is sampled, i is summed. */
+        const int NS = 1000000; double *Hs = malloc(sizeof(double) * NS), EH = 0;
+        uint64_t st = 0x9E3779B97F4A7C15ULL;
+        for (int i = 0; i < NS; i++) {
+            double U = 0;
+            do { st ^= st << 13; st ^= st >> 7; st ^= st << 17; U += 1 + __builtin_ctzll(st | (1ULL << 63)) - l3; } while (U <= 0);
+            Hs[i] = U - ceil(U) + 1; EH += Hs[i];
+        }
+        EH = EH / NS + 1;
+        int js[] = {12, 41, 53}; double th[] = {0.25, 0.5};
+        printf("E H = %.5f (%d samples of its fractional part).  |1 - E exp(-s H)| at the roots near 2 pi i j:", EH, NS);
+        for (int q = 0; q < 3; q++) {
+            double x = js[q] * l3, eta = x - floor(x + 0.5), dl = 2 - l3;
+            double complex e = I * 2 * M_PI * eta / dl, rot = cexp(I * 2 * M_PI * eta), acc = 0;
+            for (int it = 0; it < 60; it++) { double complex F = rot * cexp(e * l3) - 2 * cexp(e) + 1, dF = l3 * rot * cexp(e * l3) - 2 * cexp(e); e -= F / dF; }
+            double complex sr = I * 2 * M_PI * js[q] + e;
+            for (int i = 0; i < NS; i++) acc += cexp(-sr * Hs[i]);
+            printf("  j = %d: %.4f", js[q], cabs(1 - acc / NS / (2 - cexp(-sr))));
+        }
+        printf(";  at 2 pi i j without a root:");
+        for (int q = 0; q < 2; q++) { double complex sr = I * 2 * M_PI * (7 + th[q]), acc = 0; for (int i = 0; i < NS; i++) acc += cexp(-sr * Hs[i]); printf("  %.2f: %.3f", 7 + th[q], cabs(1 - acc / NS / (2 - cexp(-sr)))); }
+        /* F1(B) = int_0^1 f(B + t) dt and F2(B) = int_0^1 F1(B + t) dt (Theorem 44), f on [0, 2^L) */
+        double *II = malloc(sizeof(double) * NL);
+        for (int i = 0; i < NL; i++) II[i] = i ? II[i - 1] + (Ic[i - 1] + Ic[i]) / (2 * G) : 0;
+        printf("\n    B     f on [0, 2^B)   pi-average   one digit    two digits    f on [2^B, 2^(B+1))   pi-average\n");
+        for (double B = 18; B <= mb + 1e-9; B += 0.5) {
+            double gc = 0, g1 = 0;
+            for (int m = 0; m <= (int)B + 1; m++) {
+                double w = ldexp(1.0, -m - 1), sc = 0, s1 = 0;
+                for (int i = 0; i < NS; i++) { sc += AT(Ic, B) - AT(Ic, B - Hs[i] - m); if (B <= mb - 1) s1 += AT(I1, B) - AT(I1, B - Hs[i] - m); }
+                gc += w * sc; g1 += w * s1;
+            }
+            uint64_t lo = (uint64_t)ceil(pow(2, B)), hi = (uint64_t)ceil(pow(2, B + 1));
+            printf("%6.1f   %.6f        %.6f", B, (double)CNT(lo) / (double)(lo / 2), gc / NS / EH);
+            if (B <= mb - 1) printf("     %.6f", AT(Ic, B + 1) - AT(Ic, B)); else printf("             ");
+            if (B <= mb - 2) printf("     %.6f", AT(II, B + 2) - 2 * AT(II, B + 1) + AT(II, B)); else printf("             ");
+            if (B <= mb - 1) printf("      %.6f              %.6f", (double)(CNT(hi) - CNT(lo)) / (double)(hi / 2 - lo / 2), g1 / NS / EH);
+            printf("\n");
+        }
+        return 0;
+    }
     if (argc > 5) {                                   /* f on [k, k + 1] in steps of 1/steps */
         int k = atoi(argv[4]), steps = atoi(argv[5]); if (steps < 1 || k + 2 > mb) return 1;
         for (int i = 0; i <= steps; i++) {
@@ -118,10 +178,11 @@ int main(int argc, char **argv) {
         double lo = pow(2, L), hi = pow(2, L + 1);
         double f = (double)(CNT(hi) - CNT(lo)) / ((hi - lo) / 2);
         double pred = 0, wsum = 0;
-        for (int a = 1; a <= 40; a++) {
-            double La = L + l3 - a; if (La + 1 > mb || La < 3) continue;
-            double l2 = pow(2, La), h2 = pow(2, La + 1);
-            pred += ldexp(1.0, -a) * (double)(CNT(h2) - CNT(l2)) / ((h2 - l2) / 2); wsum += ldexp(1.0, -a);
+        for (int a = 1; a <= 60; a++) {              /* all a; an interval without odd integers counts 0 */
+            double La = L + l3 - a; if (La + 1 > mb) continue;
+            uint64_t l2 = (uint64_t)ceil(pow(2, La)), h2 = (uint64_t)ceil(pow(2, La + 1));
+            if (h2 / 2 > l2 / 2) pred += ldexp(1.0, -a) * (double)(CNT(h2) - CNT(l2)) / (double)(h2 / 2 - l2 / 2);
+            wsum += ldexp(1.0, -a);
         }
         printf("L=%6.2f  f=%.5f", L, f);
         if (wsum > 0.49) printf("  harmonic mean over a>=%d: %.5f (weight %.3f)  diff %+.5f", wsum > 0.99 ? 1 : 2, pred / wsum, wsum, f - pred / wsum);

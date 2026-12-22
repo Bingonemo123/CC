@@ -971,7 +971,8 @@ check("N18 a stage from an arbitrary law of the residue (Lemma 37): mixture of t
 # sum_k |p_(n+1)(k) - p_n(k)| is at most twice that.  (ii) For every set of odd integers,
 # f(L) = (members below 2^L)/(odd integers below 2^L) has |f(L+s) - f(L)| <= 1 - 2^-s + 6/2^L.
 # (iii) The covering: if q <= Q, gcd(p, q) = 1 and |q theta - p| < 1/Q, theta = log2 3, then
-# every real t is within 1/(2q) + 1/Q of some i theta - k with 0 <= i < q.
+# every real t is within 1/(2q) + 1/Q of some i theta - k with 0 <= i < q.  (iv) ||j theta|| >=
+# (2.1 j)^-13.3 for j <= 2 * 10^6 (exactly up to 3000, in double precision above).
 # Mutations that this detects: the bound 1/(2q) alone in (iii) (238 cases fail), the term
 # 6/2^L left out of (ii) (3 cases), the factor 2 replaced by 1 in (i) (39 cases), and
 # (pi (n - 1/2))^(-1/2) as the bound in (i) (39 cases).  A constant smaller than 6 in (ii) is
@@ -1026,7 +1027,96 @@ for Q in list(range(2, 200)) + [250, 306, 400, 665, 1000, 1500, 2000, 3000]:
 for j in range(1, 3001):
     d = abs(j * _theta - round(j * _theta))
     if float(d) < 2.1 ** -13.3 * j ** -13.3: bad19 += 1
+_th19 = _math.log2(3); low19 = 1.0                                   # (iv) D(13.3) with c_0 = 2.1^-13.3 for j <= 2 * 10^6,
+for j in range(3001, 2 * 10 ** 6 + 1):                               # in double precision: the error of j * theta is below 10^-9
+    x = j * _th19; d = abs(x - round(x))                             # and the bound is below 10^-46 in this range
+    if d < low19: low19 = d
+if low19 < 1e-8: bad19 += 1
 print("   covering (Q, q, radius, bound): " + ", ".join("(%d, %d, %.5f, %.5f)" % v for v in cover19 if v[0] in (10, 100, 665, 3000)))
 check("N19 ingredients of Lemma 40: variation of the law of a geometric sum, variation of a density with the scale, covering by multiples of log2 3", bad19 == 0)
+
+# N20. The finite ingredients of Lemma 42 and Theorems 43, 44 (sharper forms of the rate).
+# (i) Exactly: p_n decreases from 2n - 1 on, so sum_{k > 4n} |p_n(k+1) - p_n(k)| = p_n(4n+1) up
+# to the cut, and this is below 2^(-n/2).  (ii) The index bookkeeping of the two difference
+# formulas, on exact solutions e^{sL} of the relation (s a root of e^{s theta} = 2 e^s - 1
+# near 2 pi i j):  e^s - 1 = sum_k (p_n(k+1) - p_n(k)) e^{s(n theta - k)}  and
+# e^{s theta} - 1 = sum_k (p_n(k) - p_{n+1}(k)) e^{s((n+1) theta - k)}.  (iii) These solutions
+# satisfy the inequality of Lemma 42: |e^s - 1| e^{Re s L/2} <= (pi (n-1))^{-1/2}, n = floor(L/8),
+# for every j <= 3000 with ||j theta|| <= 0.05 and L = 16 ... 10^7; the largest ratio is printed.
+# (iv) eta_{k+1} = (1/2 + eta_k)/(nu + 1) has eta_k = (1 - (nu+1)^-k)/(2 nu), the exponent identity
+# of step (ii) of Theorem 43 holds, and eta_3 > 0.0375 for nu = 13.3.  (v) Exactly, for step
+# functions: F_m(L + s) - F_m(L) = int_0^s (F_{m-1}(L + u + 1) - F_{m-1}(L + u)) du, m = 1, 2.
+# Mutations that this detects: p_n(k) - p_n(k-1) in the first formula of (ii) (16 cases fail),
+# n theta for (n+1) theta in the second (16 cases), the bound of (iii) multiplied by 0.2 (67
+# frequencies fail), a shift by 7/8 in the place of 1 in (v) (56 of 60 cases).  Not detected:
+# the distance from the limit taken at L in the place of L/2 in (iii); these solutions decay
+# too slowly to tell the two apart.  (iii) is a test on the extremal examples, not a proof.
+import cmath as _cm
+bad20 = 0
+for n20 in range(2, 41):
+    top = 12 * n20 + 60
+    pn = [_pn(n20, k) for k in range(0, top + 2)]
+    if any(pn[k + 1] > pn[k] for k in range(2 * n20 - 1, top + 1)): bad20 += 1
+    tail = sum(abs(pn[k + 1] - pn[k]) for k in range(4 * n20 + 1, top + 1))
+    if tail != pn[4 * n20 + 1] - pn[top + 1]: bad20 += 1
+    if pn[4 * n20 + 1] > _Fr(1, 2) ** (n20 // 2 + 1) * 2: bad20 += 1
+_th20 = _math.log2(3); _dl20 = 2 - _th20
+def _root20(j):
+    x = j * _th20; eta = x - round(x)
+    e = 1j * 2 * _math.pi * eta / _dl20; rot = _cm.exp(1j * 2 * _math.pi * eta)
+    for _ in range(80):
+        Fv = rot * _cm.exp(e * _th20) - 2 * _cm.exp(e) + 1
+        dF = _th20 * rot * _cm.exp(e * _th20) - 2 * _cm.exp(e)
+        e -= Fv / dF
+    return 1j * 2 * _math.pi * j + e, e, rot
+id20 = 0
+for j in (12, 41, 53, 306):
+    sj, e, rot = _root20(j)
+    if abs(rot * _cm.exp(e * _th20) - 2 * _cm.exp(e) + 1) > 1e-13 or not (-0.69 < sj.real < 0): bad20 += 1
+    for n20 in (4, 8, 16, 32):
+        top = 40 * n20 + 400
+        pn = [float(_pn(n20, k)) for k in range(0, top + 2)]
+        pn1 = [float(_pn(n20 + 1, k)) for k in range(0, top + 2)]
+        ph = lambda t, k: _cm.exp(e * (t * _th20 - k)) * _cm.exp(1j * 2 * _math.pi * ((j * t * _th20) % 1.0))   # e^{s(t theta - k)}, s = 2 pi i j + e
+        a1 = sum((pn[k + 1] - pn[k]) * ph(n20, k) for k in range(0, top + 1))
+        a2 = sum((pn[k] - pn1[k]) * ph(n20 + 1, k) for k in range(0, top + 1))
+        id20 += 2
+        if abs(a1 - (_cm.exp(e) - 1)) > 1e-9: bad20 += 1
+        if abs(a2 - (rot * _cm.exp(e * _th20) - 1)) > 1e-9: bad20 += 1
+worst20 = 0.0; nfreq20 = 0
+for j in range(1, 3001):
+    x = j * _th20
+    if abs(x - round(x)) > 0.05: continue
+    sj, e, rot = _root20(j)
+    if not (-0.69 < sj.real < 0): bad20 += 1; continue
+    nfreq20 += 1
+    L = 16.0
+    while L <= 1e7:
+        n20 = int(L // 8)
+        lhs = abs(_cm.exp(e) - 1) * _math.exp(sj.real * L / 2)
+        rhs = (_math.pi * (n20 - 1)) ** -0.5
+        worst20 = max(worst20, lhs / rhs)
+        if lhs > rhs: bad20 += 1; break
+        L *= 1.05
+nu20 = _Fr(133, 10); eta = _Fr(0); etas20 = []
+for k in range(1, 6):
+    nxt = (_Fr(1, 2) + eta) / (nu20 + 1)
+    if nu20 * nxt - _Fr(1, 2) - eta != -nxt: bad20 += 1
+    if nxt != (1 - (nu20 + 1) ** -k) / (2 * nu20): bad20 += 1
+    eta = nxt; etas20.append(float(eta))
+if not (etas20[0] == float(_Fr(10, 286)) and etas20[2] > 0.0375 and etas20[4] < float(1 / (2 * nu20))): bad20 += 1
+_random.seed(20)
+for _ in range(60):
+    hh = _Fr(1, 8); cells = [_Fr(_random.randint(0, 16), 16) for _ in range(8 * 14)]
+    F0 = lambda i: cells[i]                                          # f on [i/8, (i+1)/8)
+    F1 = [hh * sum(cells[i + r] for r in range(8)) for i in range(8 * 12)]            # F_1 at i/8, piecewise linear
+    F2 = [hh * sum((F1[i + r] + F1[i + r + 1]) / 2 for r in range(8)) for i in range(8 * 10)]
+    i0 = _random.randint(0, 8 * 8); ns = _random.randint(1, 8)
+    r1 = hh * sum(cells[i0 + 8 + r] - cells[i0 + r] for r in range(ns))
+    r2 = hh * sum((F1[i0 + 8 + r] - F1[i0 + r] + F1[i0 + 8 + r + 1] - F1[i0 + r + 1]) / 2 for r in range(ns))
+    if F1[i0 + ns] - F1[i0] != r1 or F2[i0 + ns] - F2[i0] != r2: bad20 += 1
+print("   %d index identities on exact solutions; %d frequencies j <= 3000 with ||j theta|| <= 0.05, largest ratio in the inequality of Lemma 42: %.3f; eta_1 ... eta_5 for nu = 13.3: %s"
+      % (id20, nfreq20, worst20, ", ".join("%.5f" % v for v in etas20)))
+check("N20 ingredients of Lemma 42 and Theorems 43, 44: tails of the variation, difference formulas on exact solutions, the exponent recursion, differences of averages over a binary digit", bad20 == 0)
 
 sys.exit(0 if ok else 1)
