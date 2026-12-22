@@ -148,6 +148,21 @@ it to windows. Given those three statements it proves:
   holds exactly when no orbit is
   unbounded. Measured: real orbits return from a
   factor `2^beta` below with frequency `0.6 * 2^{-beta}` to `0.7 * 2^{-beta}` (`src/returns.py`).
+  *Why the tools here stop short of `d(D) = 0`* (reasoned, not a theorem). Write `mu(a)` for
+  the density of the starts whose orbit passes through `a`; it exists (remark after
+  Theorem 32 there). If an orbit `o_0, o_1, ...` is unbounded, then the sets of starts through
+  `o_j` increase with `j`, and by Mazur's theorem (applied at a point `≡ 2 mod 3`) they have
+  positive lower density, so `mu(o_j) >= c > 0` for all large `j`: one point at every large
+  height carries a fixed proportion of all orbits. On average a point of `[y, 2y)` carries
+  much less: the masses `mu(a)` of the odd `a` in the octave add up to the mean number of
+  orbit points there, which is bounded below by about 2.409 (Theorem 54 there) and is
+  expected to be bounded above as well, so the average is of order `1/y`. Excluding
+  unbounded orbits would therefore follow from `mu(a) -> 0` as `a -> infinity`. But `mu(a)`
+  is a sum, over the number `n` of odd steps, of the probabilities that the `n`-step offset
+  takes one given value modulo `3^n`. Tao's mixing (and everything here built on it) bounds
+  the offset modulo `3^n` in total variation, with an error far above the main term `3^{-n}`
+  of a single value, and so gives no upper bound for `mu(a)` at all. The same holds for
+  every map `3n + k` (section 4.3).
 - **Every invariant set of bounded orbits has, in the limit, its share of every octave**
   (Proposition 60, Lemma 61, Theorem 62, Corollary 63; eleventh review: no error, one gap
   between the results and their summaries, repaired). It uses the pair estimate of the

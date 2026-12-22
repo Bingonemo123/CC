@@ -151,6 +151,19 @@ of estimating of the irrationality measure of number ln 3*, Chebyshevskii Sborni
 search concern `ln 3` alone. Whether that theorem covers forms `b ln 2 + c ln 3` with
 independent `b, c`, which is what would improve D(13.3), is not confirmed, and it is not used.
 
+**Two preprints of November 2026 on divergent orbits, read for relevance only** (abstract,
+introduction, and a search of the text for density statements; through the same mirror).
+J.-L. Verger-Gaugry, *Divergent trajectories in the 3x+1 problem and a S-units equation*,
+arXiv:2611.14569v1, assumes a divergent trajectory and studies the primes dividing its local
+minima through a finiteness theorem of Bennett and Billerey on S-unit equations; its
+"density of a trajectory" is a density of primes, not of starts, and it says nothing about
+`d(D)`. O. Vasilyev, *Up or down at every integer: Collatz-type maps of arbitrary sets and
+the up-down graph*, arXiv:2611.20344v2, studies the maps `x -> ceil(3x/2)` on a set `S` and
+`ceil(x/2)` off it; it shows that the density of `S` says little about boundedness, and that
+removing the odd numbers `≡ 9, 15 (mod 16)` from the up-set gives a map whose orbits provably
+reach `(1, 2)`. Neither bears on the question left open here (whether unbounded orbits have
+density zero).
+
 ## Claims of 2026 (summaries only, except where marked)
 
 **Natural density, polylogarithmic height, elementary method.**
