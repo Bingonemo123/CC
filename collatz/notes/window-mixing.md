@@ -4274,6 +4274,22 @@ Remarks.
   power `z^{-1+eps}` with `eps` above about 0.02 would have shown over the eight octaves from
   `2^17` to `2^25`.
 
+  Where the constant comes from, heuristically. By Lemma 68,
+  `P(c = a) = sum_{p != p'} d(P(p)) d(P(p'))` over pairs of distinct predecessors of `a`. Make
+  three assumptions:
+  * write `d(P(p))` as `phi(p)/p`, with `p_j = (2^j a - 1)/3` about `2^j a/3`;
+  * let the `phi(p_j)` be independent with the mean `phi_odd = (2/3)(3/ln(4/3)) = 6.95` of
+    `a d(P(a))` over the odd numbers (that mean gives the octave sum `1/delta`);
+  * use the admissible `j`: odd for `a = 2 mod 3`, even for `a = 1 mod 3`.
+
+  Then `a^2 P(c = a)` has the mean
+  `phi_odd^2 ((sum_j 3/2^j)^2 - sum_j 9/4^j)`. That is `1.6 phi_odd^2` and `0.4 phi_odd^2` in the
+  two classes, `phi_odd^2` on average over the units. Summed over the units above `z` this gives
+  `phi_odd^2/(3z) = 16.1/z`. The measured `11/z` corresponds to a correlation factor of about
+  0.68 between the trees of two predecessors of the same point. `notes/first-passage.md`
+  measures this negative dependence, factor 0.58 to 0.81, for the two feeds of a branch point of
+  the map `T`, and explains it modulo 9.
+
   A related quantity is the probability that the two orbits have the same first odd point
   below `z` (`src/first_passage_pairs.c`, `2 * 10^8` pairs). By Theorem 64 it is at most
   `C_A (log z)^{-A}`. Measured, `z` times it is 5.6 to 6.1 for `z` from `2^6` to `2^17`, and 6.0
