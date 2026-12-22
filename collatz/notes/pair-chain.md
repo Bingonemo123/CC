@@ -771,10 +771,10 @@ Remarks.
   `3n - 1` this is what the three basins do, as far as can be measured; nothing here shows
   that it cannot happen for `3n + 1`.
 * *The exponent.* `1/(2 nu)` is the limit of the argument of Theorem 43 (remark after
-  Theorem 41 of `notes/window-mixing.md`). A bound `nu(1, log 2, log 3) <= 4.116201` for the
-  linear independence measure is cited in the 2026 literature; it was not read here, and if
-  it holds, (a) to (c) hold with every `eta < 0.1214` (`notes/window-mixing.md`, the remark
-  after D(13.3)); if `log2 3` has every irrationality exponent
+  Theorem 41 of `notes/window-mixing.md`). If the linear independence measure of
+  `1, log 2, log 3` is at most 7.616, as a search summary attributes to Rhin (not read),
+  (a) to (c) hold with every `eta < 0.0656` (`notes/window-mixing.md`, the remark after
+  D(13.3)); if `log2 3` has every irrationality exponent
   above 2, the exponent becomes every number below `1/2`, and `(log x)^{-1/2}` is the limit
   of such arguments. An exponent above that would need a bound for the density of `G` in
   windows that is not derived from the density of `G` in `[0, x)`.

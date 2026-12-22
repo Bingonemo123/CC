@@ -138,10 +138,18 @@ d'irrationalité*, Progress in Math. 71 (1987), 155–164) in the form
 `|u_1 log 2 + u_2 log 3| >= H^{-13.3}`, `H = max(|u_1|, |u_2|)`. This is the measure of
 irrationality of `log2 3` used in Theorem 41 of `notes/window-mixing.md`. Rhin's paper
 itself was not read. A search summary says that the exponent 7.616 holds for all large
-`H`; another (December 2026) that arXiv:2607.14503 cites the linear independence measure
-`nu(1, log 2, log 3) <= 4.116201` as Theorem 1 of a 2018 paper abbreviated BLS18, with
-`mu(log 3) <= 5.116201` as a corollary. Neither was verified (arXiv is not reachable from
-here); they are used only in conditional remarks (`notes/window-mixing.md`, after D(13.3)).
+`H`; that was not verified and is used only in a conditional remark
+(`notes/window-mixing.md`, after D(13.3)).
+
+**T. L. Draper and F. A. Saad, *Space–entropy lower bounds for random sampling*,
+arXiv:2607.14503v1 (July 2026).** Read only for one citation (through arXiv's public
+mirror on Google Cloud Storage). It defines the linear independence measure with `H` the
+largest coefficient of the logarithms and quotes `nu(1, ln 2, ln 3) <= 4.116201` as Theorem 1
+of I. V. Bondareva, M. Yu. Luchin and V. Kh. Salikhov, *Symmetrized polynomials in a problem
+of estimating of the irrationality measure of number ln 3*, Chebyshevskii Sbornik 19.1
+(2018), 15–25 (in Russian; not reachable from here). The title and the abstract seen in a
+search concern `ln 3` alone. Whether that theorem covers forms `b ln 2 + c ln 3` with
+independent `b, c`, which is what would improve D(13.3), is not confirmed, and it is not used.
 
 ## Claims of 2026 (summaries only, except where marked)
 
