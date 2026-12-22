@@ -43,6 +43,37 @@ are claimed in other preprints of 2026. None of them could be read from this env
 important point: by one of these claims, "the tree of 1 has density one" would be equivalent
 to the conjecture itself.
 
+Later still (December 2026): `notes/window-mixing.md`. Tao's paper and the coalescence
+preprint of Petojević and Tamura could then be read. The note takes three statements from
+Tao's paper as they stand (among them its main estimate, Proposition 7.3), proves a version
+of his fine-scale mixing that holds jointly with the sum of the valuations, and transfers
+it to windows. Given those three statements it proves:
+
+* in every window `[X, X + H)`, however large `X` is, all but a proportion `C_A (log Z)^{-A}`
+  of the members have an iterate below `(X/H) Z` (the polylogarithmic height of
+  `notes/first-passage.md` becomes any slowly growing `Z`);
+* the number of odd steps that a window of `2^h` odd integers needs to come down is
+  asymptotically normal, with mean `2.409 h` and standard deviation `5.289 sqrt(h)`;
+* every set that is a union of trees has a natural density, and the relation of §2.4
+  holds with an error `C_A (ln X)^{-A}` for every `A`, with no pair estimate;
+* for the handoff's counts on a dyadic block: the proportion that reaches 1 within
+  `h/delta + w sqrt(2h/delta^3)` odd steps tends to `d_1 Phi(w)`, where `d_1` is the natural
+  density of the tree of 1 and `Phi` the normal distribution function. So the density of
+  `r` that §3.3 measures is proved to be the normal one, at the level of the distribution
+  function, with the single unknown `d_1`;
+* a union of trees has equal shares in the residue classes modulo `3^k` up to
+  `C_A (ln X)^{-A}` for every `A`. Equal shares for all moduli, up to `(ln X)^{-1/2}`, are
+  in the Petojević and Tamura preprint; the better rate is asked for there as an open
+  problem;
+* the proportion of the odd integers up to `X` in a union of trees is within
+  `C (ln X)^{-1/28.6}` of its density, with `C` independent of the set. The exponent comes
+  from how well `log2 3` is approximated by rationals, and no argument of this kind gives
+  more than `(ln X)^{-1/2}`.
+
+None of this bounds `d_1` from below. The proofs have been reviewed independently, part by
+part; the status of each review is at the end of that note. The pair estimate of the
+handoff's Step 1 is proved in the Petojević and Tamura preprint (`notes/pair-chain.md`).
+
 Everything below is marked as **exact** (proved or brute-force checked), **measured**
 (Monte Carlo with exact arithmetic), or **heuristic**.
 
@@ -198,6 +229,19 @@ over multiplicative ranges shorter than `exp((ln X)^(1/4 - eps))`.
 This is all the soft information there is, and it does not force a 0–1 law. A density
 `d = 1/2 + 1/2 sin(sqrt(ln X))` satisfies the relation within the stated error, and so does
 every constant, such as the value 0.3257 of the tree of 1 in the mirror map.
+
+*Later (December 2026).* For `3n + 1` the relation is now proved with the error
+`C_A (ln X)^{-A}` for every `A`, in the form of one Syracuse step
+(`d` at scale `X` is the mean of `d` at the scales `3X/2^a` with weights `2^{-a}`), given
+the mixing estimate of Tao's paper (`notes/window-mixing.md`, Corollary 31). That error is
+summable along the walk, and the renewal theorem then gives a limit: every union of trees
+has a natural density (Theorem 32 there). A drift like `sin(sqrt(ln X))` is excluded. What
+remains is slower than it looks: the exact solutions of the relation contain oscillations
+in `log2 X` of frequency `j` whenever `j log2 3` is close to an integer, and the one with
+`j = 53` loses half of its size only every 144 binary digits. They are visible in the
+proportion of the integers whose orbit passes through 5 (0.938, with a ripple of
+`1.3 * 10^{-4}` that does not decay between `2^20` and `2^27`) and in the basins of the
+mirror map; the measured decay rates agree with the roots to three digits.
 
 ---
 
@@ -394,7 +438,8 @@ how the landing distribution sits relative to the late set of a lower level.
 Korec: below `n^c` for every `c > log 3 / log 4 = 0.7925`, which is the landing height above.
 Tao: almost every orbit (logarithmic density) attains almost bounded values; his proof controls
 the first-passage distribution modulo powers of 3 with an error that is small only when the
-final scale is large, which is why it stops short of 1. (All three quoted from memory.) The
+final scale is large, which is why it stops short of 1. (The first two quoted from memory;
+Tao's paper has since been read, and `notes/window-mixing.md` builds on it.) The
 recursion "late at level `K`" ⊂ "atypical first phase" ∪ "landing in the late set of level
 `0.79 K`" has depth `ln K / ln(1/0.79) ~ 4.2 ln K`. If the landing law is compared with the
 uniform law stage by stage, a constant factor is lost at each stage and a power of `K` overall.
@@ -488,6 +533,19 @@ sits at the bottom of the recursion.
    floor is reached after about `4.8 k`.
 8. Do not expect density one for the tree of 1 from any of this. Every bound has the form
    (power of `K`) x `Z^(-0.05)` at height `Z`, and with `Z = 2^71` that exceeds 1.
+9. For the band average and the hit counts use `notes/window-mixing.md`. The hit fraction
+   of a dyadic block at budget `R` is `d_1 Phi((R - h/delta)/sqrt(2h/delta^3)) + o(1)`
+   (Corollary 34), so the shape that Section 4 of the handoff tries to control is known and
+   the whole question is the number `d_1`. Theorem 32 says that `d_1` is determined, up to
+   `C_A B^{1-A}`, by the tree of 1 below `2^B`, where every integer is known to belong to it
+   for `B = 71`. Making that effective means computing the constants of Proposition 7.3 of
+   Tao's paper, which are not explicit, and beating the slow oscillations of §2.4. That is
+   the concrete form of "density one" that this work leaves open; whether those constants
+   can be brought anywhere near `B = 71` is not known, and nothing here suggests it.
+10. The mirror test of item 2 applies to item 9 as well: the mean-value relation and the
+   existence of densities are expected for `3n - 1` too (measured in §2.4), and there the
+   density of the tree of 1 is 0.327. So no argument of this kind can give `d_1 = 1`
+   without an input from small numbers.
 
 ---
 
@@ -496,6 +554,9 @@ sits at the bottom of the recursion.
 * **The cited drafts.** The handoff links about 25 `.md` files (`adaptive-three-counts.md`,
   `signed-block-count.md`, `synchronized.md`, `landing-bound.md`, ...). None is in this
   repository. Steps 2 to 5 of Section 6 were therefore read but not checked.
+* **Tao's Proposition 7.3.** `notes/window-mixing.md` uses it as stated in the paper. Its
+  proof (Sections 7.2 to 7.4 of the paper) was read but not re-derived, by me or by the
+  reviewers.
 * **Positive lower density of predecessors.** (See also `notes/literature-2026.md`: search
   summaries describe the claim and a Lean development, still unread.) Step 6 uses a result
   reported at

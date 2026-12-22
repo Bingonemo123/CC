@@ -3,6 +3,9 @@
    usage: inv_density maxbits a            3N + 1: the odd N whose orbit passes through the odd a
           inv_density maxbits 0            3N - 1: the odd N whose orbit ends in the cycle of 1
           inv_density maxbits a spectrum   Fourier amplitudes of f on the windows [k, k+1)
+          inv_density maxbits a classes q  the proportion in each residue class modulo q,
+                                           among the odd N of [2^(maxbits-1), 2^maxbits)
+          inv_density maxbits a fine k n   f(L) for L = k, k + 1/n, ..., k + 1
 
    f(L) is the proportion of the odd N in [2^L, 2^(L+1)) that lie in the set, for real L.
    Both kinds of set are invariant above a threshold.  The harmonic relation (Corollary 31
@@ -56,6 +59,28 @@ int main(int argc, char **argv) {
     pre[LIM / 2 / 1024] = c;
     #define CNT(x) ({ uint64_t _i = (uint64_t)(x) / 2; if (_i > LIM / 2) _i = LIM / 2; uint64_t _b = _i / 1024, _s = pre[_b]; for (uint64_t _j = _b * 1024; _j < _i; _j++) _s += (bas[_j] == 0); _s; })
     double l3 = log2(3.0);
+    if (argc > 5) {                                   /* f on [k, k + 1] in steps of 1/steps */
+        int k = atoi(argv[4]), steps = atoi(argv[5]); if (steps < 1 || k + 2 > mb) return 1;
+        for (int i = 0; i <= steps; i++) {
+            double L = k + (double)i / steps, lo = pow(2, L), hi = pow(2, L + 1);
+            printf("%.6f %.6f\n", L, (double)(CNT(hi) - CNT(lo)) / ((hi - lo) / 2));
+        }
+        return 0;
+    }
+    if (argc > 4) {                                   /* residue classes modulo q on the top block */
+        int q = atoi(argv[4]); if (q < 1) return 1;
+        uint64_t *tot = calloc(q, 8), *hit = calloc(q, 8), T = 0, H = 0;
+        for (uint64_t N = LIM / 2 + 1; N < LIM; N += 2) { int in = bas[N / 2] == 0; tot[N % q]++; hit[N % q] += in; T++; H += in; }
+        double d = (double)H / T, worst = 0;
+        printf("all classes: %.5f  (%llu odd N)\n", d, (unsigned long long)T);
+        for (int r = 0; r < q; r++) if (tot[r]) {
+            double x = (double)hit[r] / tot[r], z = (x - d) / sqrt(d * (1 - d) / tot[r]);
+            if (fabs(z) > worst) worst = fabs(z);
+            printf("r = %3d   %.5f   %+.5f   %+.1f sd\n", r, x, x - d, z);
+        }
+        printf("largest deviation: %.1f standard deviations of a binomial sample\n", worst);
+        return 0;
+    }
     if (argc > 3) {                                   /* spectrum of f on unit windows */
         int js[] = {5, 12, 24, 29, 41, 53, 65, 94, 106}; int nj = sizeof js / sizeof js[0];
         double dl = 2 - l3; int a0 = 20, a1 = mb - 2; if (a1 < a0) { a0 = mb - 6; }

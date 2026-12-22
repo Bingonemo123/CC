@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Collatz first-passage results</title>
-<meta name="claude:search" content="A research report on the Collatz map: a counting lemma for first passages, a theorem that almost all integers of any short window descend by the length of the window, and what this means for a programme that counts odd steps. It has theorem statements, a log-log chart of how a window of consecutive starts coalesces, tables of explicit values, a list of 2026 preprints with links, and an account of how the proofs were checked. Also called a handoff update or research note.">
+<meta name="claude:search" content="A research report on the Collatz map: a counting lemma for first passages, descent theorems for every window of consecutive integers, a central limit theorem for the number of odd steps, the natural density of unions of trees with a rate, and what this means for a programme that counts odd steps. It has theorem statements, a chart of how a window of consecutive starts coalesces, a chart of the share of orbits through 5 by scale, tables of explicit values, a list of 2026 preprints with links, and an account of how the proofs were checked. Also called a handoff update or research note.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Serif:wght@500;600&display=swap" rel="stylesheet">
 <style>
@@ -54,7 +54,7 @@ p:last-child { margin-bottom: 0; }
 .lede { font-size: 1.1rem; color: var(--ink); }
 .meta { color: var(--muted); font-size: 0.9rem; }
 a { color: var(--accent); text-underline-offset: 2px; }
-a:focus-visible, summary:focus-visible, .pt:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+a:focus-visible, summary:focus-visible, .pt:focus-visible, .col:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 section { display: flex; flex-direction: column; }
 ul, ol { margin: 0 0 0.9rem; padding-left: 1.25rem; display: flex; flex-direction: column; gap: 0.45rem; }
 code, .m { font-family: var(--font-mono); font-size: 0.92em; }
@@ -62,7 +62,7 @@ code, .m { font-family: var(--font-mono); font-size: 0.92em; }
 sup, sub { line-height: 0; font-size: 0.72em; }
 
 .status { list-style: none; padding: 0; margin: 0; display: grid; gap: 0.6rem; }
-.status li { display: grid; grid-template-columns: 6.6rem 1fr; gap: 0.8rem; align-items: baseline;
+.status li { display: grid; grid-template-columns: 7.4rem 1fr; gap: 0.8rem; align-items: baseline;
   background: var(--surface); border: 1px solid var(--rule); border-radius: 6px; padding: 0.7rem 0.9rem; }
 .chip { font-size: 0.74rem; font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase; white-space: nowrap; }
 .chip::before { content: ""; display: inline-block; width: 0.55rem; height: 0.55rem; margin-right: 0.45rem; border-radius: 50%; background: currentColor; }
@@ -85,7 +85,8 @@ figure { margin: 0 0 1rem; background: var(--surface); border: 1px solid var(--r
 figcaption { color: var(--muted); font-size: 0.88rem; margin-top: 0.6rem; }
 .fig-title { font-weight: 600; margin: 0 0 0.15rem; }
 .fig-sub { color: var(--muted); font-size: 0.88rem; margin: 0 0 0.6rem; }
-.chart { position: relative; }
+.chart { overflow-x: auto; }
+.chart-in { position: relative; min-width: 540px; }
 .chart svg { display: block; width: 100%; height: auto; overflow: visible; }
 .chart text { font-family: var(--font-body); fill: var(--muted); font-size: 12px; }
 .chart .lab { fill: var(--ink); }
@@ -94,9 +95,13 @@ figcaption { color: var(--muted); font-size: 0.88rem; margin-top: 0.6rem; }
 .chart .dot { fill: var(--series-1); stroke: var(--surface); stroke-width: 2; }
 .chart .pt { fill: transparent; cursor: default; }
 .chart .mark { stroke: var(--ink); stroke-width: 1; stroke-dasharray: 3 3; }
+.chart .cross { stroke: var(--muted); stroke-width: 1; opacity: 0; }
+.chart .cross.on { opacity: 1; }
+.chart .col { fill: transparent; }
 .tip { position: absolute; pointer-events: none; background: var(--ink); color: var(--bg); font-size: 0.8rem; line-height: 1.35;
   padding: 0.4rem 0.55rem; border-radius: 4px; transform: translate(-50%, -115%); white-space: nowrap; opacity: 0; }
 .tip.on { opacity: 1; }
+.tip.below { transform: translate(-50%, 20%); }
 details { margin-top: 0.6rem; }
 summary { cursor: pointer; color: var(--accent); font-size: 0.9rem; }
 footer { color: var(--muted); font-size: 0.88rem; border-top: 1px solid var(--rule); padding-top: 1rem; }
@@ -111,13 +116,14 @@ footer { color: var(--muted); font-size: 0.88rem; border-top: 1px solid var(--ru
 <main>
 
 <header>
-  <p class="meta">Follow-up to the handoff “Counting by odd steps with unrestricted trajectory height” · 22 December 2026</p>
+  <p class="meta">Follow-up to the handoff “Counting by odd steps with unrestricted trajectory height” · 22 December 2026 · updated after reading Tao’s paper and three 2026 preprints</p>
   <h1>Collatz first-passage results</h1>
-  <p class="lede">The missing estimate of the handoff cannot be proved by the method it belongs to. A different count can: it follows every start to its first value below a threshold and bounds how many starts share that value. It gives a descent theorem for any window of consecutive integers, and it shows where arguments of this kind stop.</p>
+  <p class="lede">The missing estimate of the handoff cannot be proved by the method it belongs to. Two other routes give theorems. Counting first passages gives a descent statement for every window of consecutive integers, with explicit numbers. Taking the main estimate of Tao’s 2019 paper as an input gives more: every window comes down to its natural floor, the number of odd steps on a window is normal, and every union of trees has a natural density that is approached at a stated rate.</p>
   <ul class="status">
-    <li><span class="chip good">Proved</span><span>Of any <span class="m">H</span> consecutive integers <span class="m">n ≥ H</span>, all but a vanishing proportion have an iterate below <span class="m">(n/H)·(log H)<sup>p</sup></span>, for every <span class="m">p &gt; 9.9911</span>. For a full block this reads: almost all <span class="m">n</span> have an iterate below <span class="m">(log n)<sup>p</sup></span>, in natural density, with a rate.</span></li>
-    <li><span class="chip warn">Not new</span><span>The full-block statement is in a 2026 preprint with the same exponent. Stronger statements are claimed in other 2026 preprints. None of them could be opened from the working environment.</span></li>
-    <li><span class="chip open">Open</span><span>Nothing here shows that any trajectory reaches 1. Every bound of this kind is void at the verified range <span class="m">2<sup>71</sup></span>.</span></li>
+    <li><span class="chip good">Proved</span><span>Of any <span class="m">H</span> consecutive integers <span class="m">n ≥ H</span>, all but a vanishing proportion have an iterate below <span class="m">(n/H)·(log H)<sup>p</sup></span>, for every <span class="m">p &gt; 9.9911</span>. The proof is self-contained and gives numbers.</span></li>
+    <li><span class="chip good">Proved from Tao</span><span>With Proposition 7.3 of Tao’s paper taken as stated: the height becomes <span class="m">(n/H)·Z</span> for any <span class="m">Z → ∞</span>; the number of odd steps is asymptotically normal; a union of trees is within <span class="m">C·(log x)<sup>−1/28.6</sup></span> of its density at <span class="m">x</span>, and has equal shares modulo <span class="m">3<sup>k</sup></span> up to <span class="m">(log x)<sup>−A</sup></span>.</span></li>
+    <li><span class="chip warn">Not new</span><span>The full-block descent, the existence of the density, the pair estimate of the handoff and equal shares in residue classes at the rate <span class="m">(log x)<sup>−1/2</sup></span> are in 2026 preprints. Four papers were read for this report; the others are known from search summaries only.</span></li>
+    <li><span class="chip open">Open</span><span>Nothing here shows that any trajectory reaches 1, or that the tree of 1 has positive density. The constants of the statements that use Tao’s estimate are not computed.</span></li>
   </ul>
 </header>
 
@@ -132,7 +138,7 @@ footer { color: var(--muted); font-size: 0.88rem; border-top: 1px solid var(--ru
 </section>
 
 <section>
-  <h2>The statements</h2>
+  <h2>Statements from counting first passages</h2>
   <p><span class="m">T(n) = n/2</span> for even <span class="m">n</span> and <span class="m">(3n+1)/2</span> for odd <span class="m">n</span>. For a threshold <span class="m">Y</span>, the first passage of <span class="m">n</span> is its first value below <span class="m">Y</span>; write <span class="m">y</span> for that value, <span class="m">t</span> for the number of steps and <span class="m">o</span> for the number of odd steps among them.</p>
 
   <div class="stmt">
@@ -168,6 +174,50 @@ footer { color: var(--muted); font-size: 0.88rem; border-top: 1px solid var(--ru
 </section>
 
 <section>
+  <h2>Statements that use Tao’s mixing estimate</h2>
+  <p>Tao’s paper shows that the offsets of the Syracuse map are evenly spread modulo powers of 3 at fine scales; its Proposition 7.3 is the hard step. I read the paper and took three of its statements as given. A small extension of its Sections 6 and 7 gives the same evenness jointly with the number of halvings, and that is what a window of consecutive integers needs. <span class="m">Syr(N)</span> is the largest odd divisor of <span class="m">3N + 1</span>, and <span class="m">δ = 2 − log<sub>2</sub>3 = 0.415</span>.</p>
+
+  <div class="stmt">
+    <p><span class="name">Every window comes down to its floor.</span> For every <span class="m">A</span> there is <span class="m">C<sub>A</sub></span> such that in every window <span class="m">[X, X + 2<sup>h</sup>)</span> and for every <span class="m">B</span>,</p>
+    <p class="display">all but a proportion C<sub>A</sub> / B<sup>A</sup> of the odd N have a Syracuse iterate below 2<sup>B</sup>·(1 + X/2<sup>h</sup>).</p>
+    <p>The height <span class="m">(X/H)·(log H)<sup>p</sup></span> of the first route becomes <span class="m">(X/H)·Z</span> for any <span class="m">Z</span> that tends to infinity. For <span class="m">X = 0</span> this is Tao’s theorem in natural density, which is in the 2026 literature; for short windows I did not find it there.</p>
+  </div>
+
+  <div class="stmt">
+    <p><span class="name">The number of odd steps is normal.</span> The number of Syracuse steps that a member of a window of <span class="m">2<sup>h</sup></span> integers needs to come down by the length of the window has mean <span class="m">h/δ = 2.409·h</span> and standard deviation <span class="m">√(2h/δ<sup>3</sup>) = 5.289·√h</span>, and is asymptotically normal, uniformly in the position of the window. For the handoff’s count <span class="m">r</span> on a dyadic block:</p>
+    <p class="display">#{ N odd in [2<sup>h</sup>, 2<sup>h+1</sup>) : r(N) ≤ h/δ + w·√(2h/δ<sup>3</sup>) } / 2<sup>h−1</sup>  →  d<sub>1</sub>·Φ(w),</p>
+    <p>where <span class="m">Φ</span> is the normal distribution function and <span class="m">d<sub>1</sub></span> is the natural density of the tree of 1 among the odd integers. The shape that Section 4 of the handoff tries to control is therefore known. The one unknown is the number <span class="m">d<sub>1</sub></span>.</p>
+  </div>
+
+  <div class="stmt">
+    <p><span class="name">Unions of trees have a density, with a rate.</span> Let <span class="m">G</span> be a set of odd integers such that <span class="m">N</span> is in <span class="m">G</span> exactly when <span class="m">Syr(N)</span> is. Then <span class="m">G</span> has a natural density <span class="m">d(G)</span>, and</p>
+    <p class="display">| #(G ∩ [1, x]) / (x/2) − d(G) |  ≤  C · (log x)<sup>−1/28.6</sup>,</p>
+    <p>with <span class="m">C</span> independent of <span class="m">G</span>. The exponent comes from a 1987 estimate of Rhin on how well <span class="m">log<sub>2</sub>3</span> is approximated by fractions. That a density exists is known; I did not find a rate in what I read, and the Petojević and Tamura preprint lists such rates as an open problem.</p>
+  </div>
+
+  <div class="stmt">
+    <p><span class="name">Residue classes modulo powers of 3.</span> Such a set has the share <span class="m">3<sup>−k</sup></span> of its members up to <span class="m">x</span> in every class modulo <span class="m">3<sup>k</sup></span>, up to <span class="m">C<sub>A</sub>·D<sup>k</sup>·(log x)<sup>−A</sup></span> for every <span class="m">A</span>. Equal shares are known for all moduli with the rate <span class="m">(log x)<sup>−1/2</sup></span>; the same preprint asks whether that rate can be improved.</p>
+  </div>
+
+  <figure>
+    <p class="fig-title">At 2<sup>26</sup> the share of orbits through 5 still swings between 0.9374 and 0.9381</p>
+    <p class="fig-sub">Proportion of the odd integers of [2<sup>L</sup>, 2<sup>L+1</sup>) whose orbit passes through 5, for L from 26 to 27 in steps of 1/512. Exact counts.</p>
+    <div class="chart" id="chart2"></div>
+    <figcaption>An orbit that reaches 1 does so through 5, through 85, or through a later number of that kind. The starts that pass through 5 form a union of trees above 5, so the statements above apply to them. The swings are not noise: every block holds more than 33 million odd integers. They are the oscillating solutions of a mean-value relation that the density at scale <span class="m">2<sup>L</sup></span> satisfies in <span class="m">L</span>. The three largest have 12, 53 and 41 cycles per binary digit and should lose the factors 0.9007, 0.9952 and 0.9189 with each digit; measured from <span class="m">L</span> = 20 to 26, the factors are 0.9011, 0.9946 and 0.9191.</figcaption>
+    <details>
+      <summary>Table of every eighth plotted value</summary>
+      <div class="wide">
+      <table id="datatable2">
+        <thead><tr><th class="num">L</th><th class="num">share</th><th class="num">L</th><th class="num">share</th><th class="num">L</th><th class="num">share</th></tr></thead>
+        <tbody></tbody>
+      </table>
+      </div>
+    </details>
+  </figure>
+  <p>This is why the density of a tree cannot be read off from counts. Up to <span class="m">2<sup>28</sup></span> the share of orbits through 5 is 0.9377 give or take 0.0003, depending on where the block starts. The slowest oscillation has 53 cycles per binary digit, because <span class="m">53·log<sub>2</sub>3 = 84.003</span> is nearly an integer, and it needs 144 more binary digits to lose half of its size. The rate in the statement above is a bound for all such sets at once; for a bound of that kind, no argument that uses only the mean-value relation can do better than <span class="m">(log x)<sup>−1/2</sup></span>.</p>
+</section>
+
+<section>
   <h2>What a window does on exact data</h2>
   <figure>
     <p class="fig-title">262,144 consecutive starts sit on 140 integers once they have come down by their own length</p>
@@ -190,55 +240,59 @@ footer { color: var(--muted); font-size: 0.88rem; border-top: 1px solid var(--ru
 <section>
   <h2>What this means for the handoff</h2>
   <ol>
-    <li><strong>Large windows reduce to a few integers.</strong> For a window <span class="m">D = [x, x+L)</span> and all but <span class="m">o(L)</span> of its members, <span class="m">r(n) = o(n) + r(y(n))</span>, where <span class="m">y(n)</span> is one of at most about <span class="m">(log L)<sup>10.5</sup></span> integers near <span class="m">(x/L)·(log L)<sup>10</sup></span> and <span class="m">o(n)</span> is within <span class="m">O(√(log L · loglog L))</span> of <span class="m">2.41·log<sub>2</sub>L</span>. The hit counts of <span class="m">D</span>, <span class="m">2D</span>, <span class="m">3D</span> are weighted sums over such points. This is exact bookkeeping; it does not estimate <span class="m">r</span> at those points. With exact tails the bound beats plain parity counting from windows of about 2<sup>650</sup> integers. For the windows in the handoff’s data (<span class="m">L</span> from 64 to 4096) the funnel is an observation, not a consequence.</li>
-    <li><strong>The landing statement holds.</strong> An event on the first <span class="m">s</span> steps and an event on the first-passage value are independent up to a factor that is a power of the number of odd steps. This is the product the wide-window remark of the handoff was looking for.</li>
-    <li><strong>The obstacle is at the bottom.</strong> The bounds have the form (power of <span class="m">log n</span>) × <span class="m">Z<sup>−0.05</sup></span> at height <span class="m">Z</span>. For 1000-bit starts they stop near <span class="m">2<sup>500</sup></span>. Density one for the tree of 1 needs a statement at heights that stay bounded, and no count of this kind produces one.</li>
+    <li><strong>The shape of the counts is settled.</strong> On a dyadic block, the proportion of starts that reach 1 within a budget of odd steps follows the normal law around <span class="m">2.409·h</span>, multiplied by <span class="m">d<sub>1</sub></span>. The band average of Section 4 is a difference of two such proportions. What the handoff tries to bound there is, in the limit, a statement about the single number <span class="m">d<sub>1</sub></span>.</li>
+    <li><strong>Windows need no pair estimate to come down.</strong> Every window descends to its floor times any slowly growing factor. The earlier version of this report needed the factor <span class="m">(log H)<sup>10</sup></span> and proposed a pair hypothesis to remove it; that hypothesis is no longer needed for descent.</li>
+    <li><strong>Large windows reduce to a few integers.</strong> For a window <span class="m">D = [x, x+L)</span> and all but <span class="m">o(L)</span> of its members, <span class="m">r(n) = o(n) + r(y(n))</span>, where <span class="m">y(n)</span> is the first value below the floor and <span class="m">o(n)</span> the number of odd steps to it. The hit counts of <span class="m">D</span>, <span class="m">2D</span>, <span class="m">3D</span> are weighted sums over such points. This is exact bookkeeping; it does not estimate <span class="m">r</span> at those points.</li>
+    <li><strong>The obstacle is the number <span class="m">d<sub>1</sub></span>.</strong> The density of the tree of 1 is determined, up to <span class="m">C<sub>A</sub>·B<sup>1−A</sup></span>, by the tree below <span class="m">2<sup>B</sup></span>, and below <span class="m">2<sup>71</sup></span> every integer is known to belong to it. But the constants come from Tao’s Proposition 7.3 and are not explicit, so no value of <span class="m">B</span> can be certified, and nothing here suggests that 71 would be enough. The proofs do not even give <span class="m">d<sub>1</sub> &gt; 0</span>.</li>
     <li><strong>The target may be the conjecture itself.</strong> A 2026 preprint states that the predecessors of every <span class="m">a</span> not divisible by 3 have positive lower density. If that holds, one orbit that avoids 1 makes the complement of the tree of 1 positively dense, so “the tree of 1 has density one” would imply the conjecture.</li>
   </ol>
 </section>
 
 <section>
-  <h2>Where the method stops</h2>
-  <p>Two numbers set the exponent <span class="m">9.9911 = 1/(2c)</span>.</p>
+  <h2>Where the methods stop</h2>
   <ul>
-    <li><strong>The factor <span class="m">√(log n)</span>.</strong> It is the number of odd-step counts compatible with one landing point. Removing it needs a local limit theorem for the odd-step count on short intervals, that is, equidistribution of steps beyond those that the binary digits of the start supply.</li>
-    <li><strong>The exponent <span class="m">c = 0.05</span>.</strong> <span class="m">2<sup>−0.05·l</sup></span> is the true proportion of <span class="m">l</span>-bit numbers that stay above their own size for <span class="m">l</span> steps. To do better one has to follow them further, with no digits left.</li>
+    <li><strong>Counting first passages.</strong> Two numbers set the exponent <span class="m">9.9911 = 1/(2c)</span>: the factor <span class="m">√(log n)</span>, which is the number of odd-step counts compatible with one landing point, and <span class="m">c = 0.05</span>, where <span class="m">2<sup>−0.05·l</sup></span> is the true proportion of <span class="m">l</span>-bit numbers that stay above their own size for <span class="m">l</span> steps. The mixing estimate removes the first. For 1000-bit starts the explicit bounds stop near <span class="m">2<sup>500</sup></span>.</li>
+    <li><strong>The mixing estimate.</strong> Its error is <span class="m">B<sup>−A</sup></span> at height <span class="m">2<sup>B</sup></span>, not exponentially small, and its constants are not explicit. It says nothing at bounded height, which is where density one for the tree of 1 would have to be decided.</li>
+    <li><strong>The rate for densities.</strong> <span class="m">(log x)<sup>−1/28.6</sup></span> is very slow, and it is uniform over all unions of trees. How fast the density of one given tree is approached is not known; the measured oscillations are small, about <span class="m">10<sup>−4</sup></span>, but they decay slowly.</li>
+    <li><strong>Residue classes.</strong> The better rate holds modulo powers of 3 only. For moduli prime to 6 it would need Tao’s estimate for characters modulo <span class="m">3<sup>n</sup>·q</span>, which is not in the paper.</li>
   </ul>
-  <p>For the first of these there is now a sufficient condition, and it is a statement about pairs of starts. Counting inside sub-windows shows that the factor can be removed if two members of a window rarely reach the floor of the window after the same number of steps and odd steps; four times out of five such a pair has met. If the probability of that is at most <span class="m">C/k<sup>α</sup></span> for windows of length <span class="m">2<sup>k</sup></span>, the exponent becomes <span class="m">(1/2 − α)/c</span>, and for <span class="m">α = 1/2</span> the height <span class="m">(log n)<sup>9.99</sup></span> becomes <span class="m">(log log n)<sup>9.99</sup></span>. This is the handoff’s kind of estimate with the inequality reversed. It is not proved. For random windows up to 2<sup>30</sup> the probability is about <span class="m">0.12/√k</span>. For windows that end at a power of two it stays near 0.1 up to 2<sup>16</sup>, so the data do not support a bound that holds for every window with a small constant; the argument needs only an average over sub-windows.</p>
-  <p>The second moment of the landing law, measured at 3.03, is exactly critical: the factor per generation of the predecessor tree is <span class="m">2<sup>−p</sup> + (1/3)(3/2)<sup>p</sup></span>, which equals 1 at <span class="m">p = 1</span> and again at <span class="m">p = 2</span>. The exact Syracuse law modulo <span class="m">3<sup>n</sup></span> shows the same thing from the other side: its second moment grows by 0.46 to 0.47 with every 3-adic digit up to <span class="m">n = 15</span>. What a proof needs is the 3-adic mixing of Tao’s paper, and on exact data that mixing is slow: one more 3-adic digit is still 12% from uniform at <span class="m">n = 15</span>.</p>
+  <p>The second moment of the landing law, measured at 3.03, is exactly critical: the factor per generation of the predecessor tree is <span class="m">2<sup>−p</sup> + (1/3)(3/2)<sup>p</sup></span>, which equals 1 at <span class="m">p = 1</span> and again at <span class="m">p = 2</span>. On exact data the 3-adic mixing is slow: one more 3-adic digit is still 12% from uniform at <span class="m">n = 15</span>. Sizes that can be enumerated are far from the range where the theorems above have content, so none of them can be confirmed by computation; the measurements in this report test predictions of the method.</p>
 </section>
 
 <section>
   <h2>What others claim</h2>
-  <p>From search-engine summaries of 22 December 2026. None of the 2026 items was read, and none is known to be refereed.</p>
+  <p>Four papers were read in full text through a public mirror of arXiv: Tao’s, the Petojević and Tamura preprint, and two preprints of Chang that turned out not to bear on this work. Everything else is from search-engine summaries of 22 December 2026 and could not be opened; none of the 2026 items is known to be refereed.</p>
   <div class="wide">
   <table>
-    <thead><tr><th>Source</th><th>Statement as summarized</th><th>Relation to this work</th></tr></thead>
+    <thead><tr><th>Source</th><th>Statement</th><th>Relation to this work</th></tr></thead>
     <tbody>
-      <tr><td><a href="https://arxiv.org/abs/1909.03562">Tao 2019</a></td><td>Almost all orbits go below any function tending to infinity, in logarithmic density.</td><td>Uses 3-adic mixing, which this work does not have.</td></tr>
-      <tr><td><a href="https://papers.ssrn.com/sol3/papers.cfm?abstract_id=7290240">Shaik 2026</a></td><td>Natural density, iterate below <span class="m">(log n)<sup>A</sup>·f(n)</span> with <span class="m">A = 9.9911</span>; a rate above that exponent.</td><td>Same exponent and rate as the full-block case here. The window form was not in the summary.</td></tr>
-      <tr><td><a href="https://papers.ssrn.com/sol3/papers.cfm?abstract_id=7434138">Luo, Kolpakov, al-Jammas 2026</a>; Allikvere 2026; Mazur 2026</td><td>Tao’s conclusion in natural density.</td><td>Stronger than anything here.</td></tr>
-      <tr><td><a href="https://www.proofatlas.ai/papers/positive-lower-density-collatz-predecessors/paper-v1.pdf">Mazur 2026</a></td><td>Predecessors of every <span class="m">a</span> not divisible by 3 have positive lower density.</td><td>The handoff’s Step 6 depends on it. It would make density one equivalent to the conjecture.</td></tr>
-      <tr><td><a href="https://arxiv.org/abs/2611.39424">Petojević, Tamura 2026</a></td><td>Two trajectories have not merged after <span class="m">n</span> steps with probability of sharp order <span class="m">n<sup>−1/2</sup></span>.</td><td>This is the handoff’s pair estimate. The lower bound is proved in the repository; the upper bound is only outlined there.</td></tr>
+      <tr><td><a href="https://arxiv.org/abs/1909.03562">Tao 2019</a> (read)</td><td>Almost all orbits go below any function tending to infinity, in logarithmic density.</td><td>Its Proposition 7.3 is the input of the window, step-count and density statements here. Its proof was not rechecked.</td></tr>
+      <tr><td><a href="https://arxiv.org/abs/2611.39424">Petojević, Tamura 2026</a> (read)</td><td>Two trajectories have not merged after <span class="m">n</span> steps with probability of sharp order <span class="m">n<sup>−1/2</sup></span>. Invariant sets have equal shares in residue classes up to <span class="m">(log x)<sup>−1/2</sup></span>. Tao’s conclusion in natural density for full blocks.</td><td>The first is the handoff’s pair estimate, proved. Their Problem 14.6 asks for better rates; the rate modulo <span class="m">3<sup>k</sup></span> and the rate for the density above address it for <span class="m">3n + 1</span>, given Tao’s estimate.</td></tr>
+      <tr><td><a href="https://papers.ssrn.com/sol3/papers.cfm?abstract_id=7290240">Shaik 2026</a> (summary)</td><td>Natural density, iterate below <span class="m">(log n)<sup>A</sup>·f(n)</span> with <span class="m">A = 9.9911</span>.</td><td>Same exponent and rate as the full-block case of the first route. The window form was not in the summary.</td></tr>
+      <tr><td><a href="https://papers.ssrn.com/sol3/papers.cfm?abstract_id=7434138">Luo, Kolpakov, al-Jammas 2026</a>; Allikvere 2026; Mazur 2026 (summaries)</td><td>Tao’s conclusion in natural density.</td><td>The case <span class="m">X = 0</span> of the window statement.</td></tr>
+      <tr><td>Leen 2026 (quoted by Petojević and Tamura)</td><td>Every set invariant above a threshold has a natural density.</td><td>The existence part of the density statement. No rate is quoted.</td></tr>
+      <tr><td><a href="https://www.proofatlas.ai/papers/positive-lower-density-collatz-predecessors/paper-v1.pdf">Mazur 2026</a> (summary)</td><td>Predecessors of every <span class="m">a</span> not divisible by 3 have positive lower density.</td><td>The handoff’s Step 6 depends on it. It would make density one equivalent to the conjecture.</td></tr>
     </tbody>
   </table>
   </div>
-  <p>The first thing to do next is to read three of these: Shaik’s paper against the lemmas here, Mazur’s positive-density paper for its constants and the scope of its formal verification, and Petojević and Tamura for the upper bound.</p>
+  <p>Still to be read, and not reachable from the working environment: Shaik’s paper against the first-passage lemmas, Mazur’s positive-density paper for its constants and the scope of its formal verification, Leen’s preprints, and Rhin’s 1987 paper, whose estimate is quoted here from a later paper that applies it.</p>
 </section>
 
 <section>
   <h2>How it was checked</h2>
   <ul>
-    <li>Every finite statement is tested by enumeration: 24 checks in <code>src/check_handoff.py</code>, all passing, covering the handoff’s identities and each step of the new proofs on blocks and on windows up to 300-bit <span class="m">X</span>.</li>
-    <li>Two independent reviews, each with its own code, went through the full-block proofs line by line. They found no invalidating error; their corrections are applied.</li>
-    <li>The asymptotic corollaries were checked by hand only. The theorem itself cannot be tested by enumeration in a non-trivial case: at sizes that can be enumerated its right side exceeds the window.</li>
-    <li>A third independent review went through the window statements line by line and by enumeration (about 45,000 configurations). It found no error in the lemma, the theorem or the corollary; one wrong pair of numbers in a remark and several imprecise sentences are corrected.</li>
-    <li>The count inside sub-windows and the conditional statement built on it had a fourth independent review with about 40 million enumerated instances: no error in the statements. It corrected the wording of the hypothesis and found the different behaviour of windows ending at a power of two.</li>
+    <li><strong>Enumeration.</strong> Every finite statement is tested exactly: 30 checks in <code>src/check_handoff.py</code>, all passing. They cover the handoff’s identities, each step of the first-passage proofs on blocks and on windows up to 300-bit <span class="m">X</span>, and the finite steps of the mixing argument. For the newer checks, deliberate changes to the formulas were tried; the file lists which are detected.</li>
+    <li><strong>First route.</strong> Four independent reviews, each with its own code, went through the first-passage proofs line by line and by enumeration (about 45,000 configurations for the window statements, about 40 million instances for the count inside sub-windows). No error in a statement; their corrections are applied.</li>
+    <li><strong>Second route, up to the step-count statements.</strong> Three independent reviews: no error in a proof. One defect in the statement of the one-stage lemma was found and corrected. The three statements taken from Tao’s paper were compared with the paper.</li>
+    <li><strong>Second route, densities and residue classes.</strong> Written after those reviews. A further independent review was under way when this page was written; until its result is recorded in <code>notes/window-mixing.md</code>, these proofs have been checked by their author only, and by two exact checks of their finite steps.</li>
+    <li><strong>Second route, the rate.</strong> Likewise written last and under independent review; one exact check covers its finite steps.</li>
+    <li><strong>Not checked by anyone here.</strong> The proof of Tao’s Proposition 7.3, on which the second route rests; Rhin’s paper; the preprints known from summaries.</li>
+    <li><strong>What computation cannot do.</strong> Wherever the conjecture has been verified the exceptional sets of the descent theorems are empty, so the theorems themselves cannot be tested. The measurements shown (how a window coalesces, the oscillation of a density, equal shares in residue classes, independence of successive stages) test what the method predicts at sizes far below those where its bounds have content.</li>
   </ul>
 </section>
 
 <footer>
-  <p>Everything is in the repository under <code>collatz/</code>: <code>notes/findings.md</code> (the handoff’s estimate), <code>notes/first-passage.md</code> (statements and proofs), <code>notes/literature-2026.md</code> (sources and caveats), <code>src/</code> (checks and experiments). The figure is the output of <code>src/coalesce.py 300 18 7</code>.</p>
+  <p>Everything is in the repository under <code>collatz/</code>: <code>notes/findings.md</code> (the handoff’s estimate), <code>notes/first-passage.md</code> (first route), <code>notes/window-mixing.md</code> (second route, with the record of every review), <code>notes/literature-2026.md</code> (sources and caveats), <code>src/</code> (checks and experiments). The first figure is the output of <code>src/coalesce.py 300 18 7</code>, the second of <code>bin/inv_density 28 5 fine 26 512</code>.</p>
 </footer>
 
 </main>
@@ -289,19 +343,104 @@ footer { color: var(--muted); font-size: 0.88rem; border-top: 1px solid var(--ru
   svg.appendChild(el("text", { class: "lab", x: px(9) + 10, y: py(13708) + 4 }, "13,708"));
   svg.appendChild(el("text", { class: "lab", x: px(18) - 10, y: py(140) + 16, "text-anchor": "end" }, "140"));
   svg.appendChild(el("text", { class: "lab", x: px(260), y: py(6) - 12, "text-anchor": "middle" }, "6"));
-  var host = document.getElementById("chart");
+  var host = document.createElement("div"); host.className = "chart-in"; document.getElementById("chart").appendChild(host);
   var tip = document.createElement("div"); tip.className = "tip"; host.appendChild(svg); host.appendChild(tip);
   rows.forEach(function (r) {
     var hit = el("circle", { class: "pt", cx: px(r[0]), cy: py(r[1]), r: 14, tabindex: 0 });
     function show() {
       tip.innerHTML = "depth " + r[0] + "<br>" + r[1].toLocaleString("en-US") + " values; 90% of starts on " + r[2].toLocaleString("en-US");
-      tip.style.left = (px(r[0]) / W * 100) + "%"; tip.style.top = (py(r[1]) / Hh * 100) + "%"; tip.classList.add("on");
+      tip.style.left = Math.max(22, Math.min(78, px(r[0]) / W * 100)) + "%"; tip.style.top = (py(r[1]) / Hh * 100) + "%";
+      tip.classList.toggle("below", py(r[1]) / Hh < 0.3); tip.classList.add("on");
     }
     function hide() { tip.classList.remove("on"); }
     hit.addEventListener("mouseenter", show); hit.addEventListener("mouseleave", hide);
     hit.addEventListener("focus", show); hit.addEventListener("blur", hide);
     svg.appendChild(hit);
   });
+})();
+
+(function () {
+  // share of orbits through 5 on [2^L, 2^(L+1)), L = 26 + i/512, as (share - 0.937) * 1e6
+  var v = [993,1058,892,757,665,607,505,575,637,713,777,822,692,617,552,543,438,503,566,636,678,682,624,619,616,667,691,757,829,896,905,849,748,748,703,758,834,901,984,1051,1032,896,739,730,607,634,712,769,851,902,872,731,607,588,454,460,536,588,669,683,670,624,576,589,574,596,671,723,802,753,713,703,675,692,770,834,914,986,1059,929,829,765,708,667,744,807,886,958,1019,855,725,631,581,473,543,606,681,742,780,662,604,553,557,468,532,596,665,702,694,639,641,637,693,738,805,880,948,951,882,769,765,703,755,831,895,978,1045,1021,880,718,705,570,592,669,725,807,851,827,699,592,576,458,463,538,587,668,673,661,632,596,616,627,658,735,790,868,803,752,734,703,711,790,855,936,1011,1081,941,832,758,699,644,719,783,861,932,990,825,707,617,573,458,526,588,662,719,750,650,610,573,590,526,589,653,722,754,734,672,678,668,729,789,858,936,1004,1002,913,789,782,707,752,830,892,975,1038,1013,867,711,696,556,574,651,707,788,827,804,697,607,594,495,503,578,629,709,702,686,672,640,665,700,742,819,878,955,875,810,779,741,739,818,884,965,1040,1109,957,838,757,698,628,702,765,843,911,963,807,699,614,583,468,535,597,670,723,745,661,634,608,636,596,660,726,794,817,783,712,718,695,755,824,894,974,1042,1035,932,795,788,696,735,812,872,955,1014,988,838,688,672,531,542,618,672,752,786,765,675,601,594,519,529,604,654,733,713,689,681,652,678,731,782,861,924,999,904,828,789,743,730,809,873,953,1028,1095,935,810,724,664,584,656,719,795,861,910,761,667,593,571,459,524,587,658,705,717,646,629,614,652,640,704,773,841,858,814,731,736,704,763,836,905,987,1054,1040,924,780,772,666,700,778,836,918,972,945,800,660,641,504,513,589,641,722,748,730,659,598,599,549,563,639,690,769,734,704,696,671,694,759,817,896,963,1038,928,840,790,739,715,792,855,935,1009,1073,912,786,697,643,550,621,685,760,823,865,732,654,587,576,474,540,603,672,715,718,654,647,637,684,697,763,835,902,911,853,757,758,715,771,846,913,995,1062,1044,916,763,753,635,664,742,799,881,930,903,765,640,623,493,502,578,629,709,723,707,653,606,615,593,614,690,742,820,773,732,720,692,710,784,847,927,997,1070,946,850,790,736,698,774,837,916,988];
+  var n = v.length - 1;
+  function share(i) { return 0.937 + v[i] / 1e6; }
+  function Lof(i) { return 26 + i / n; }
+  var tb = document.querySelector("#datatable2 tbody");
+  var cells = [];
+  for (var i = 0; i <= n; i += 8) cells.push([Lof(i).toFixed(4), share(i).toFixed(6)]);
+  var per = Math.ceil(cells.length / 3);
+  for (var r = 0; r < per; r++) {
+    var tr = document.createElement("tr");
+    for (var c = 0; c < 3; c++) {
+      var cell = cells[r + c * per] || ["", ""];
+      cell.forEach(function (t) { var td = document.createElement("td"); td.className = "num"; td.textContent = t; tr.appendChild(td); });
+    }
+    tb.appendChild(tr);
+  }
+
+  var W = 680, Hh = 320, L = 62, R = 18, T = 16, B = 44;
+  var y0 = 0.9373, y1 = 0.9382;
+  function px(i) { return L + i / n * (W - L - R); }
+  function py(s) { return Hh - B - (s - y0) / (y1 - y0) * (Hh - T - B); }
+  var ns = "http://www.w3.org/2000/svg";
+  function el(name, attrs, text) {
+    var e = document.createElementNS(ns, name);
+    for (var k in attrs) e.setAttribute(k, attrs[k]);
+    if (text != null) e.textContent = text;
+    return e;
+  }
+  var svg = el("svg", { viewBox: "0 0 " + W + " " + Hh, role: "img",
+    "aria-label": "Share of orbits through 5 for L from 26 to 27: it oscillates about twelve times between 0.93744 and 0.93811, with a finer oscillation on top." });
+  [0.9374, 0.9376, 0.9378, 0.9380, 0.9382].forEach(function (s) {
+    svg.appendChild(el("line", { class: "grid", x1: L, x2: W - R, y1: py(s), y2: py(s) }));
+    svg.appendChild(el("text", { x: L - 8, y: py(s) + 4, "text-anchor": "end" }, s.toFixed(4)));
+  });
+  [0, 0.25, 0.5, 0.75, 1].forEach(function (f) {
+    svg.appendChild(el("text", { x: px(f * n), y: Hh - B + 18, "text-anchor": "middle" }, (26 + f).toFixed(2)));
+  });
+  svg.appendChild(el("text", { x: (L + W - R) / 2, y: Hh - 6, "text-anchor": "middle" }, "L: the block is [2^L, 2^(L+1))"));
+  var d = "";
+  for (var i = 0; i <= n; i++) d += (i ? "L" : "M") + px(i).toFixed(1) + " " + py(share(i)).toFixed(1);
+  svg.appendChild(el("path", { class: "line", d: d }));
+  var imin = 0, imax = 0;
+  for (var i = 1; i <= n; i++) { if (v[i] < v[imin]) imin = i; if (v[i] > v[imax]) imax = i; }
+  [[imax, -10], [imin, 18]].forEach(function (m) {
+    svg.appendChild(el("circle", { class: "dot", cx: px(m[0]), cy: py(share(m[0])), r: 4 }));
+    svg.appendChild(el("text", { class: "lab", x: px(m[0]) + 8, y: py(share(m[0])) + m[1] }, share(m[0]).toFixed(5)));
+  });
+  var cross = el("line", { class: "cross", x1: 0, x2: 0, y1: T, y2: Hh - B });
+  var mark = el("circle", { class: "dot", r: 4, cx: -10, cy: -10 });
+  svg.appendChild(cross); svg.appendChild(mark);
+  var host = document.createElement("div"); host.className = "chart-in"; document.getElementById("chart2").appendChild(host);
+  var tip = document.createElement("div"); tip.className = "tip"; host.appendChild(svg); host.appendChild(tip);
+  var over = el("rect", { class: "col", x: L, y: T, width: W - L - R, height: Hh - T - B, tabindex: 0,
+    "aria-label": "Use the left and right arrow keys to read values along the line." });
+  var cur = Math.round(n / 2);
+  function show(i) {
+    cur = Math.max(0, Math.min(n, i));
+    var x = px(cur), y = py(share(cur));
+    cross.setAttribute("x1", x); cross.setAttribute("x2", x); cross.classList.add("on");
+    mark.setAttribute("cx", x); mark.setAttribute("cy", y);
+    tip.textContent = "L = " + Lof(cur).toFixed(4) + ": " + share(cur).toFixed(6);
+    tip.style.left = Math.max(14, Math.min(86, x / W * 100)) + "%"; tip.style.top = (y / Hh * 100) + "%";
+    tip.classList.toggle("below", y / Hh < 0.3); tip.classList.add("on");
+  }
+  function hide() { cross.classList.remove("on"); tip.classList.remove("on"); mark.setAttribute("cx", -10); mark.setAttribute("cy", -10); }
+  function fromEvent(ev) {
+    var box = svg.getBoundingClientRect();
+    var x = (ev.clientX - box.left) / box.width * W;
+    show(Math.round((x - L) / (W - L - R) * n));
+  }
+  over.addEventListener("pointermove", fromEvent);
+  over.addEventListener("pointerdown", fromEvent);
+  over.addEventListener("pointerleave", hide);
+  over.addEventListener("focus", function () { show(cur); });
+  over.addEventListener("blur", hide);
+  over.addEventListener("keydown", function (ev) {
+    if (ev.key === "ArrowRight") { show(cur + (ev.shiftKey ? 16 : 1)); ev.preventDefault(); }
+    if (ev.key === "ArrowLeft") { show(cur - (ev.shiftKey ? 16 : 1)); ev.preventDefault(); }
+  });
+  svg.appendChild(over);
 })();
 </script>
 </body>

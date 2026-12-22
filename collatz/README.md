@@ -4,8 +4,8 @@ Working material for the handoff *Collatz research handoff — Counting by odd s
 unrestricted trajectory height*. The task taken up here is its "first priority": the band
 average `E_i` of Section 4.
 
-**Read `notes/findings.md` first, then `notes/first-passage.md` and
-`notes/literature-2026.md`.** In short:
+**Read `notes/findings.md` first, then `notes/window-mixing.md`, `notes/first-passage.md`
+and `notes/literature-2026.md`.** In short:
 
 * The handoff's finite identities check out.
 * The missing estimate `E_i <= M / (sqrt(i) (ln i)^2)` is not proved, and the measurements say
@@ -42,11 +42,38 @@ average `E_i` of Section 4.
   0.1 with no decay up to `2^16`, so a bound uniform over all windows is not supported by
   the data at these sizes (the corollary needs only a mean over sub-windows). It is the
   handoff's kind of statement (pairs, synchronous meeting) with the inequality reversed.
+* With the mixing estimate of Tao's paper as an input (`notes/window-mixing.md`; three
+  statements are quoted from the paper, among them its main estimate, the rest is proved
+  there and reviewed part by part):
+  * in every window `[X, X + H)` all but a proportion `C_A (log Z)^{-A}` of the members have
+    an iterate below `(X/H) Z`, for any `Z` (Theorem 22);
+  * the number of odd steps that a window of `2^h` odd integers needs to come down is
+    asymptotically normal, mean `2.409 h`, standard deviation `5.289 sqrt(h)`
+    (Corollary 26);
+  * every union of trees has a natural density (Theorem 32; the existence is known, the
+    proof and the error term are different), and its shares in the residue classes modulo
+    `3^k` are equal up to `(log x)^{-A}` for every `A` (Theorem 38; equal shares are known
+    for all moduli with the rate `(log x)^{-1/2}`, and a better rate is an open problem of
+    the Petojević and Tamura preprint);
+  * a rate for that density: the proportion of the odd integers up to `x` in a union of
+    trees is within `C (log x)^{-1/28.6}` of its density, uniformly in the set
+    (Theorem 41, using an estimate of Rhin for `|u log 2 + v log 3|`);
+  * the handoff's hit counts on a dyadic block: the proportion that reaches 1 within
+    `h/delta + w sqrt(2h/delta^3)` odd steps tends to `d_1 Phi(w)`, with `d_1` the natural
+    density of the tree of 1 (Corollary 34). The shape of the count is settled; the number
+    `d_1` is not bounded from below by anything here.
+  * Densities of this kind converge slowly. The proportion of the integers whose orbit
+    passes through 5 is 0.938 with a ripple of `1.3 * 10^{-4}` that has not decayed between
+    `2^20` and `2^27`; its frequencies and decay rates are those of the roots of
+    `e^{s log2 3} = 2 e^s - 1`, to three digits (`bin/inv_density`).
+* The pair estimate of the handoff's Step 1 is proved in a preprint of November 2026
+  (Petojević and Tamura, read for this repository; `notes/pair-chain.md`).
 * **The descent theorem for full blocks is not new.** A search in December 2026 found it in a 2026 preprint with the
   same exponent, together with stronger claims (natural density for any threshold; positive
   lower density of the tree of 1; sharp coalescence of pairs). `notes/literature-2026.md`
-  lists them, unread and unverified, and what they imply for the handoff: in particular that
-  density one for the tree of 1 would be equivalent to the conjecture.
+  lists them (three were read since, the others are known from summaries only) and what
+  they imply for the handoff: in particular that density one for the tree of 1 would be
+  equivalent to the conjecture.
 * For the tree of 1 the obstacle is at bounded heights, not in Section 4: every bound of this
   kind is void at the verified range `2^71`.
 
@@ -57,9 +84,10 @@ Nothing here proves or disproves the Collatz conjecture.
 | Path | Purpose |
 |---|---|
 | `notes/findings.md` | results, with each statement marked exact, measured or heuristic |
+| `notes/window-mixing.md` | descent in every window, the normal law of the step count, densities of invariant sets, residue classes; from the 3-adic mixing of Tao's paper |
 | `notes/first-passage.md` | pointwise landing bound and descent to polylogarithmic height, with proofs |
 | `notes/pair-chain.md` | independent derivation of the pair estimate and its floor |
-| `notes/literature-2026.md` | what search summaries say about the 2026 preprints, and what follows |
+| `notes/literature-2026.md` | the 2026 preprints: what was read, what is known from summaries only, and what follows |
 | `results/*.tsv` | tables produced by `src/summarize.py` |
 | `src/check_handoff.py` | brute-force checks of the handoff's finite claims and of the new identities |
 | `src/core.h`, `src/pair.c` | 64-bit starts: neighbour statistics for `3n+1` and `3n-1` |
@@ -76,6 +104,11 @@ Nothing here proves or disproves the Collatz conjecture.
 | `src/subwindow.py` | how often two members of a sub-window reach its floor synchronously (Proposition 16) |
 | `src/floor.c` | the same for single windows up to `2^34` starts: common pair, common value, largest share |
 | `src/syracuse_mix.py`, `src/syracuse_sum.py` | exact Syracuse laws modulo `3^n` and their fine-scale oscillation |
+| `src/joint_mix.py` | exact joint law of the Syracuse offset modulo `3^n` and of the sum of the valuations |
+| `src/offset_extra.py` | the offset of `n` steps modulo `3^(n+e)` (Theorem 36 of `notes/window-mixing.md`) |
+| `src/stages.c` | sums of valuations over successive stages for every odd member of a window |
+| `src/steps_clt.py` | the number of Syracuse steps to 1, or down to the floor of a window, against the normal law |
+| `src/inv_density.c` | density of an invariant set by scale: mean-value relation, spectrum, residue classes, fine sampling |
 | `src/neg_descent.py` | mirror-map windows relabelled by descent |
 | `src/analyze_win.py`, `src/analyze_neg.py`, `src/flux_law.py` | band averages from window files |
 | `src/run_grid.sh`, `src/summarize.py` | the full grid and its tables |
@@ -103,6 +136,12 @@ Nothing here proves or disproves the Collatz conjecture.
     python3 src/subwindow.py 40 20 4      # two members of a sub-window with the same (odd steps, ticks) at its floor
     bin/floor 24 16                       # the same for 16 windows of 2^24 starts each
     python3 src/syracuse_mix.py 13        # Syracuse law modulo 3^n: density, second moment, oscillation
+    python3 src/steps_clt.py 400 4000     # odd steps to 1 for 400-bit starts against the normal law
+    bin/stages 26 7 30 9 7 5              # three stages on a window of 2^26 at a random 56-bit height
+    bin/inv_density 28 5                  # proportion of orbits through 5 by scale, and the mean-value relation
+    bin/inv_density 28 5 spectrum         # its oscillations in log2 of the scale against the predicted decay
+    bin/inv_density 28 7 classes 27       # the same proportion in each residue class modulo 27
+    bin/inv_density 28 5 fine 26 512      # the proportion on [2^L, 2^(L+1)) for L = 26 ... 27 (second figure of the report)
 
 A window file has one line per window: the odd-step counts of `D`, `2D`, `3D` as `count:members`
 lists separated by `|`. For the mirror map the key is `1000000 * cycle + count`.

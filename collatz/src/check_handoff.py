@@ -803,7 +803,7 @@ def _stage_case(u, K, n, beta, M, Mp, S, g, smax):
         for R, w in gam.items(): coarse[R % 3 ** Mp] = coarse.get(R % 3 ** Mp, 0) + w
         osc = Fraction(0)
         for R in range(mod):
-            osc += abs(gam.get(R, 0) - coarse.get(R % 3 ** Mp, 0) / 3 ** (n + M - Mp))
+            osc += abs(gam.get(R, Fraction(0)) - coarse.get(R % 3 ** Mp, Fraction(0)) / 3 ** (n + M - Mp))
         osc_sum += osc
         pt = _pn(n, t)
         nu_new = {r_: Theta * w / pt for r_, w in coarse.items()}        # rho_t mod 3^M'
@@ -892,5 +892,141 @@ for (u, K, n, beta, Mp, S) in [
     rows17.append((n, Mp, K, float(d_), 18.0 / K))
 print("   (n, M', K, distance, bound 18/K): " + ", ".join("(%d, %d, %d, %.6f, %.4f)" % v for v in rows17))
 check("N17 undoing the last M' steps of a stage (Proposition 30): model of Lemma 21 = untilted start after m steps", bad17 == 0)
+
+# N18. Lemma 37: a stage from an arbitrary law nu of the residue modulo 3^M.  Checked in
+#      exact arithmetic: the law rho_t of the residue R(a, r) modulo 3^(n+M) is a mixture of
+#      translates of gamma^0_t / p_n(t); its oscillation is at most that of gamma^0_t / p_n(t);
+#      its push-forward to 3^M' is the tilted law nu'_t; and the inequality of the lemma.
+#      (At these sizes the oscillation term is of order 1, so the inequality is not tested
+#      sharply; the three identities are.  Four changes were tried and each is detected:
+#      nu'_t without its tilt, the translate taken as 3^n r, the image interval scaled by
+#      1.02 at K = 64, and the oscillation term left out.)
+def _free_case(u, K, n, beta, M, Mp, S, nu):
+    bad = 0; mod = 3 ** (n + M); l = K * 2 ** (beta + 1) * 3 ** M
+    true = {}; Zn = Fraction(0)
+    for y in _odd_in(u, u + l):
+        w = nu.get(y % 3 ** M, Fraction(0))
+        if not w: continue
+        z, t = _syr_steps(y, n); Zn += w
+        true[(t, z)] = true.get((t, z), 0) + w
+    for key in true: true[key] /= Zn
+    lhs = Fraction(0); osc_sum = Fraction(0)
+    def osc_of(c):
+        coarse = {}
+        for R, w in c.items(): coarse[R % 3 ** Mp] = coarse.get(R % 3 ** Mp, 0) + w
+        return sum(abs(c.get(R, Fraction(0)) - coarse.get(R % 3 ** Mp, Fraction(0)) / 3 ** (n + M - Mp)) for R in range(mod)), coarse
+    for t in S:
+        pt = _pn(n, t); gam0 = {}; rho = {}
+        for a in _compositions(t, n):
+            R0 = _res(_F(a), mod)
+            gam0[R0] = gam0.get(R0, 0) + Fraction(1, 2 ** t)
+            for r_, w in nu.items():
+                if w:
+                    R = (R0 + 3 ** n * pow(2, -t, mod) * r_) % mod
+                    rho[R] = rho.get(R, 0) + w * Fraction(1, 2 ** t) / pt
+        mix = {}
+        for r_, w in nu.items():
+            if w:
+                sh = 3 ** n * pow(2, -t, mod) * r_
+                for R0, g0 in gam0.items(): mix[(R0 + sh) % mod] = mix.get((R0 + sh) % mod, 0) + w * g0 / pt
+        if mix != rho: bad += 1
+        o0, _ = osc_of(gam0); orho, coarse = osc_of(rho)
+        if orho > o0 / pt: bad += 1
+        osc_sum += o0
+        tilt = _tilted(Mp, lambda s_, t=t: _pn(n - Mp, t - s_) / pt, t)
+        if {k_: v_ for k_, v_ in coarse.items() if v_} != {k_: v_ for k_, v_ in tilt.items() if v_}: bad += 1
+        sc = Fraction(3 ** n, 2 ** t)
+        zs = _odd_in(sc * u, sc * (u + l))
+        Zp = sum(tilt.get(z % 3 ** Mp, 0) for z in zs)
+        model = {z: pt * tilt.get(z % 3 ** Mp, 0) / Zp for z in zs}
+        keys = set(model) | {z for (tt, z) in true if tt == t}
+        lhs += sum(abs(true.get((t, z), 0) - model.get(z, 0)) for z in keys)
+    q_ = 1 - sum(_pn(n, t) for t in S)
+    lhs += abs(sum(w for (tt, z), w in true.items() if tt not in S) - q_)
+    rhs = Fraction(16) / K + osc_sum
+    if lhs > rhs: bad += 1
+    return bad, float(lhs), float(rhs), float(osc_sum)
+
+bad18 = 0; rows18 = []
+_rng18 = _random.Random(18)
+for (u, K, n, beta, M, Mp, S, kind) in [
+        (Fraction(7 ** 9, 5), 16, 3, 8, 1, 2, range(3, 9), "point"),
+        (Fraction(10 ** 9 + 7), 12, 3, 7, 2, 3, range(4, 8), "point"),
+        (Fraction(0), 24, 2, 6, 2, 1, range(2, 7), "random"),
+        (Fraction(31337, 3), 8, 4, 9, 1, 2, range(5, 10), "random"),
+        (Fraction(123456789), 10, 3, 8, 2, 2, range(3, 9), "multiple of 3")]:
+    if kind == "point": nu18 = {_rng18.randrange(3 ** M): Fraction(1)}
+    elif kind == "multiple of 3": nu18 = {3 * _rng18.randrange(3 ** (M - 1)): Fraction(1)}
+    else:
+        ws = [_rng18.randrange(0, 5) for _ in range(3 ** M)]; ws[0] += 1
+        nu18 = {r_: Fraction(w, sum(ws)) for r_, w in enumerate(ws)}
+    b_, lhs_, rhs_, osc_ = _free_case(u, K, n, beta, M, Mp, S, nu18)
+    bad18 += b_; rows18.append((n, M, Mp, K, kind, lhs_, rhs_))
+print("   (n, M, M', K, law, distance, bound): " + ", ".join("(%d, %d, %d, %d, %s, %.3f, %.3f)" % v for v in rows18))
+check("N18 a stage from an arbitrary law of the residue (Lemma 37): mixture of translates, oscillation, push-forward, inequality", bad18 == 0)
+
+# N19. The finite ingredients of Lemma 40 (the density of an invariant set varies slowly with
+# the scale).  (i) The law p_n of a sum of n geometric variables is unimodal with
+# sum_k |p_n(k+1) - p_n(k)| = binom(2n-2, n-1)/4^(n-1) <= (pi (n-1))^(-1/2), and
+# sum_k |p_(n+1)(k) - p_n(k)| is at most twice that.  (ii) For every set of odd integers,
+# f(L) = (members below 2^L)/(odd integers below 2^L) has |f(L+s) - f(L)| <= 1 - 2^-s + 6/2^L.
+# (iii) The covering: if q <= Q, gcd(p, q) = 1 and |q theta - p| < 1/Q, theta = log2 3, then
+# every real t is within 1/(2q) + 1/Q of some i theta - k with 0 <= i < q.
+# Mutations that this detects: the bound 1/(2q) alone in (iii) (238 cases fail), the term
+# 6/2^L left out of (ii) (3 cases), the factor 2 replaced by 1 in (i) (39 cases), and
+# (pi (n - 1/2))^(-1/2) as the bound in (i) (39 cases).  A constant smaller than 6 in (ii) is
+# not detected; that constant is not sharp.
+import math as _math
+from decimal import Decimal as _Dec, getcontext as _getctx
+from fractions import Fraction as _Fr
+bad19 = 0
+for n19 in range(2, 41):
+    top = 6 * n19 + 60
+    pn = [_pn(n19, k) for k in range(0, top + 2)]
+    pn1 = [_pn(n19 + 1, k) for k in range(0, top + 2)]
+    tv = sum(abs(pn[k + 1] - pn[k]) for k in range(0, top + 1))
+    peak = _Fr(_math.comb(2 * n19 - 2, n19 - 1), 4 ** (n19 - 1))
+    if tv != peak - pn[top + 1]: bad19 += 1
+    if any(pn[k + 1] < pn[k] for k in range(0, 2 * n19 - 1)) or any(pn[k + 1] > pn[k] for k in range(2 * n19 - 1, top + 1)): bad19 += 1
+    if float(peak) > (_math.pi * (n19 - 1)) ** -0.5: bad19 += 1
+    if sum(abs(pn1[k] - pn[k]) for k in range(0, top + 2)) > 2 * peak: bad19 += 1
+_rng19 = _random.Random(19)
+for trial in range(400):
+    top = 1 << _rng19.randrange(3, 13)
+    kind = trial % 4
+    if kind == 0: mem = [_rng19.random() < 0.5 for _ in range(top)]
+    elif kind == 1: mem = [(i >> 3) % 2 == 0 for i in range(top)]
+    elif kind == 2: mem = [i < top // 3 for i in range(top)]
+    else: mem = [i >= top // 3 for i in range(top)]
+    pre = [0]
+    for i in range(top): pre.append(pre[-1] + (1 if mem[i] else 0))      # i-th odd integer is 2i + 1
+    def f19(x):                                                          # x a Fraction >= 2
+        cnt = min(top, (x.__ceil__()) // 2)                              # odd integers in [0, x)
+        return _Fr(pre[cnt], cnt)
+    x = _Fr(_rng19.randrange(2 * 64, 2 * top * 64 // 4 + 2 * 64 + 1), 64)
+    x2 = x * _Fr(_rng19.randrange(64, 64 * 4), 64)
+    if x2 > 2 * top: x2 = _Fr(2 * top)
+    if x2 < x: x2 = x
+    if abs(f19(x2) - f19(x)) > (1 - x / x2) + 6 / x: bad19 += 1
+_getctx().prec = 60
+_theta = _Fr(str(_Dec(3).ln() / _Dec(2).ln()))
+cover19 = []
+for Q in list(range(2, 200)) + [250, 306, 400, 665, 1000, 1500, 2000, 3000]:
+    found = 0
+    for q in range(1, Q + 1):
+        pp = round(q * _theta)
+        if _math.gcd(pp, q) != 1 or abs(q * _theta - pp) >= _Fr(1, Q): continue
+        found += 1
+        pts = sorted((i * _theta) % 1 for i in range(q))
+        gaps = [pts[i + 1] - pts[i] for i in range(q - 1)] + [pts[0] + 1 - pts[-1]]
+        radius = max(gaps) / 2
+        if radius > _Fr(1, 2 * q) + _Fr(1, Q): bad19 += 1
+        cover19.append((Q, q, float(radius), float(_Fr(1, 2 * q) + _Fr(1, Q))))
+    if not found: bad19 += 1
+for j in range(1, 3001):
+    d = abs(j * _theta - round(j * _theta))
+    if float(d) < 2.1 ** -13.3 * j ** -13.3: bad19 += 1
+print("   covering (Q, q, radius, bound): " + ", ".join("(%d, %d, %.5f, %.5f)" % v for v in cover19 if v[0] in (10, 100, 665, 3000)))
+check("N19 ingredients of Lemma 40: variation of the law of a geometric sum, variation of a density with the scale, covering by multiples of log2 3", bad19 == 0)
 
 sys.exit(0 if ok else 1)

@@ -37,6 +37,13 @@ error in the three statements; it corrected the wording of the hypothesis and of
 remarks, and it found that windows ending at a power of two behave differently from random
 ones, which is now reported there.
 
+**Superseded in part.** `notes/window-mixing.md` (December 2026) takes the 3-adic mixing
+estimate of Tao's paper as an input and proves the descent statement of Corollary 13 with
+any slowly growing height in place of `(log H)^p`, in every window. What this note keeps is
+that it is elementary and explicit: its theorems have computable constants
+(`src/descent_bound2.py`), the ones there do not. The hypothesis `P(alpha)` of Corollary 17
+is still open; that note makes it unnecessary for the descent statement.
+
 **Not new.** A literature search in December 2026 (search-engine summaries only: the papers
 themselves are not reachable from this environment) shows that the main statement is in
 preprints of 2026. See `notes/literature-2026.md` for the list and the links. In short:

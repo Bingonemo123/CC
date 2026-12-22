@@ -1,13 +1,22 @@
 # What the literature says in December 2026
 
-**How this was obtained.** From web-search summaries on 22 December 2026. The papers
-themselves could not be opened from this environment (arxiv.org, ssrn.com, zenodo, the
-authors' sites are outside the network allowlist), so every line below is a search engine's
-summary of an abstract or of a third party's description. Dates and author lists conflict
-between sources for several items. Nothing here was verified, and none of the 2026 items is
-known to me to be refereed. Several are described as developed with AI assistance and some
-come with Lean developments whose scope I could not inspect. Treat every 2026 line as a
-claim.
+**How this was obtained.** Two kinds of source, marked below.
+
+*Read.* Four papers could be read in full text (and a fifth for one quotation) through the public arXiv data mirror
+(`storage.googleapis.com/arxiv-dataset`): Tao's paper (version 5), Petojević and Tamura
+(arXiv:2611.39424v1), and the two arXiv papers of Chang (2603.25753v1 in full, 2603.11066v3
+in part). What is said about them under "Read in full text" comes from the papers. They are
+preprints (Tao's is published); reading a proof is not refereeing it, and what was and was
+not checked is said there.
+
+*Summaries only.* Everything else is from web-search summaries of 22 December 2026. Those
+papers could not be opened from this environment (arxiv.org itself, ssrn.com, zenodo and
+the authors' sites are outside the network allowlist), so each such line is a search
+engine's summary of an abstract or of a third party's description. Dates and author lists
+conflict between sources for several items. None of it was verified, and none of the 2026
+items is known to me to be refereed. Several are described as developed with AI assistance
+and some come with Lean developments whose scope I could not inspect. Treat every such
+line as a claim.
 
 ## Established background
 
@@ -23,7 +32,112 @@ claim.
   "plausible that some refinement" would give natural density.
 - **Krasikov and Lagarias 2003.** At least `x^0.84` integers below `x` reach 1.
 
-## Claims of 2026
+## Read in full text
+
+**A. Petojević, S. Tamura, *Coalescence of orbits, natural density of invariant sets and
+primes for Collatz-type maps*, arXiv:2611.39424v1 (29 November 2026).** Read in full by a
+separate reader for this repository; the chain of implications for the main upper bound
+was checked by hand at the level of logic, the certified numerical constants and some
+lemmas were not rechecked.
+
+- *Setting.* `T` is the shortcut map. For a shift `c`, *balanced coalescence* of `n` and
+  `n + c` by time `t` means `T^s(n) = T^s(n + c)` for some `s <= t` with the same number of
+  odd steps on both sides. `f_t(c)` is the proportion of residues modulo `2^t` for which
+  this has not happened. This is the handoff's pair event with one tick equal to one
+  application of `T`.
+- *Upper bound (their Theorem 13.19, which includes the `3n + 1` case).*
+  `f_n(c) <= min{1, C sqrt( (1 + log(2 + |c|)) / (n + 1) )}` with an effectively computable
+  `C` for which no value is given. A direct but weaker bound, linear in `log |c|`, is their
+  Proposition 12.13. This is the pair estimate of the handoff, and the paper does prove it.
+  The paper attributes the `3n + 1` case to a preprint of D. Leen (Zenodo, October 2026),
+  which could not be read.
+- *Method.* A Markov chain on pairs: `T^n(beta + c) = 3^{k_n} T^n(beta) + B_n`; the level `k`
+  is a martingale whose changes are fair signs; a fractional moment of the displacement
+  contracts; a return to level 0 from level `k` within `n` steps fails with probability
+  about `|k|/sqrt(n)`, and `|k|` is about `sqrt(log |c|)` when the displacement has
+  contracted. No Fourier analysis. The chain is the pair chain `(J, g)` of
+  `notes/pair-chain.md`.
+- *Lower bound.* `f_n(c) >= sqrt(2/(pi (n + 1)))` for every `c != 0` (their Proposition
+  12.3), without `log |c|`; the paper says that no matching lower bound in `c` is
+  established. The reader's simulation gives `sqrt(t) f_t(1)` about 10 at `t = 12000`, so the
+  constant `C` cannot be below about 9.
+- *Density.* A comparison of logarithmic and natural density for `T`-invariant sets through
+  coalescence (Proposition 12.26), and from it Tao's theorem in natural density
+  (Corollary 12.27; priority is disclaimed in favour of preprints of Mazur and Nashida);
+  a natural density exists for a `T`-invariant set if and only if a logarithmic density
+  does (Proposition 12.30), existence itself being quoted from a second preprint of Leen;
+  versions in arithmetic progressions to moduli up to `x^kappa` and among the primes.
+- *Equidistribution of invariant sets.* Two integers whose orbits coalesce are in an
+  invariant set together, so such a set is nearly invariant under small shifts. From this:
+  for every odd modulus `d` the classes modulo `d` carry equal shares of a `T`-invariant
+  set up to `O_d((log x)^{-1/2})` (Lemma 12.39, Proposition 12.16), and uniformly for all
+  moduli `Q <= x^kappa` up to `4 eps` (Theorem 12.40).
+- *A criterion for the density.* With `F(x)` the number of members up to `x` and `F_2(x)`
+  the number of those congruent to 2 modulo 3, the identity
+  `F(x) - F(x/2) - F(3x/2)/3 = (F_2 - F/3)(3x/2) + O(1)` gives: a natural density exists if
+  and only if `int (F_2(x) - F(x)/3) x^{-2} dx` converges (Proposition 12.35), in particular
+  if `|3 F_2(x) - F(x)| <= x h(log x)` with `h` integrable (Corollary 12.37). Remark 12.38
+  notes that the bound `(log x)^{-1/2}` from coalescence is not integrable.
+- *Open problems stated there.* Problem 14.6: whether arithmetic cancellation improves the
+  bound `(log x)^{-1/2}` for a fixed odd modulus, and whether the defect integral above is
+  absolutely convergent for every finite-defect invariant set, with a usable bound for its
+  tail. Another problem asks for the densities of the three basins of `3x - 1`, or a
+  certified procedure for them, and remarks that numerical frequencies without a proven
+  remainder do not certify anything.
+  Nothing about windows `[X, X + H)` with `H` small against `X`, nothing about the number of
+  steps, and nothing about the Syracuse law modulo powers of 3 beyond `n^{-1/2}`; an
+  exponential rate is posed as an open problem.
+
+  *Relation to this repository.* (1) The handoff's pair estimate is their Theorem 13.19;
+  Proposition 5 of `notes/pair-chain.md`, which was only an outline, can be replaced by a
+  reference to it. Theorem 1 there (the floor `n^{-1/2}`) is their Proposition 12.3.
+  (2) Theorem 32 of `notes/window-mixing.md` (invariant sets have a natural density) is the
+  statement they quote from Leen (his Theorem 2, also for sets invariant above a
+  threshold); the proof there is by another route. (3) Theorem 22 of that note for a full
+  block is their Corollary 12.27, with a rate; for short windows it is not in this paper.
+  (4) Theorem 38 of that note bears on their Problem 14.6 for the map `3n + 1` and the
+  moduli `3^k`: given the mixing estimate of Tao's paper, the bound `(log x)^{-1/2}` becomes
+  `C_A (log x)^{-A}` for every `A`, with constants that do not depend on the set, so the
+  defect integral is absolutely convergent and its tail beyond `X` is at most
+  `C_A (log X)^{1-A}`. The constants are not computed, so this is not the "usable bound"
+  the problem asks for. With their Corollary 12.37 it gives the existence of the density a
+  second time. Equidistribution modulo other moduli, without a rate better than
+  `(log x)^{-1/2}`, is theirs (Theorem 12.40) and is not improved. (5) The slow oscillations
+  of such densities described in that note (roots of `e^{s log2 3} = 2 e^s - 1`) are a
+  quantitative form of their remark that numerical frequencies certify nothing; their
+  Problem 14.6 asks for sharp rates in the comparison of `F(x)/x` at nearby scales, and the
+  roots show which rates cannot be expected. (6) Lemma 40 and Theorem 41 of that note give
+  explicit rates of this kind for the map `3n + 1`: `F(x)/x` changes by at most
+  `C (log x)^{-1/28.6}` when `x` is multiplied by a bounded factor, and it is within
+  `C (log x)^{-1/28.6}` of the density, with constants independent of the set. The first
+  is the "effective modulus" that their Problem 14.6 says is available from a finite net
+  of translations generated by `log 2` and `log 3`, with the exponent worked out from
+  Rhin's estimate for `|u log 2 + v log 3|`. The second needs the summable error of (4)
+  and is not in their paper as far as I read it.
+
+**E. Chang, arXiv:2603.25753v1 (one-bit orbit mixing) and arXiv:2603.11066v3 (human-LLM
+collaboration).** The first was read in full, the second in part. Neither proves anything
+that bears on this repository. The first has elementary block-frequency identities and a
+balance theorem whose stated sign disagrees with its own table; its reduction of the
+conjecture rests on a condition imported from the second paper and treated for a few
+depths only. The second calls itself "not a complete proof"; its main theorems are
+conditional on hypotheses of which one is conceded to fail for convergent orbits. What it
+proves about ensembles is classical in substance: the valuations are independent and
+geometric in natural density, and the odd `n` that are not below their start after `k`
+cycles have density at most `e^{-0.1465 k}`. There is no central limit theorem for step
+counts in either (one is stated as an empirical observation), nothing modulo powers of 3
+and nothing on short intervals.
+
+**J. L. Simons, *Cycles and divergent trajectories for a class of permutation sequences*,
+arXiv:2205.10582v1 (2022).** Read only for one quotation. Its Section 3 applies "Rhin's
+proposition on p. 160" (G. Rhin, *Approximants de Padé et mesures effectives
+d'irrationalité*, Progress in Math. 71 (1987), 155–164) in the form
+`|u_1 log 2 + u_2 log 3| >= H^{-13.3}`, `H = max(|u_1|, |u_2|)`. This is the measure of
+irrationality of `log2 3` used in Theorem 41 of `notes/window-mixing.md`. Rhin's paper
+itself was not read. A search summary says that the exponent 7.616 holds for all large
+`H`; that was not verified and is not used.
+
+## Claims of 2026 (summaries only, except where marked)
 
 **Natural density, polylogarithmic height, elementary method.**
 
@@ -84,29 +198,29 @@ claim.
 
 **Coalescence of two trajectories.**
 
-- A. Petojević and S. Tamura, *Coalescence of orbits, natural density of invariant sets and
-  primes for Collatz-type maps* ([arXiv:2611.39424](https://arxiv.org/abs/2611.39424),
-  29 November 2026). Abstract as summarized: the probability that two trajectories have not
-  merged after `n` steps has a lower bound of order `n^{-1/2}` and an upper bound with an
-  effectively computable constant, the sharp order for each fixed nonzero shift.
+- A. Petojević and S. Tamura ([arXiv:2611.39424](https://arxiv.org/abs/2611.39424)): now
+  read; see "Read in full text" above.
+- Cited there and not readable from here: D. Leen, *Exact rates in Collatz
+  synchronization* and *Brownian motion in Collatz orbits* (Zenodo, October 2026; the
+  second is cited for "a natural density exists for every set invariant above a finite
+  threshold"); O. J. Said Duran (density-one coalescence of consecutive integers, with a
+  formal proof); H. Nashida (a power-saving bound for orbits above a fixed barrier).
 
-  *Relation to this repository.* This is the pair estimate of the handoff. The lower bound of
-  order `n^{-1/2}` is Theorem 1 of `notes/findings.md` and `notes/pair-chain.md` (proved
-  there); the upper bound is Proposition 5 of `notes/pair-chain.md`, which is only an outline.
-
-**Seen in passing** (titles only): *A structural reduction of the Collatz conjecture to
-one-bit orbit mixing* (arXiv:2603.25753); *Collatz orbits from a dyadic block: a per-scale
-error exp(-c (log log x)^2) in Tao's telescoping, and passage times* (rstation.ai);
-*Exploring Collatz dynamics with human-LLM collaboration* (arXiv:2603.11066); a predecessor
-bound with exponent 0.90 (ProofAtlas).
+**Seen in passing** (titles only): *Collatz orbits from a dyadic block: a per-scale
+error exp(-c (log log x)^2) in Tao's telescoping, and passage times* (rstation.ai); a
+predecessor bound with exponent 0.90 (ProofAtlas).
 
 ## What this means for the handoff
 
 | handoff item | status in this repository | claimed elsewhere in 2026 |
 |---|---|---|
-| pair estimate `Pr(r(n+h) != r(n)) <= C sqrt((1 + ln h)/ln N)` | floor proved; upper bound outlined | sharp order with effective constant (Petojević, Tamura) |
+| pair estimate `Pr(r(n+h) != r(n)) <= C sqrt((1 + ln h)/ln N)` | floor proved; upper bound outlined | proved, with an effective constant that is not computed: Petojević and Tamura, Theorem 13.19 (read) |
 | missing estimate of Section 4 | circular for the tree of 1; in descent form it follows from Corollary 9 | the descent form is Shaik's theorem |
-| descent to bounded height in natural density | not reachable by counting; needs 3-adic mixing (`notes/first-passage.md`, last sections) | Allikvere; Mazur; Luo, Kolpakov, al-Jammas |
+| descent to bounded height | in every window, with rate `(log Z)^{-A}`: Theorem 22 of `notes/window-mixing.md`, from the 3-adic mixing of Tao's paper | for a full block: Petojević and Tamura, Corollary 12.27 (read; from Tao's theorem by coalescence); Allikvere; Mazur; Luo, Kolpakov, al-Jammas (summaries) |
+| law of the count `r` | normal, with total mass the density of the tree of 1: Corollaries 26, 27, 34 of `notes/window-mixing.md` | not found |
+| existence of the density of the tree of 1 | Theorem 32 of `notes/window-mixing.md` | Leen, as quoted by Petojević and Tamura (not read) |
+| a rate for the convergence to the density of an invariant set | `C (log x)^{-1/28.6}`, uniform in the set: Theorem 41 of `notes/window-mixing.md` | asked for in Problem 14.6 of Petojević and Tamura (read); no rate found in what was read |
+| equal shares of an invariant set in residue classes | modulo `3^k` with the rate `(log x)^{-A}`: Theorem 38 of `notes/window-mixing.md` | all moduli up to `x^kappa`, rate `(log x)^{-1/2}`: Petojević and Tamura, Theorem 12.40 (read); a better rate is their open Problem 14.6 |
 | positive density of the tree of 1 | not reachable here: every bound is void at `2^71` | Mazur; explicit versions |
 | density one for the tree of 1 | open | by Mazur's corollary it would be equivalent to the conjecture |
 
@@ -122,12 +236,13 @@ Three consequences.
    have content. On the last point this repository has exact numbers
    (`src/descent_bound2.py`): the elementary method has content down to about `2^500` for
    1000-bit starts and `2^560` for 10000-bit starts, and never near `2^71`.
-3. **The first thing to do is to read three papers**: Shaik's (to compare its transport lemma
-   with Lemma 7 and Corollary 2 here), Mazur's positive-density paper (the constants, and
-   what exactly the Lean development covers), and Petojević and Tamura (the upper bound for
-   coalescence, which is the handoff's pair estimate). They are not reachable from this
-   environment; placing the PDFs in the repository, or allowing `arxiv.org` in the
-   environment's network settings, would let a later session check them against the notes.
+3. **Papers still to read**: Shaik's (to compare its transport lemma with Lemma 7 and
+   Corollary 2 here), Mazur's positive-density paper (the constants, and what exactly the
+   Lean development covers), the preprint of Luo, Kolpakov and al-Jammas (its abstract
+   describes the route of `notes/window-mixing.md`: ternary mixing transferred to
+   integers in long intervals), and Leen's two preprints. They are not on arXiv and not
+   reachable from this environment; placing the PDFs in the repository would let a later
+   session check them against the notes. Petojević and Tamura has been read (above).
 
 ## Sources
 
@@ -143,4 +258,5 @@ Three consequences.
 - [Mazur, announcement](https://x.com/LechMazur/status/2096464472973975782)
 - [Explicit positive lower density, Hexagon 2610.00249](https://hexagonmath.org/2610.00249v1)
 - [Petojević and Tamura, arXiv:2611.39424](https://arxiv.org/abs/2611.39424)
+- [Simons, arXiv:2205.10582](https://arxiv.org/abs/2205.10582)
 - [ouroboros-natural-density (Lean; cites the natural-density preprints)](https://github.com/mathdiscoveries/ouroboros-natural-density)

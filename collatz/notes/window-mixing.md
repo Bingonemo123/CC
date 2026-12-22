@@ -3,7 +3,7 @@
 **Status.** Theorem 22 below says: in every window `[X, X + 2^h)`, all but a proportion
 `C_A / B^A` of the odd integers have a Syracuse iterate below `2^B (1 + X/2^h)`, for every
 `A`. This removes the factor `sqrt(log n)` of `notes/first-passage.md` completely: the height
-`(X/H)(log H)^{9.99}` of Corollary 13 there becomes `(X/H) Z` for any `Z` that tends to
+`(X/H)(log H)^p`, `p > 9.9911...`, of Corollary 13 there becomes `(X/H) Z` for any `Z` that tends to
 infinity, and for `X = 0` it is Tao's theorem in natural density with a rate.
 
 The proof is not self-contained. It uses three statements of
@@ -18,15 +18,37 @@ Lemma 19 and Theorem 20 are a small change in Sections 6 and 7 of the paper, of 
 that its Remark 1.16 calls "plausibly attainable from the methods in this paper". Lemma 21
 and Theorem 22 are the argument that turns it into a statement about windows.
 
-Two further consequences are in the second half: a central limit theorem for the number of
-Syracuse steps that a window needs to come down (Corollary 26), with an unconditional upper
-bound for the handoff's hit counts and the full normal law of `r` if every orbit reaches 1
-(Corollary 27); and the law of the sum of the first `n` valuations for all `n` up to about
-`2.41 h` (Corollary 29).
+Further consequences are in the later sections.
 
-What has been checked, and by whom, is in the last section: two independent reviews of the
-first half (Lemma 18 to Corollary 25) found no error that affects a statement. The proof
-still rests on Proposition 7.3 of the paper, which neither I nor the reviewers re-proved.
+* A central limit theorem for the number of Syracuse steps that a window needs to come
+  down (Corollary 26), and the law of the sum of the first `n` valuations for all `n` up to
+  about `2.41 h` (Corollary 29).
+* Every set that is invariant under the Syracuse map has a natural density, determined up
+  to `C_A B^{1-A}` by the set below `2^B` with constants that do not depend on the set
+  (Theorem 32; that the density exists is in the 2026 literature, the bound is not). Its
+  density at the scale `2^L` satisfies a mean-value relation in `L` (Corollary 31), whose
+  exact solutions explain why such densities converge slowly: there are oscillations that
+  lose half of their size only in 144 binary digits. This is measured on the set of the
+  integers whose orbit passes through 5.
+* A rate: the proportion of the odd integers up to `x` that lie in an invariant set is
+  within `C (log x)^{-eta}` of its density, `eta = 1/28.6`, with `C` independent of the set
+  (Theorem 41). The exponent comes from a measure of irrationality of `log2 3`, and the
+  section explains why arguments of this kind cannot give more than `(log x)^{-1/2}`.
+* The handoff's hit counts on dyadic blocks: the proportion of a block that reaches 1
+  within `h/delta + w sqrt(2h/delta^3)` odd steps tends to `d_1 Phi(w)`, where `d_1` is the
+  natural density of the tree of 1 (Corollary 34). This is unconditional given T1 to T3;
+  the number `d_1` is the only unknown.
+* An invariant set has the same density in every residue class modulo `3^k`, up to
+  `C_A D_0^k (log x)^{-A}` for every `A` (Theorem 38). That the shares are equal is known
+  for all moduli, with the rate `(log x)^{-1/2}` (Petojević and Tamura); the rate is what
+  is added here, and it is asked for in their Problem 14.6.
+
+What has been checked, and by whom, is in the last section. Three independent reviews of
+Lemma 18 to Corollary 29 found no error in a proof; one defect in the statement of Lemma 21
+was found and corrected. The sections on invariant sets and on residue classes were
+written after these reviews, and so was the section on the rate; the state of their
+review is recorded in the last section. Everything
+rests on Proposition 7.3 of the paper, which neither I nor the reviewers re-proved.
 
 For `X = 0` (natural density, any threshold) the conclusion is not new. Petojević and
 Tamura (arXiv:2611.39424, Corollary 12.27) derive it from Tao's theorem by a comparison of
@@ -321,7 +343,7 @@ In words: after `n` Syracuse steps, the sum `t` of the valuations has the law it
 for independent valuations, and given `t` in `S` the new point is again distributed like
 `mu(I', nu')` on the image interval, with a new tilted Syracuse law of level `M'`. The values
 of `t` outside `S` are treated as one state; for them the model has no law of `y'` (the
-interval `I'_t` may contain no odd integer). The left side is at most `2 + q`, so the lemma
+interval `I'_t` may contain no odd integer). The left side is at most 2, so the lemma
 has content only when `K` is well above 8.
 
 *Proof.* Let `a` be a tuple with `|a| = t`. With `c(a) = 2^t F_n(a)`, an odd integer,
@@ -512,7 +534,7 @@ exceptional `m` by `C_A B^{-A} 2^{h-v} + 1`. Summing over `v < h` gives at most
 
 This improves the threshold of Corollary 13 of `notes/first-passage.md`, not its rate: all
 but `o(H)` of the integers of a window have an iterate below `(X/H) Z(H)` for *any* function
-`Z` that tends to infinity, where that corollary needs `Z >= (log H)^p`, `p > 9.99`. For large
+`Z` that tends to infinity, where that corollary needs `Z >= (log H)^p`, `p > 9.9911...`. For large
 `Z` the older bound `C h^{1/2} (log hZ)^{3/2} Z^{-c} H` is much the smaller of the two (a power
 of `Z` against a power of `log Z`), and it has explicit constants.
 
@@ -552,7 +574,7 @@ and `|s - 2k|` is at most the sum of the `lambda_j`, which is at most
 interval has at most `2^B` odd integers. ∎
 
 Corollary 13 of `notes/first-passage.md` had `(log H)^{p + 1/2} (loglog H)^{1/2}` integers at
-height `(X/H)(log H)^p`, `p > 9.99`. Here the height is `(X/H) 2^{B+1}` and the number is
+height `(X/H)(log H)^p`, `p > 9.9911...`. Here the height is `(X/H) 2^{B+1}` and the number is
 `sqrt(h log h)` times a function of `B` alone. A factor `sqrt(h)` cannot be avoided in a
 count by the pair (number of Syracuse steps, sum of the valuations): that pair takes about
 `sqrt(h)` values.
@@ -586,8 +608,8 @@ function.
     2^{1-h}  #{ N odd in [X, X + 2^h) :  kappa_B(N) <= h/delta + w sqrt(2h/delta^3) }   ->   Phi(w).
 
 In words: in every window the number of Syracuse steps needed to come down by the length of
-the window is asymptotically normal, with mean `2.409 h` and standard deviation
-`5.289 sqrt(h)`.
+the window, up to the slowly growing factor `2^B`, is asymptotically normal, with mean
+`2.409 h` and standard deviation `5.289 sqrt(h)`.
 
 *Proof.* Use the proof of Theorem 22 with `A = 1`; `h` is so large that `L_* <= B < h`. For
 a history write `k_j` for the number of Syracuse steps and `s_j` for the sum of the
@@ -615,8 +637,9 @@ the model does not depend on `X`.
 
 *(b) No early passage.* Let stage `j + 1` of the true process fail in addition when
 `L_j > 4B` and its valuations `a` have `a_[1,k] - 2k > 0.29 L_j` for some `k <= n`. By T2 the
-probability of this for `Geom(2)^n`, `n <= L_j/2`, is at most `C L_j e^{-c L_j} <= L_j^{-1}`,
-so the addendum applies. The `N < 2^{-B}(X + 2^h)` are a proportion at most `2^{2-B}` of the
+probability of this for `Geom(2)^n`, `n <= L_j/2`, is at most `C L_j e^{-c L_j} <= L_j^{-1}`
+(for this `L_*` is enlarged once more, by an amount that depends on the constants of T2
+only), so the addendum applies. The `N < 2^{-B}(X + 2^h)` are a proportion at most `2^{2-B}` of the
 odd integers of the window; leave them out. For the others and a history that has not
 failed, `y_j = Syr^{k_j}(N) >= 3^{k_j} 2^{-s_j} N = 2^{L_j - h} N >= 2^{L_j - B}(1 + X/2^h)`, and
 for `k <= n` steps into a stage that starts at `L_j > 4B`,
@@ -659,8 +682,8 @@ The first statement is an unconditional upper bound for the hit fraction of a dy
 at every budget `R`: at most `Phi( (R - h/delta)/sqrt(2h/delta^3) ) + o(1)`. (It holds for
 all integers of the block, not only the odd ones: `r(2^v m) = r(m)`, and the exponent `v`
 is bounded in probability.) The maximum of the normal density with this variance is
-`0.0754/sqrt(h) = 0.107/sqrt(i)` at half-level `i = 2h`, which is the peak of the density of
-`r` measured in `notes/findings.md` §3.3. The corollary does not give that local statement:
+`0.0754/sqrt(h) = 0.107/sqrt(i)` at half-level `i = 2h`, which agrees with the peak of the
+density of `r` in `notes/findings.md` (§4.1; the table of §3.3 gives 0.102 to 0.104). The corollary does not give that local statement:
 it is about the distribution function, and its error term `o(1)` is not quantified.
 
 I do not know whether the conditional statement is in the literature. The normal law for
@@ -752,7 +775,7 @@ absolute constant `C` with
 
     P( s_n(N) = s )  <=  C / sqrt(n)      for all s and all  n <= ( h - C sqrt(h log h) ) / delta,
 
-so two independent members of the window have the same sum of valuations after `n`
+so two independent odd members of the window have the same sum of valuations after `n`
 Syracuse steps with probability at most `C/sqrt(n)`.
 
 *Proof.* The range of `n` is empty unless `B < h`. We may assume `B >= L_*`, since otherwise
@@ -809,10 +832,633 @@ between the law of `s_n` and `p_n` is 0.0002, 0.006, 0.055, 0.11, 0.29, 0.45 for
 it is 0.0006, 0.0025, 0.0077 for `n = 16, 20, 24`, against 0.006 at `n = 16` and 0.055 at
 `n = 24` for `2^26`.
 
+## Invariant sets
+
+A set `G` of odd positive integers is *invariant* if `N` is in `G` exactly when `Syr(N)` is,
+for every odd `N >= 1`. The set of the odd `N` whose orbit reaches 1 is invariant; so is its
+complement, and so is every union of trees of the Syracuse graph. For a real interval `J`
+let `d_G(J)` be the proportion of the odd integers of `J` that lie in `G` (zero if `J`
+contains no odd integer).
+
+Theorem 22 follows an orbit down and uses the mixing at each stage. For an invariant set one
+stage is enough, because the last `M'` steps of a stage can be undone.
+
+**Proposition 30 (a stage forgets all but its last `M'` steps).** In the setting of
+Lemma 21 put `m = n - M'`. Let `P_1` be the law of `Syr^n(y)` for `y` with the law
+`mu(I, nu)`. Let `P_2` be the law of `Syr^{M'}(y'')`, where `c` is `Geom(2)^m` and, given
+`c`, `y''` is uniform on the odd integers of `3^m 2^{-|c|} I`. Then for every set `E` of odd
+integers
+
+    | P_1(E) - P_2(E) |  <=  q + 68/K + 2 Theta sum_{t in S} Osc_{M', n+M}(gamma_t),      q = P( |Geom(2)^n| not in S ).
+
+(For the `c` for which `3^m 2^{-|c|} I` contains no odd integer, `y''` is left undefined and
+these `c` count for nothing in `P_2(E)`.) Consequently, if `G` is invariant,
+
+    | mu(I, nu)(G)  -  E_c d_G( 3^m 2^{-|c|} I ) |  <=  q + 68/K + 2 Theta sum_{t in S} Osc_{M', n+M}(gamma_t).
+
+*Proof.* Write `Err = 16/K + Theta sum_{t in S} Osc_{M', n+M}(gamma_t)` and let `Q` be the
+measure `sum_{t in S} p_n(t) mu(I'_t, nu'_t)` on the odd integers; its mass is `1 - q`.
+
+*The first system.* Split `P_1 = P_1^S + P_1^rest` according to whether the sum `t` of the
+`n` valuations of `y` is in `S`. By Lemma 21, `||P_1^S - Q|| <= Err` and the mass of
+`P_1^rest` is at most `q + Err`.
+
+*The second system.* Fix `c` with `|c| <= beta - M'` and apply Lemma 21 to the interval
+`I''_c = 3^m 2^{-|c|} I` with the trivial law (level 0), with `M'` Syracuse steps, new level
+`M'`, the bound `beta - |c|` in place of `beta` and the set `S''_c = { t'' >= M' : |c| + t''
+in S }`, which lies in `[M', beta - |c|]`. The number `K` of this application is
+`3^m 2^{-|c|} l / 2^{beta - |c| + 1} = 3^{m+M} K >= K`, and its oscillation term vanishes,
+because the old level is 0 and the new level equals the number of steps. The image interval
+is `3^{M'} 2^{-t''} I''_c = I'_t` with `t = |c| + t''`. So
+
+    sum_{t'' in S''_c} sum_z | P( t'', Syr^{M'}(y'') = z | c ) - p_{M'}(t'') mu(I'_{|c|+t''}, nu''_{t''})(z) |  <=  16/K,
+
+where `nu''_{t''}` is the law of `F_{M'}(b) mod 3^{M'}` for `b = Geom(2)^{M'}` conditioned on
+`|b| = t''` (the tilt `p_0(t'' - s)/p_{M'}(t'')`). Let `P_2^S` be the part of `P_2` with
+`|c| + t''` in `S` (it involves only `c` with `|c| <= beta - M'`) and `P_2^rest` the rest.
+Summing over `c` with the weights `2^{-|c|}`,
+
+    || P_2^S - R ||  <=  16/K,       R = sum_{t in S} sum_{t''} p_m(t - t'') p_{M'}(t'') mu(I'_t, nu''_{t''}).
+
+*`R` and `Q`.* By step (vii) of Lemma 21, `nu'_t` is the law of `F_{M'}` of the last `M'`
+entries of a tuple `a = Geom(2)^n` conditioned on `|a| = t`. The sum of these entries is
+`t''` with probability `w_t(t'') = p_m(t - t'') p_{M'}(t'')/p_n(t)`, and given that sum they
+have the law of `b` above. So `nu'_t = sum_{t''} w_t(t'') nu''_{t''}`. For a probability
+law `nu*` on `Z/3^{M'}`, `mu(I'_t, nu*)(z) = nu*(z mod 3^{M'})/Z(nu*)`, where the normalising
+sum `Z(nu*)` lies between `K' - 1` and `K' + 1`, `K' = 3^{m+M} K_t >= K` (step (vi)). Hence
+`mu(I'_t, nu*)` is within `1/K'` of the measure `nu*(z mod 3^{M'})/K'`, which is linear in
+`nu*`, and therefore `|| mu(I'_t, nu'_t) - sum_{t''} w_t(t'') mu(I'_t, nu''_{t''}) || <= 2/K`.
+Summing over `t` in `S` with the weights `p_n(t)`: `||Q - R|| <= 2/K`.
+
+*Together.* `||P_2^S - Q|| <= 18/K`, so the mass of `P_2^rest` is at most `q + 18/K`. For a
+set `E`,
+
+    | P_1(E) - P_2(E) |  <=  ||P_1^S - Q|| + ||Q - P_2^S|| + max( mass of P_1^rest, mass of P_2^rest )
+                         <=  Err + 18/K + q + Err + 18/K.
+
+If `G` is invariant, `Syr^n(y)` is in `G` exactly when `y` is, so `P_1(G) = mu(I, nu)(G)`;
+and `Syr^{M'}(y'')` is in `G` exactly when `y''` is, so `P_2(G) = E_c d_G(I''_c)`. ∎
+
+**Corollary 31 (invariant sets are harmonic).** For every `A` there are `C_A` and `L_*`
+such that for every invariant set `G`, every real `u >= 0` and every `L >= L_*`, with
+`I = [u, u + 2^L)`,
+
+    | d_G(I)  -  sum_{a >= 1} 2^{-a} d_G( 3 * 2^{-a} I ) |  <=  C_A L^{-A}.
+
+*Proof.* Proposition 30 with the trivial law (`M = 0`, `Theta = 1`), `m = 1`,
+`M' = ceil(L^{1/8})`, `n = M' + 1`, `lambda = ceil( C_1 ( sqrt(A n log L) + A log L ) )`,
+`S = { t : |t - 2n| <= lambda }` and `beta = 2n + lambda`. For large `L`: `lambda <= n`, so
+`S` lies in `[n, beta]`; `K = 2^{L - beta - 1} >= 2^{L/2}`; `q <= L^{-A}` by T2; and by
+Theorem 20 with `A' = 8 (A + 1)` the last term is at most
+`2 (2 lambda + 1) C_{A'} L^{-A-1} <= L^{-A}`. ∎
+
+For an invariant set, `d_G(I)` is, up to boundary terms, the mean over the first valuation
+`a` of the density of `G` in one residue class modulo 3 of the interval `3 * 2^{-a} I`
+(shifted by `2^{-a}`): the image of the `N` with that valuation. The corollary says that
+the residue class may be dropped. For a set that is not invariant the relation of the
+corollary fails in general (for example for the integers with an even number of binary
+digits).
+
+Let `f(L) = d_G( 2^L I_0 )` for a fixed interval `I_0 = [xi, xi + 1)`, `xi >= 0`. The corollary
+says `|f(L) - E f(L + log2 3 - a)| <= C_A L^{-A}` for a geometric `a`: the density of an
+invariant set, as a function of the logarithm of the scale, is harmonic up to a summable
+error for the random walk with steps `log2 3 - a`. This walk has drift `-delta` and its
+steps are not contained in a lattice, because `log2 3` is irrational. The renewal theorem
+then gives a limit.
+
+**Theorem 32 (invariant sets have a natural density).** Every invariant set `G` has a
+natural density among the odd integers: `#(G ∩ [1, x]) / (x/2)` converges as `x -> infinity`.
+More precisely, with `f(L) = d_G([0, 2^L))` and for every `A >= 2`,
+
+    | lim f  -  int_0^infinity f(B - x) pi(dx) |  <=  C_A B^{1-A}       for all B >= L_*,
+
+where `pi` is the probability law on `[0, infinity)` with density `P(H > x)/E H`, and `H` is
+the first positive value of the walk `U_k = sum_{i <= k} (a_i - log2 3)`. So the density of an
+invariant set is determined, up to `C_A B^{1-A}`, by the set below `2^B`, with constants that
+do not depend on the set.
+
+*Proof.* Let `Lambda_0 = L` and `Lambda_{k+1} = Lambda_k + log2 3 - a_{k+1}` with independent
+geometric `a_k`, and for `B >= L_*`, `L >= B`, let `tau` be the first `k` with
+`Lambda_k < B`. The walk has drift `-delta` and steps with exponential tails, so
+`E tau < infinity`, and the expected number of `k` with `Lambda_k` in a given interval of
+length 1 is at most an absolute constant `C_0` (after the first visit, the further visits
+are among the `k` with `|U_k| <= 1` for a copy of the walk `U` below started at 0, and a
+walk with drift makes finitely many such visits in the mean). By Corollary 31 (with `xi = 0`), each step
+before `tau` changes the conditional mean of `f(Lambda_k)` by at most `C_A Lambda_k^{-A}`.
+Summing,
+
+    | f(L) - E f(Lambda_tau) |  <=  C_A E sum_{k < tau} Lambda_k^{-A}  <=  C_A C_0 sum_{j >= floor(B)} j^{-A}  <=  C'_A B^{1-A}.
+
+`B - Lambda_tau` is the amount by which the walk `U_k = L - Lambda_k` exceeds `L - B` when it
+first does. The first time `U` exceeds a level is a ladder epoch, so this amount is the
+residual waiting time at `L - B` of the renewal process whose steps are independent copies
+of `H`. `E H` is finite, and `H` is not concentrated on a lattice `d Z`: it takes the values
+`2 - log2 3` (`a_1 = 2`) and `3 - log2 3` (`a_1 = 3`), so `d` would have to divide their
+difference 1, and then `2 - log2 3` would be rational. By the renewal theorem (in the form:
+the residual waiting time of a renewal process with non-lattice steps of finite mean
+converges in law to the law with density `P(H > x)/E H`) the residual waiting time converges
+in law, as `L - B -> infinity`, to `pi`. The function `x -> f(B - x)` is bounded and has
+countably many discontinuities, and `pi` has a density; so
+`E f(Lambda_tau) -> int f(B - x) pi(dx)` as `L -> infinity`. Hence
+
+    limsup_{L -> infinity} f(L) - liminf_{L -> infinity} f(L)  <=  2 C'_A B^{1-A}
+
+for every `B`, and `f` converges. `L` runs over the reals, so this is the convergence of
+`#(G ∩ [1, x])/(x/2)`. The displayed bound for the limit is the same computation. ∎
+
+Remarks.
+
+* For a set `E` of positive integers with `n` in `E` exactly when `T(n)` is, the odd members
+  form an invariant set `G`, and `2^v m` is in `E` exactly when `m` is; so `E` has the
+  natural density of `G` among the odd integers.
+* The limit is the same along every window `[X, X + H)` with `X/H` bounded: that follows
+  from the existence of the density. For windows with `X/H -> infinity` the proposition and
+  the corollary still hold, uniformly, but the walk then ends at intervals of bounded
+  length far above their length, and nothing forces the density there to be close to the
+  global one.
+* *Sets invariant above a threshold.* Suppose only that, for the odd `N > N_0`, `N` is in
+  `G` exactly when `Syr(N)` is. Then the second inequality of Proposition 30 holds with the
+  additional term `4 N_0/K` on the right. In the proof, `y` is in `G` exactly when
+  `Syr^n(y)` is, provided that `y, ..., Syr^{n-1}(y)` are all above `N_0`. When the sum `t`
+  of the valuations is in `S`, each of these iterates is at least `2^{-t} y >= 2^{-beta} y`,
+  and `y <= 2^beta N_0` has probability at most `2 N_0/K` under `mu(I, nu)`. So
+  `P(y in G, t in S)` is within `2 N_0/K` of `P_1^S(G)`. In the same way
+  `P(y'' in G, |c| + t'' in S)` is within `2 N_0/K` of `P_2^S(G)`. The parts with the sum
+  outside `S` are treated as before. Corollary 31 then holds with the error
+  `C_A L^{-A} + 4 N_0 2^{-L/2}`, and Theorem 32 holds for such sets, with the additional
+  term `C N_0 2^{-B/2}` in the displayed bound. This covers the set of the `N` whose orbit
+  passes through a given number `a` (it is invariant above `N_0 = a`): it has a natural
+  density. Theorem 38 and Corollary 39 below hold for such sets as well, with the same additional
+  terms.
+* The existence of the density for invariant sets is stated in the 2026 literature
+  (Petojević and Tamura, arXiv:2611.39424, Remark 12.31, attribute it to a preprint of Leen
+  that I could not read). The proof here is by a different route, through Theorem 20 and
+  the renewal theorem, and it gives the bound with constants independent of the set.
+
+**Corollary 33 (membership and the number of steps are independent in the limit).** Let `G`
+be invariant with natural density `d(G)` among the odd integers, and fix `xi_0`. In the
+setting of Corollary 26, uniformly in `w` and in the integers `0 <= X <= xi_0 2^h`,
+
+    2^{1-h}  #{ N odd in [X, X + 2^h) :  N in G,  kappa_B(N) <= h/delta + w sqrt(2h/delta^3) }   ->   d(G) Phi(w).
+
+*Proof.* Use the proof of Corollary 26. `N` is in `G` exactly when `y_J` is. By
+Proposition 30, applied to the final state `(L_J, M_J, Theta_J)` of a history with the
+parameters that the stage rule gives for that state, the model probability that `y_J` is
+in `G`, given the history, is
+
+    mu(I_J, nu_J)(G)  =  E_c d_G( 3^m 2^{-|c|} I_J )  +  O( L_J^{-1} ),
+
+where `m >= 1` and all but a proportion `L_J^{-1}` of the `c` give an interval of length at
+least `2^{L_J/2}`. These intervals are `[u, u + l)` with `u/l = X/2^h <= xi_0`, so by
+Theorem 32 their `d_G` is within `eta(B)` of `d(G)`, with `eta(B) -> 0` as `B -> infinity`
+(`L_J > 0.75 B`). So `mu(I_J, nu_J)(G) = d(G) + o(1)` uniformly over the histories that have
+not failed. The event in the statement lies between `{ y_J in G, k_J <= R }` and
+`{ y_J in G, k_J <= R + 14 B }` up to a proportion `o(1)`, with
+`R = h/delta + w sqrt(2h/delta^3)`; by the comparison the true probability of
+`{ y_J in G, k_J <= R }` is within `o(1)` of the model mean of
+`1[k_J <= R] mu(I_J, nu_J)(G)`, which is `(d(G) + o(1))` times the model probability of
+`k_J <= R`; and that tends to `Phi(w)` by part (a) of the proof of Corollary 26. ∎
+
+**Corollary 34 (the hit counts of the handoff on dyadic blocks).** Let `d_1` be the natural
+density, among the odd integers, of the set of the odd `N` whose orbit reaches 1; it exists
+by Theorem 32. Then, uniformly in `w`,
+
+    2^{1-h}  #{ N odd in [2^h, 2^{h+1}) :  r(N) <= h/delta + w sqrt(2h/delta^3) }   ->   d_1 Phi(w).
+
+*Proof.* Let `G` be that set and `g(b)` the largest `r(y)` over the odd `y < 2^{b+1}` in `G`,
+which is finite. Choose `B(h) -> infinity` with `B <= h^{1/4}` and `g(B) <= h^{1/4}`. If `N` is
+in `G`, then `kappa_B(N) <= r(N) <= kappa_B(N) + h^{1/4}`; if not, `r(N)` is infinite. Apply
+Corollary 33 with `X = 2^h`. ∎
+
+This replaces Corollary 27: the hit fraction of a dyadic block at budget `R` is
+`d_1 Phi( (R - h/delta)/sqrt(2h/delta^3) ) + o(1)`, without any hypothesis. The count `r`,
+where it is finite, has the normal law, and the only unknown is the number `d_1`. The
+statement "the tree of 1 has density one", which the handoff aims at, is `d_1 = 1`. By
+Theorem 32, if for one `B >= L_*` the average of `d_G([0, 2^{B-x}))` against `pi` is at least
+`1 - eps`, then `d_1 >= 1 - eps - C_A B^{1-A}`. Every integer below `2^71` is known to reach
+1, so that average is 1 for `B = 71`; but `C_A` and `L_*` are not computed, and with the
+constants unknown the conclusion is void.
+
+**How slowly the density is approached.** Theorem 32 has no rate, and the following
+explains why none should be expected to be good. A function `e^{sL}` satisfies the
+harmonic relation `f(L) = E f(L + log2 3 - a)` exactly when
+
+    e^{s log2 3} = 2 e^s - 1          (Re s > -log 2).
+
+`s = 0` is a root. There is no other root on the imaginary axis, because `log2 3` is
+irrational; but for every `j` for which `j log2 3` is close to an integer there is a root
+near `2 pi i j` with real part about `-4 pi^2 ||j log2 3||^2 / delta^3`, where `||.||` is the
+distance to the nearest integer. Since `53 log2 3 = 84.0030`, a component of `f` that
+oscillates 53 times per binary digit is damped by the factor 0.9952 per binary digit only,
+and `665 log2 3 = 1054.00006` gives a component that loses only the proportion
+`2 * 10^{-6}` of its size per binary digit.
+So the density of an invariant set in `[2^L, 2^{L+1})` can approach its limit with
+oscillations in `L` that are still present after hundreds of binary digits. (This is a
+statement about exact solutions of the relation; `f` satisfies it up to `C_A L^{-A}`.)
+
+**Measured for `3N + 1`.** For the set of all `N` whose orbit reaches 1 nothing can be
+measured: every `N` that can be tested belongs to it. The sets of the remark above can be
+measured. Let `G_a` be the set of the odd `N` whose orbit passes through `a`, and `f(L)` its
+proportion among the odd `N` of `[2^L, 2^{L+1})` (`bin/inv_density 28 a`, all odd
+`N < 2^28`):
+
+| `L` | `f(L)` for `G_5` | `f(L) - sum_a 2^{-a} f(L + log2 3 - a)` | `f(L)` for `G_7` | the same difference |
+|---|---|---|---|---|
+| 10 | 0.93945 | +0.00024 | 0.18750 | +0.00449 |
+| 14 | 0.93640 | -0.00035 | 0.19482 | +0.00040 |
+| 18 | 0.93850 | +0.00038 | 0.19128 | -0.00012 |
+| 22 | 0.93809 | -0.00004 | 0.19181 | +0.00028 |
+| 26 | 0.93799 | +0.00000 | 0.19113 | -0.00002 |
+
+About 93.8% of the odd integers come down through 5 and about 19.1% pass through 7. The
+difference in the harmonic relation falls to the sampling error. The values of `f` do not
+settle to four digits (for `G_5`: 0.93765, 0.93777, 0.93799 at `L = 25.5, 25.75, 26`, and
+0.93770, 0.93778, 0.93799 one unit of `L` later), and the
+movement is the oscillation that the roots above predict. With `f` sampled 2000 times per
+unit of `L`, the amplitude of its component of frequency `j` on `[k, k + 1)`,
+`k = 20, ..., 26`, decreases by a constant factor per unit, and the factor is the one given
+by the root near `2 pi i j` (`bin/inv_density 28 5 spectrum`; the frequencies with an
+amplitude well above the sampling error are shown):
+
+| `j` | `||j log2 3||` | factor per unit of `L` from the root | measured, `G_5` | amplitude at `L = 26` | measured, `G_7` | amplitude at `L = 26` |
+|---|---|---|---|---|---|---|
+| 12 | 0.01955 | 0.9007 | 0.9011 | `1.4 * 10^{-4}` | 0.8925 | `1.3 * 10^{-4}` |
+| 29 | 0.03609 | 0.8155 | 0.8105 | `7.4 * 10^{-6}` | 0.8294 | `9.0 * 10^{-6}` |
+| 41 | 0.01654 | 0.9189 | 0.9191 | `5.9 * 10^{-5}` | 0.9144 | `2.6 * 10^{-5}` |
+| 53 | 0.00301 | 0.9952 | 0.9946 | `1.3 * 10^{-4}` | 0.9949 | `2.3 * 10^{-4}` |
+| 106 | 0.00603 | 0.9825 | 0.9854 | `1.7 * 10^{-5}` | 0.9930 | `1.7 * 10^{-5}` |
+
+So the proportion of the integers that pass through 5 carries, at the scale `2^L`, a
+component of period `1/53` in `L` and amplitude `1.3 * 10^{-4}` that has not decayed between
+`2^20` and `2^27`; by the root it loses half of its size only after about 144 further
+binary digits. A measured value of such a density is therefore not its limit to better
+than a few times `10^{-4}` at any size that can be enumerated. This is a measurement and
+an exact statement about the roots; Corollary 31, with its unknown constants, proves
+nothing at these sizes.
+
+**The mirror map.** The map `N -> (3N - 1)/2^v` has three known cycles, and their basins
+are invariant sets with densities near one third. Tao's paper, and therefore this note,
+proves nothing about that map; but the relation of Corollary 31 has the same form there.
+For the basin of 1 (`bin/inv_density 28 0`) the difference
+`f(L) - sum_a 2^{-a} f(L + log2 3 - a)` is `-0.00712, +0.00236, -0.00116, -0.00004, -0.00006`
+at `L = 10, 14, 18, 22, 26`, with `f(26) = 0.32677`, and the measured factors per unit of
+`L` are `0.8999, 0.7962, 0.9123, 0.9968, 0.9800` for `j = 12, 29, 41, 53, 106`, against
+`0.9007, 0.8155, 0.9189, 0.9952, 0.9825` from the roots. The basin densities of the mirror
+map show the same slow oscillation, with amplitude `2.9 * 10^{-4}` at frequency 12 and
+`1.2 * 10^{-4}` at frequency 53 near `2^26`.
+
+## Residue classes
+
+Theorem 20 is about the offset `X_n` modulo `3^n`. The same proof gives a little more: the
+offset of `n` steps is also mixed modulo `3^{n+e}`, for a small number `e` of further 3-adic
+digits. With that, a stage may start from an arbitrary law of the residue modulo `3^e`, in
+particular from one residue class, and an invariant set turns out to have the same density
+in every residue class.
+
+**Lemma 35 (characters finer than the number of variables).** Let `n >= 1`, `e >= 0`, let
+`xi` in `Z/3^{n+e}` be not divisible by 3 and
+`chi(x) = exp(-2 pi i xi (x mod 3^{n+e})/3^{n+e})`. Let `X_n`, `p` and `G` be as in Lemma 19
+(`n` variables). Then for every `A > 0`
+
+    | E( chi(X_n) G ) |  <=  C_A kappa^{e+1} n^{-A},        kappa = exp(eps^3/2),
+
+with the absolute constant `eps` of T3.
+
+*Proof.* Apply T3 with `n + e` in place of `n`; it gives `f` and a white set
+`W = W_{n+e,xi}` in `{1, ..., floor((n+e)/2)} x Z`. Let `p` be even. The decomposition of
+`X_n` into the terms `3^{2j-2} 2^{-b_[1,j]} (2^{a_{2j}} + 3)`, `j <= n/2`, and the conditional
+independence of the `a_{2j}` do not depend on the modulus of the character, so as in the
+proof of Lemma 19
+
+    | E( chi(X_n) G ) |  <=  E prod_{j <= n/2} | f(3^{2j-2} 2^{-b_[1,j]}, b_j) |
+                         <=  E exp( -eps^3 #{ j <= n/2 : b_j = 3, (j, b_[1,j]) in W } ).
+
+Let `b_j` for `n/2 < j <= (n+e)/2` be further independent variables with the same law. There
+are at most `(e+1)/2` such `j`, so the number in the last display is at least
+`#{ j <= (n+e)/2 : b_j = 3, (j, b_[1,j]) in W } - (e+1)/2`, and by T3(b), for `n + e`, the
+right side is at most `exp(eps^3 (e+1)/2) C_A (n+e)^{-A}`. For `p` odd condition on `a_1` as
+in Lemma 19: `chi(X_n) = chi(2^{-a_1}) exp(-2 pi i xi' (X' mod 3^{n-1+e})/3^{n-1+e})` with
+`xi' = xi 2^{-a_1}`, and the first case applies to the `n - 1` variables of `X'` with the
+same `e` (for `n = 1` the bound is trivial). ∎
+
+**Theorem 36 (the offset of `n` steps modulo `3^{n+e}`).** For every `A > 0` there is `C_A`
+such that for `1 <= m <= n`, `e >= 0`, `0 <= p <= n` and `g_1, g_2 : Z -> [0, 1]`, the function
+
+    gamma(Y) = E( 1[X_n = Y mod 3^{n+e}]  g_1(a_[1,p])  g_2(a_[p+1,n]) ),      Y in Z/3^{n+e},
+
+has `Osc_{m,n+e}(gamma) <= C_A D_0^e m^{-A}`, with the absolute constant
+`D_0 = sqrt(3) kappa`.
+
+*Proof.* The push-forward of `gamma` to `Z/3^n` is the `gamma` of Theorem 20. By the
+inequality used in Step 2 of its proof,
+`Osc_{m,n+e}(gamma) <= Osc_{n,n+e}(gamma) + C_A m^{-A}`, and it remains to show
+`Osc_{n,n+e}(gamma) <= C_A D_0^e n^{-A}`. Repeat Step 1 of the proof of Theorem 20 with `n`
+in the place of `m`, and with the modulus `3^{n+e}` in place of `3^n` in the definition of
+`eta`, in Plancherel's theorem and in the characters. The events, the splitting
+`X_n = F_{k+1}(a_{k+1}, ..., a_1) + 3^{k+1} 2^{-l} X'` and the factorisation
+`eta^(xi) = U(xi) V(xi)` are unchanged. Three things change.
+
+* The frequencies in the sum are the `xi` in `Z/3^{n+e}` outside `3^e Z/3^{n+e}`:
+  `xi = 3^j xi_1` with `0 <= j < e` and `xi_1` not divisible by 3.
+* For such `xi`, `chi_xi(3^{k+1} 2^{-l} x) = exp(-2 pi i xi_2 (x mod 3^v)/3^v)` with
+  `v = n'' + (e - j)` and `xi_2 = xi_1 2^{-l}`, not divisible by 3: a character finer than
+  the number `n''` of variables of `X'` by `e - j <= e` digits. Lemma 35 gives
+  `|V(xi)| <= C'_{A'} kappa^{e+1} n''^{-A'}`, and `n'' >= n/20` for `n >= 20`. No averaging
+  of `G_2` is needed.
+* `sum_xi |U(xi)|^2 <= 3^{n+e} 2^{-l} <= 3^e n^D`, because residues that are distinct
+  modulo `3^n` are distinct modulo `3^{n+e}`.
+
+So `Osc_{n,n+e}(eta)^2 <= C'_{A'}{}^2 kappa^{2e+2} (n/20)^{-2A'} 3^e n^D`, which is at most
+`D_0^{2e} n^{-2A-8}` for `A' = A + 5 + D/2` and large `n`; the sum over the `n^3` triples
+and the term `4 P(not E)` are as before. ∎
+
+The bound has content for `e <= c_A log m` only. Some restriction is necessary: for a
+given sum `t` the offset takes at most `binom(t-1, n-1) < 2^t` values, and for typical
+`t` near `2n` that is less than the number `3^{n+e}` of residues once `e > 0.27 n`.
+
+**Lemma 37 (a stage from an arbitrary law of the residue).** Lemma 21 holds for an
+arbitrary probability law `nu` on `Z/3^M`, with the same `I'_t` and `nu'_t` (they do not
+depend on `nu`) and with the right side
+
+    16/K + sum_{t in S} Osc_{M', n+M}(gamma^0_t),       gamma^0_t(R) = E( 1[F_n(a) = R mod 3^{n+M}] 1[|a| = t] ),    a = Geom(2)^n.
+
+By Theorem 36 each term of the sum is at most `C_A D_0^M M'^{-A}`.
+
+*Proof.* Steps (i), (ii), (iii) and (vi) of the proof of Lemma 21 do not use the form of
+`nu`. In (iv), given `t`, the residue `R(a, r) = F_n(a) + 3^n 2^{-t} r` is the sum of
+`F_n(a)`, whose law given `|a| = t` is `gamma^0_t/p_n(t)`, and of an independent term. So
+`rho_t` is a mixture of translates of `gamma^0_t/p_n(t)`. `Osc` is a seminorm and is not
+changed by a translation, hence `Osc_{M',n+M}(rho_t) <= Osc_{M',n+M}(gamma^0_t)/p_n(t)`;
+this replaces the equality in (v), and gives
+`||Q_1 - Q_2|| <= sum_{t in S} Osc_{M',n+M}(gamma^0_t)`. The push-forward of `rho_t` to
+`Z/3^{M'}` is the law of `F_n(a) mod 3^{M'}` given `|a| = t`, because `M' <= n`; that is the
+`nu'_t` of (vii). Since `F_n(a) = X_n(a_n, ..., a_1)`, Theorem 36 applies to `gamma^0_t` with
+`e = M`, `m = M'`, `p = n` and `g_1` the indicator of `t`. ∎
+
+Let `d_G(I; r mod 3^k)` be the proportion of the odd integers `N = r mod 3^k` of `I` that
+lie in `G`.
+
+**Theorem 38 (an invariant set has the same density in every residue class modulo
+`3^k`).** For every `A` there are `C_A` and `L_*` such that for every invariant set `G`,
+every `L >= L_*`, every interval `I = [u, u + 2^L)` with real `u >= 0`, every
+`0 <= k <= L/4` and every `r`,
+
+    | d_G(I; r mod 3^k)  -  d_G(I) |  <=  C_A D_0^k L^{-A}.
+
+Consequently, for `x >= 2` and `3^k <= x^{1/8}`,
+
+    | #{ N odd in G, N <= x, N = r mod 3^k }  -  3^{-k} #{ N odd in G, N <= x } |  <=  C_A D_0^k x (log x)^{-A}.
+
+The class of the multiples of 3, whose members have no predecessor, is included.
+
+*Proof.* The uniform law on the odd `N = r mod 3^k` of `I` is `mu(I, nu)` with `M = k` and
+`nu` the point mass at `r`. In the proof of Proposition 30 use Lemma 37 instead of Lemma 21
+for the first system; the second system and the comparison of `R` and `Q` do not involve
+`nu`. This gives
+
+    | d_G(I; r mod 3^k)  -  E_c d_G(3^m 2^{-|c|} I) |  <=  q + 68/K + 2 sum_{t in S} Osc_{M',n+k}(gamma^0_t).
+
+Take the parameters of the proof of Corollary 31. Now `K = 2^L/(2^{beta+1} 3^k) >= 2^{L/2}`
+for large `L`, because `k log2 3 <= 0.4 L`, and by Lemma 37 with `A' = 8(A + 1)` the last
+sum is at most `2 (2 lambda + 1) C_{A'} D_0^k L^{-A-1}`. So the left side is at most
+`C_A D_0^k L^{-A}`, with `m = 1`. Corollary 31 says the same of `d_G(I)`.
+
+For the count, write `[0, x)` as a union of disjoint intervals `[u_i, u_i + 2^{L_i})` with
+distinct integers `L_i` (the binary expansion of `floor(x)`) and a last piece of length
+below 1. The intervals with `L_i < (1/2) log2 x` contain at most `2 sqrt(x)` integers. For
+the others `k <= L_i/4`, the number of odd `N = r mod 3^k` in the interval is
+`2^{L_i - 1} 3^{-k}` up to 1, and the first part applies with `L_i >= (1/2) log2 x`. ∎
+
+**Corollary 39 (invariant sets are equidistributed modulo `2^j 3^k`).** Let `G` be an
+invariant set, with natural density `d(G)` among the odd integers. For all `j, k >= 0` and
+every residue class modulo `2^j 3^k` that contains odd numbers, the natural density of `G`
+among the odd integers of the class exists and equals `d(G)`.
+
+*Proof.* For `j = 0` this is Theorem 38 with Theorem 32. Let `j >= 1` and let the class be
+`N = x_0 mod 2^j`, `N = r mod 3^k`, with `x_0` odd. For odd `N` let `i` be the least index
+with `|a^(i)(N)| >= j - 1`, and `a = a^(i)(N)`; then `i <= j`. The set `C(a)` of the odd `N`
+that give the tuple `a` is one residue class modulo `2^{|a|+1}` (T1), so it lies in one
+class modulo `2^j`, and the odd integers of the class `x_0 mod 2^j` are the disjoint union
+of the `C(a)` over a set `T` of tuples. For every `s` only finitely many `a` in `T` have
+`|a| <= s`, and the others cover a set of odd integers of natural density at most
+`j 2^{j-s}` (one of the first `j` valuations must exceed `s - j`).
+
+Fix `a` in `T`, of length `i`. By step (ii) of the proof of Lemma 21 (with `n = i` and
+`M = k`), `Aff_a` maps the odd `N` in `C(a)` with `N = r mod 3^k` that lie in an interval
+`J` onto the odd `z = R(a, r) mod 3^{i+k}` of `Aff_a(J)`, and `N` is in `G` exactly when
+`z = Syr^i(N)` is. By the case `j = 0`, `G` has the density `d(G)` among the odd `z` of that
+class. Hence `G` has the density `d(G)` among the `N` in `C(a)` with `N = r mod 3^k`. Summing
+over the finitely many `a` in `T` with `|a| <= s` and letting `s` tend to infinity gives the
+claim. ∎
+
+Remarks.
+
+* Theorem 38 is uniform in the position `u` of the interval; Corollary 39 is not, because
+  Theorem 32 is used for the scale.
+* *What is known, and what is added.* That an invariant set has equal shares in residue
+  classes is in the literature, for more moduli and with a weaker rate. Petojević and
+  Tamura (arXiv:2611.39424) use that the orbits of `N` and `N + c` have met after `n`
+  steps of `T` for all but a proportion `C sqrt((1 + log(2 + |c|))/n)` of the `N`, so that
+  an invariant set is nearly invariant under the shift by `c`. Their Proposition 12.16:
+  for every set `G` of positive integers with `1_G(N) = 1_G(T(N))` above a threshold `K`,
+  every odd `d` with `(1 + log(2 + d))^2 <= (1/4) log2 x` and every `a`,
+
+      | d #{N <= x in G, N = a mod d} / x  -  #{N <= x in G} / x |  <=  C log(2 + d)/sqrt(log x) + d (K + 5)/sqrt(x).
+
+  Their Theorem 12.40 gives the same with `4 eps` on the right for all moduli up to
+  `x^{kappa(eps)}`; they refer to Leen and to another source for earlier versions with odd
+  moduli. So Corollary 39 is not new, and the equal shares modulo 35 measured below are an
+  instance of their theorem. Theorem 38 adds the rate: `(log x)^{-A}` for every `A` instead
+  of `(log x)^{-1/2}`, for the moduli `3^k`, with constants that do not depend on the set.
+  They remark after their Proposition 12.16 that coalescence cannot give more than
+  `(log x)^{-1/2}` at this depth and that another argument might; their Problem 14.6 asks
+  whether arithmetic cancellation improves the bound. Theorem 38 answers this for the map
+  `3n + 1` and the moduli `3^k`, on the strength of Proposition 7.3 of Tao's paper, with
+  constants that are not computed.
+* *The density a second time.* Let `F(x)` be the number of members of a `T`-invariant set
+  up to `x` and `F_2(x)` the number of those that are `2 mod 3`. Every odd `N` has
+  `T(N) = 2 mod 3`, so `F(x) = F(x/2) + F_2(3x/2) + O(1)`. Their Proposition 12.35 and
+  Corollary 12.37 deduce from this identity and from their Propositions 12.29 and 12.30
+  that the set has a natural density as soon as `|3 F_2(x) - F(x)| <= x h(log x)` with
+  `h` integrable, and their Remark 12.38 notes that `(log x)^{-1/2}` is not integrable.
+  Theorem 38 with `k = 1`, applied to the odd parts (`N = 2^v N'` is `2 mod 3` exactly when
+  `N'` is `2^{1-v} mod 3`; sum over `v`), gives `|3 F_2(x) - F(x)| <= C_A x (log x)^{-A}`. So
+  Theorem 32 also follows from Theorem 38 and their criterion, and their defect integral
+  `int (F_2(x) - F(x)/3) x^{-2} dx` converges absolutely with the tail beyond `X` at most
+  `C_A (log X)^{1-A}`. I read their propositions for this but did not check them line by
+  line.
+* Moduli prime to 6 have no rate better than `(log x)^{-1/2}`. For a prime `q >= 5` the
+  residue of `Syr^n(N)` modulo `q` depends on that of `N`, and the argument of Theorem 38
+  would need the mixing of the offsets `F_n(a)` modulo `3^n q`, that is, Proposition 7.3
+  of the paper for characters of `Z/3^n q`. That is not in the paper.
+* Measured (`bin/inv_density 28 a classes q`, the odd `N` of `[2^27, 2^28)`): for `G_5` the
+  nine classes modulo 9 have the proportions 0.93793 to 0.93807 around 0.93799, and the
+  largest deviation from the common value, in standard deviations of a binomial sample,
+  is 0.9 (modulo 9), 0.9 (modulo 32), 1.7 (modulo 72); for `G_7` it is 2.0 (modulo 27) and
+  2.3 (modulo 81). For the modulus 35, where only the rate `(log x)^{-1/2}` is proved, it
+  is 1.7 for `G_7`.
+
+## A rate for the density
+
+Theorem 32 gives the limit without saying how fast it is approached. The errors of
+Corollary 31 are summable, and this is enough for a rate. The rate is a small power of
+`1/log x`, and its exponent depends on how well `log2 3` is approximated by rationals.
+Write `theta = log2 3`, and `||x||` for the distance from the real `x` to the nearest
+integer.
+
+**Hypothesis D(nu).** `nu > 1`, `0 < c_0 <= 1`, and `|| j theta || >= c_0 j^{-nu}` for every
+integer `j >= 1`.
+
+D(13.3) holds with `c_0 = 2.1^{-13.3}`. This follows from an estimate of Rhin (G. Rhin,
+*Approximants de Padé et mesures effectives d'irrationalité*, Progress in Math. 71 (1987),
+155–164): `|u_1 log 2 + u_2 log 3| >= H^{-13.3}` for integers `u_1, u_2` with
+`H = max(|u_1|, |u_2|) >= 2`. For `j >= 1` let `k` be the integer nearest to `j theta`; then
+`2 <= k <= 2.1 j` and `|| j theta || = |j log 3 - k log 2| / log 2 >= (2.1 j)^{-13.3}`. I have
+not read Rhin's paper. The estimate is quoted as it is applied by Simons
+(arXiv:2205.10582, Section 3, "Rhin's proposition on p. 160", with `u_0 = 0`), which I read.
+
+**Lemma 40 (the density varies slowly with the scale).** Let `G` be an invariant set and
+`f(L) = d_G([0, 2^L))` for real `L`. There is an absolute `L_0` such that for `L >= L_0`
+
+  (a) `|f(L + 1) - f(L)| <= 5 L^{-1/2}` and `|f(L + theta) - f(L)| <= 5 L^{-1/2}`;
+
+  (b) `|f(L + s) - f(L)| <= s + 6 * 2^{-L}` for every `s >= 0`;
+
+  (c) under D(nu), with `eta = 1/(2 nu + 2)`: `|f(L + t) - f(L)| <= C L^{-eta}` for
+      `|t| <= 1` and `L >= L_1`, where `C` and `L_1` depend only on `nu` and `c_0`.
+
+*Proof.* (b) Let `O(x)` be the number of odd integers in `[0, x)` and `G(x)` the number of
+those in `G`, so that `|O(x) - x/2| <= 1/2` and `f(L) = G(2^L)/O(2^L)`. Put `x = 2^L`,
+`x' = 2^{L+s}`. Then `G(x') = G(x) + D` with `0 <= D <= O(x') - O(x)`, and
+
+    f(L + s) - f(L)  =  D/O(x')  -  (G(x)/O(x)) (1 - O(x)/O(x')).
+
+Both terms on the right lie between 0 and `w = 1 - O(x)/O(x')`, so the left side is at most
+`w` in absolute value, and
+`w <= (x' - x + 2)/(x' - 1) <= (1 - 2^{-s}) + 3/(x' - 1) <= s + 6 * 2^{-L}` for `L >= 1`.
+
+(a) Put `e(L) = f(L) - sum_{a >= 1} 2^{-a} f(L + theta - a)`. The interval
+`3 * 2^{-a} [0, 2^L)` is `[0, 2^{L + theta - a})`, so by Corollary 31 with `A = 3`,
+`|e(L)| <= C_3 L^{-3}` for `L >= L_*`; and `|e(L)| <= 1` for all `L`. Let `a_1, a_2, ...` be
+independent and geometric, `S_k = a_1 + ... + a_k`, and `p_n(k) = P(S_n = k)`. Applying the
+definition of `e` repeatedly,
+
+    f(L)  =  E f(L + n theta - S_n)  +  R_n(L),        R_n(L) = sum_{k < n} E e(L + k theta - S_k).
+
+Let `n <= L/8 + 1`. On the event `S_n <= L/2` all the arguments `L + k theta - S_k`, `k < n`,
+are at least `L/2`. By T2 the complement has probability at most `C exp(-c L)`. So
+`|R_n(L)| <= n C_3 (L/2)^{-3} + n C exp(-c L) <= 1/L` for large `L`.
+
+Take `n = floor(L/8)`. Then
+
+    f(L + 1) - f(L)  =  sum_k ( p_n(k + 1) - p_n(k) ) f(L + n theta - k)  +  R_n(L + 1) - R_n(L).
+
+The sequence `p_n(k) = binom(k-1, n-1) 2^{-k}` increases up to `k = 2n - 2`, takes the same
+value at `2n - 1`, and decreases afterwards (the ratio `p_n(k+1)/p_n(k)` is
+`k/(2(k - n + 1))`). So `sum_k |p_n(k+1) - p_n(k)| = 2 p_n(2n - 1) = binom(2n-2, n-1) 4^{-(n-1)}
+<= (pi (n - 1))^{-1/2}`, which is below `2 L^{-1/2}` for large `L`. With the bound for `R_n`
+this gives the first inequality.
+
+For the second, `f(L + theta) = E f(L + (n+1) theta - S_n) + R_n(L + theta)` and
+`f(L) = E f(L + (n+1) theta - S_{n+1}) + R_{n+1}(L)`. Since
+`p_{n+1}(k) = sum_a 2^{-a} p_n(k - a)`,
+
+    sum_k | p_{n+1}(k) - p_n(k) |  <=  sum_a 2^{-a} sum_k | p_n(k - a) - p_n(k) |  <=  sum_a 2^{-a} a (pi (n-1))^{-1/2}  =  2 (pi (n-1))^{-1/2},
+
+which is below `4 L^{-1/2}`.
+
+(c) *A covering.* Let `Q` be a large integer. By Dirichlet's theorem there are integers
+`1 <= q <= Q` and `p` with `|q theta - p| < 1/Q`, and dividing both by their greatest common
+divisor keeps this; so let them be coprime. By D(nu), `c_0 q^{-nu} <= 1/Q`, that is,
+`q >= (c_0 Q)^{1/nu}`. For `0 <= i < q`, `|i theta - i p/q| < 1/Q`, and the numbers `i p/q`
+run through all the multiples of `1/q` modulo 1. So for every real `t` there are
+`0 <= i < q` and an integer `k` with
+
+    | i theta - k - t |  <=  1/(2q) + 1/Q  <=  (c_0 Q)^{-1/nu},
+
+the last for `Q >= Q_0(nu, c_0)`, because `nu > 1`.
+
+*The chain.* Let `|t| <= 1` and `Q = ceil(L^{nu eta})`, and take `i, k` as above; then
+`i < Q` and `|k| <= i theta + 2 <= 2Q`. Go from `L` to `L + i theta` in `i` steps of
+`theta`, and from there to `L + i theta - k` in `|k|` steps of `1` or `-1`. All the points
+passed are at least `L - 2`, so by (a) each step changes `f` by at most `6 L^{-1/2}`, and
+`|f(L + i theta - k) - f(L)| <= 18 Q L^{-1/2} <= 36 L^{nu eta - 1/2} = 36 L^{-eta}`. The points
+`L + i theta - k` and `L + t` differ by at most `(c_0 Q)^{-1/nu} <= c_0^{-1/nu} L^{-eta}`, so by
+(b) the values of `f` there differ by at most `c_0^{-1/nu} L^{-eta} + 6 * 2^{2-L}`. ∎
+
+**Theorem 41 (a rate for the density).** Assume D(nu) and put `eta = 1/(2 nu + 2)`. There
+are `C` and `B_0`, depending only on `nu` and `c_0`, such that for every invariant set `G`,
+with `d(G)` its natural density among the odd integers,
+
+    | d_G([0, 2^B))  -  d(G) |  <=  C B^{-eta}        for all real B >= B_0,
+
+that is, `| #(G ∩ [1, x]) - d(G) x/2 | <= C x (log x)^{-eta}` for large `x`. By Rhin's estimate
+this holds with `eta = 1/28.6 > 0.0349`.
+
+*Proof.* Let `L >= B >= max(L_*, 2 L_1)`, and let `Lambda_k`, `tau` be as in the proof of
+Theorem 32. It is shown there, from Corollary 31 alone, that
+
+    | f(L) - E f(Lambda_tau) |  <=  C' / B^2
+
+(the case `A = 3`). Put `V = B - Lambda_tau > 0`. If `tau = k` then `Lambda_{k-1} >= B` and
+`a_k = Lambda_{k-1} - B + theta + V`. The expected number of `k` with `Lambda_k` in
+`[B + j, B + j + 1)` is at most `C_0`, and `P(a > y) <= 2^{1-y}`, so for `x >= 0`
+
+    P(V > x)  <=  C_0 sum_{j >= 0} 2^{1 - j - theta - x}  <=  2 C_0 2^{-x}.
+
+On the event `V <= B/2`, go from `B` to `Lambda_tau` in at most `V + 1` steps of length at
+most 1, through points that are at least `B/2`. By Lemma 40 (c),
+`|f(Lambda_tau) - f(B)| <= (V + 1) C (B/2)^{-eta}`. Hence
+
+    | E f(Lambda_tau) - f(B) |  <=  C (B/2)^{-eta} E(V + 1)  +  P(V > B/2)  <=  C'' B^{-eta},
+
+and `|f(L) - f(B)| <= C'' B^{-eta} + C'/B^2` for all `L >= B`. So `f(L)` satisfies the
+Cauchy criterion as `L -> infinity`, its limit is `d(G)`, and letting `L -> infinity` gives the
+claim. For the count, `f(log2 x) = G(x)/O(x)` in the notation of the proof of Lemma 40. ∎
+
+Remarks.
+
+* The proof does not use the renewal theorem. It proves the existence of the density
+  again, by the Cauchy criterion.
+* Theorem 32 and Theorem 41 say different things. Theorem 32 gives the density up to
+  `C_A B^{1-A}` from the function `f` on a neighbourhood of `B`, weighted with `pi`.
+  Theorem 41 gives it up to `C B^{-eta}` from the single number `f(B)`. The constants are
+  those of T1 to T3 and are not computed.
+* For a set invariant above a threshold `N_0`, Corollary 31 has the additional error
+  `4 N_0 2^{-L/2}` (remark after Theorem 32), and Lemma 40 and Theorem 41 hold with `L_0`,
+  `L_1` and `B_0` depending also on `N_0`.
+* With Theorem 38: for `3^k <= x^{1/8}`, the number of odd `N <= x` in `G` with
+  `N = r mod 3^k` is `3^{-k} (x/2) ( d(G) + O( (log x)^{-eta} + (3 D_0)^k (log x)^{-A} ) )`.
+* *Why the approximation of `log2 3` by rationals enters.* The relation
+  `f(L) = sum_a 2^{-a} f(L + theta - a)` has the exact solutions `e^{sL}` with
+  `e^{s theta} = 2 e^s - 1` (section "Invariant sets"). For the root `s_j` near `2 pi i j`,
+  `-Re s_j` is about `4 pi^2 ||j theta||^2 / delta^3`. The function
+  `1/2 + (8 pi j)^{-1} Re e^{s_j L}` has values in `[0, 1]`, satisfies (b) and the relation
+  exactly, and differs from its limit by about `(8 pi e j)^{-1}` at `L = 1/|Re s_j|`. If
+  `||j theta||` is about `j^{-nu}` for infinitely many `j`, this is about `L^{-1/(2 nu)}`. So
+  an argument that uses only the relation and (b), as the proof above does, cannot give an
+  exponent better than `1/(2 nu)` with constants uniform in the function; the proof gives
+  `1/(2 nu + 2)`. The value expected for `log2 3` is any `nu > 1`, which would give exponents
+  up to `1/4`; with `nu = 1` the limit of such arguments is `(log x)^{-1/2}`. Whether the
+  densities of actual invariant sets converge faster I do not know. The oscillations
+  measured for `G_5` and `G_7` have small amplitudes, about `10^{-4}`.
+* *Relation to the literature.* Problem 14.6 of Petojević and Tamura (arXiv:2611.39424)
+  asks for sharp bounds for `sup_{1/Lambda <= lambda <= Lambda} |F(lambda x)/(lambda x) - F(x)/x|`
+  and for an effective remainder in the defect integral of their Proposition 12.35. They
+  note that an effective modulus for the first follows from their pair estimate "using a
+  finite net of translations generated by `log 2` and `log 3`"; that is the idea of
+  part (c), and a bound of the kind of part (a) is within reach of their pair estimate
+  (their Proposition 12.29 is a statement of this kind in the limit). Lemma 40 makes the
+  modulus explicit, `C (log x)^{-eta}`. The step from slow variation to the limit with a rate (Theorem 41)
+  uses that the errors of Corollary 31 are summable, which the bound `(log x)^{-1/2}` of
+  the pair estimate is not (their Remark 12.38). I did not find Theorem 41 in what I read.
+
 ## What this does and does not give
 
-* It says nothing about reaching 1. Like every result in this folder it concerns descent
-  to a bounded multiple of the natural floor of the window.
+* Theorem 22 and its corollaries up to Corollary 29 say nothing about reaching 1. They
+  concern descent to the natural floor of the window times a factor that may grow
+  arbitrarily slowly. The section on invariant sets says something about the set of the
+  integers that reach 1, but not that it is large.
 * The constants `C_A` are not computed. They contain the constants of Proposition 7.3 of
   the paper, which are not explicit there. The explicit statements of
   `notes/first-passage.md` (Theorem 8, Theorem 12, `src/descent_bound2.py`) keep their
@@ -826,6 +1472,16 @@ it is 0.0006, 0.0025, 0.0077 for `n = 16, 20, 24`, against 0.006 at `n = 16` and
   band average needs (`P(r = R) <= C/sqrt(h)` on a window); Corollary 29 gives a local bound
   of that order for the sum of the valuations at a fixed number of steps, which is a
   different quantity.
+* Corollary 34 turns the handoff's hit fraction on a dyadic block into `d_1 Phi(w)` up to
+  `o(1)`. It does not say that `d_1 = 1`, or even that `d_1 > 0`. Theorem 32 reduces
+  `d_1 >= 1 - eps` to a finite verification, but with constants that are not computed; and
+  the slow oscillations described after Corollary 34 show that the density of an invariant
+  set cannot be read off from its initial segment to better than a few times `10^{-4}`
+  without such constants.
+* The rate of Theorem 41, `(log x)^{-1/28.6}`, is very slow, and its constant is not
+  computed. It is a bound for all invariant sets at once; for such a bound the exponent
+  cannot exceed `1/2` by this kind of argument (last remarks of that section). Nothing
+  here says how fast the density of one given set, such as the tree of 1, is approached.
 * The hypothesis `P(alpha)` of `notes/first-passage.md` is not proved by this. Theorem 22
   makes it unnecessary for the descent statement. Whether two members of a window share the
   pair (odd steps, ticks) at the first passage below the floor with probability
@@ -833,17 +1489,25 @@ it is 0.0006, 0.0025, 0.0077 for `n = 16, 20, 24`, against 0.006 at `n = 16` and
   error of order 1.
 * For the handoff: the window average of its Section 4 needs, for a window, a bound on
   the members that fail to come down. Corollary 23 gives that for every window with any
-  slowly growing margin, where before it needed the margin `(log H)^{9.99}`.
+  slowly growing margin, where before it needed the margin `(log H)^p`, `p > 9.9911...`.
 
 ## How it was checked
 
-* `src/check_handoff.py`, checks N14 to N16.
+* `src/check_handoff.py`, checks N14 to N19.
   N14: the conditional product formula of Section 7.1 of the paper, value by value of the
   pair sums (this is what lets the weight of Lemma 19 through), and the reduction used for
   odd `p`. N15: identities (1), (2), the splitting of `X_n` at a prefix sum, injectivity and
   the mechanism of Lemma 18. N16: Lemma 21 end to end in exact arithmetic on small cases:
   the set identity of step (ii), the counts of step (i), the tilt formula of step (vii), and
-  the inequality of the lemma itself with its constants.
+  the inequality of the lemma itself with its constants. N17: the comparison that is new in
+  Proposition 30 (the model of Lemma 21 against an untilted start after `m` steps), within
+  `18/K`; at `K = 512` the distance found is `10^{-5}`. N18: Lemma 37 for point masses,
+  among them a multiple of 3, and for arbitrary laws of the residue. N19: the finite
+  ingredients of Lemma 40, namely the two variation identities for the law of a sum of
+  geometric variables (exactly, `n <= 40`), part (b) on 400 sets, and the covering by
+  multiples of `log2 3` for 206 values of `Q` up to 3000. For N16 to N19 changes to the
+  formulas were tried; those that are detected and the one that is not are listed in the
+  file.
 * `src/joint_mix.py`: the joint law of the offset modulo `3^n` and of the sum, exactly, for
   `n <= 11`. Conditioned on the sum being `2n`, the oscillation between the scales `3^{n-1}`
   and `3^n` is 0.34, 0.25, 0.20, 0.18 for `n = 5, 8, 10, 11`; unconditioned it is 0.30, 0.21,
@@ -896,5 +1560,31 @@ it is 0.0006, 0.0025, 0.0077 for `n = 16, 20, 24`, against 0.006 at `n = 16` and
   empty. Only Lemma 21 has a finite statement that can be tested, and at sizes that can be
   enumerated its oscillation term is of order 1. The theorem rests on Theorem 20 and, through
   it, on Proposition 7.3 of the paper.
-* The second half (the addendum, Corollaries 26 and 27, Theorem 28, Corollary 29) was
-  written after these reviews. Its review is recorded below once it is done.
+* **Independent review of the addendum, Corollaries 26 and 27, Theorem 28, Corollary 29
+  and of the corrected Lemma 21** (own code). Result: no error; every proof was followed
+  line by line, given T1 to T3, Lemma 18, Lemma 19 and Theorem 20. Lemma 21 in its present
+  form was tested on 370 exact cases with each step asserted separately. For Corollary 26
+  the reviewer simulated the model (the martingale has mean 1 within the Monte Carlo error
+  for `h` up to `4 * 10^7`, the limit law is normal to a distance 0.005 to 0.007) and
+  followed real orbits (`h = 1600`, `B = 60`, three kinds of window: 4 to 11 failed
+  histories in 3000, where the model gives 8; no violation of
+  `k_J - 14B <= kappa_B <= k_J` in about 47,000 cases). The construction in the proof of
+  Corollary 29 was run literally on 28,885 cases with `h` up to `1.7 * 10^14` without a
+  violated hypothesis of Theorem 28; the tables of this note were reproduced with the
+  reviewer's own programs. Nine wording points, among them two in the status paragraph
+  (it said "no error that affects a statement" although the statement of Lemma 21 had been
+  corrected, and "hit counts" without "on dyadic blocks") and the exponent 9.99 written
+  below its threshold 9.9911...; all applied. Not checked by the reviewer: the handoff
+  itself, the Petojević and Tamura preprint, and the items taken as given.
+* `src/inv_density.c`: the measurements in the sections on invariant sets and residue
+  classes. `src/offset_extra.py`: the quantity of Theorem 36 for small `n`, in floating
+  point. `Osc_{n,n+e}` of the law of `X_n` modulo `3^{n+e}` is 0.60, 0.36, 0.26, 0.21, 0.18,
+  0.16 for `e = 1` and `n = 2, 4, 6, 8, 10, 11`; 1.24, 0.95, 0.77, 0.64, 0.54 for `e = 2` and
+  `n = 2, 4, 6, 8, 10`; 1.61, 1.36, 1.15, 0.98, 0.91 for `e = 3` and `n = 2, 4, 6, 8, 9`. It
+  decreases in `n` and grows with `e`, as the bound `C_A D_0^e n^{-A}` does; as with
+  Theorem 20, these sizes are far from the range where the bound has content.
+* The sections "Invariant sets", "Residue classes" and "A rate for the density"
+  (Proposition 30 to Theorem 41) were written after the three reviews. Two further
+  independent reviews, one of Proposition 30 to Corollary 39 and one of Lemma 40 and
+  Theorem 41, were under way when this was written; until their results are recorded
+  here, these three sections have been checked by me only (and by N17 to N19).
