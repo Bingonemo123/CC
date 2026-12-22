@@ -139,7 +139,12 @@ d'irrationalité*, Progress in Math. 71 (1987), 155–164) in the form
 irrationality of `log2 3` used in Theorem 41 of `notes/window-mixing.md`. Rhin's paper
 itself was not read. A search summary says that the exponent 7.616 holds for all large
 `H`; that was not verified and is used only in a conditional remark
-(`notes/window-mixing.md`, after D(13.3)).
+(`notes/window-mixing.md`, after D(13.3)). Zudilin's survey (*An essay on irrationality
+measures of pi and other logarithms*, arXiv:math/0404523v2, Section 3, read for this)
+quotes from Rhin's paper only Theorem 3: `mu(gamma) < 8.616` for every nonzero `gamma` in
+`Q log 2 + Q log 3`. That bounds `|q gamma - p|` for one fixed `gamma`; the forms
+`b log 2 + c log 3` with independent `b, c` that D(nu) needs are not covered by it, and the
+survey does not mention 7.616.
 
 **T. L. Draper and F. A. Saad, *Space–entropy lower bounds for random sampling*,
 arXiv:2607.14503v1 (July 2026).** Read only for one citation (through arXiv's public

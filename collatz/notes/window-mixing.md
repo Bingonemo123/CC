@@ -1482,7 +1482,10 @@ independence measure `nu(1, log 2, log 3)` is the least number such that for eve
 `nu' > nu(1, log 2, log 3)`, `|a + b log 2 + c log 3| >= H^{-nu'}` for all integer triples
 `(a, b, c) != 0` with `H = max(|a|, |b|, |c|)` large. The case `a = 0`, with `H <= 2.1 j` as
 above, gives D(nu') for every `nu' > nu(1, log 2, log 3)`. A search summary gives
-`nu(1, log 2, log 3) <= 7.616` from Rhin's paper above (not read). If that holds, Theorem 41
+`nu(1, log 2, log 3) <= 7.616` from Rhin's paper above (not read; its source is unclear:
+Zudilin's survey, arXiv:math/0404523, read for this, states from that paper only
+`mu(gamma) < 8.616` for each fixed nonzero `gamma` in `Q log 2 + Q log 3`, which concerns
+the forms `p + q gamma` and does not give D(nu)). If the bound 7.616 holds, Theorem 41
 holds with every `eta < 1/(2 * 7.616 + 2) = 0.0580` and Theorem 43 with every
 `eta < 1/(2 * 7.616) = 0.0656`, against `0.0349` and `0.0375` from D(13.3). The smaller bound
 `nu(1, ln 2, ln 3) <= 4.116201` is quoted by Draper and Saad (arXiv:2607.14503, 2026, read
