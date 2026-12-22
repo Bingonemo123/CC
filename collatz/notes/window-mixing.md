@@ -107,7 +107,10 @@ Further consequences are in the later sections.
   `d(P(a)) -> 0` is equivalent to the absence of unbounded orbits (Corollary 66). Measured at
   `2^20`, `2^24` and `2^28`: the largest `d(P(a))` of an octave `[y, 2y)` is about
   `2.3 y^{-1/2}`, on the orbits of path records, as the model of Lagarias and Weiss predicts,
-  and in the mean over each class of `a/m(a)` the trees follow the octave law.
+  and in the mean over each class of `a/m(a)` the trees follow the octave law. From below,
+  the trees are not flat at the scale of single points: `y sum d(P(a))^2` and
+  `y max d(P(a))` over the odd `a` of `[y, 2y)` tend to infinity (Corollary 67, from Theorem 54
+  and the fact that the limit density of Tao's random variable is not square integrable).
 * An invariant set has the same density in every residue class modulo `3^k`, up to
   `C_A D_0^k (log x)^{-A}` for every `A` (Theorem 38). That the shares are equal is known
   for all moduli, with the rate `(log x)^{-1/2}` (Petojević and Tamura); the rate is what
@@ -156,7 +159,8 @@ tree" (Theorem 64, Corollaries 65 and 66) has had a twelfth review: no error and
 proof. It found that part of Corollary 66 (that `d(D) = 0` gives `d(P(a)) -> 0`, and the
 exclusion of a trunk) already follows from Theorem 58, so that the section's first sentence
 ("nothing above gives an upper bound for a single tree") was false; and eleven points of
-wording, notation and measurement. All are applied; the section now says what is new.
+wording, notation and measurement. All are applied; the section now says what is new. Corollary 67 was added after
+that review and is checked by me only.
 Everything rests on
 Proposition 7.3 of the paper, which neither I nor the reviewers re-proved.
 
@@ -3874,6 +3878,36 @@ start with `o_0` prime to 3 (a Syracuse value is never divisible by 3); then `P(
 contained in every `P(o_j)`, its density is positive by Mazur's theorem, and the `o_j` are
 not bounded. (i) gives (iii): if `m(a) <= K` for infinitely many `a`, one odd `b <= K` has
 infinitely many of them on its orbit. (iii) gives (ii) by Corollary 65. ∎
+
+The lower half of the octave law also says that the trees are far from flat at the scale of
+single points. With `<f>_k` the mean over `Z/3^k` and `rho_k = (2/3) 3^k mu_k` as in
+`notes/predecessor-constant.md`:
+
+**Corollary 67 (the trees are not flat at the scale of a point).** For every `k`,
+
+    liminf_{y -> infinity}  y sum_{a odd, y <= a < 2y} d(P(a))^2  >=  (9/(2 delta^2)) <rho_k^2>_k,
+    liminf_{y -> infinity}  y max_{a odd, y <= a < 2y} d(P(a))  >=  (2/delta) (3/2)^k.
+
+The right sides tend to infinity with `k` (the first at least linearly, by Proposition D
+there). So `y sum d(P(a))^2 -> infinity`: two independent random starts have, in the mean,
+more than any constant times `1/y` common odd points in `[y, 2y)`; and
+`y max d(P(a)) -> infinity`.
+
+*Proof.* For a class `r` modulo `3^k` let `E_r(y)` be the odd `a` of `[y, 2y)` with
+`a = r mod 3^k`; it has at most `y/(2 * 3^k) + 1` members, and by Theorem 54 the sum of
+`d(P(a))` over it is at least `P_k(r)/delta - o(1)`, where
+`P_k(r) = P(Syrac(Z/3^k Z) = r) = (3/(2 * 3^k)) rho_k(r)`. By Cauchy and Schwarz the sum of
+`d(P(a))^2` over `E_r(y)` is at least the square of that sum divided by the number of
+members, so in the limit `y sum d(P(a))^2 >= 2 * 3^k delta^{-2} sum_r P_k(r)^2
+= (9/(2 delta^2)) <rho_k^2>_k`. The largest `d(P(a))` on `E_r(y)` is at least the mean, so
+`y max d(P(a)) >= 2 * 3^k P_k(r)/delta - o(1)`; for `r = -1`, the fixed point of
+`z -> (3z + 1)/2`, `P_k(-1) >= 2^{-k}` (all valuations equal to 1). ∎
+
+Measured, `y sum d(P(a))^2` is 148, 176 and 242 at `y = 2^20, 2^24, 2^28` (the largest 100
+trees carry 46%, 32% and 32% of it); the right side of the first bound is 84, 95 and 106 at
+`k = 13, 15, 17`, where `3^k` is about `y`. The growth is that of `<rho_k^2>_k`, which is
+`3.23`, `3.65` and `4.07` there: the fact that the limit density of Tao's random variable is
+not square integrable shows up in the trees.
 
 Remarks.
 
