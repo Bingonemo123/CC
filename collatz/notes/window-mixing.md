@@ -2095,7 +2095,7 @@ Remarks.
   reciprocals over a level neither grows nor dies out unless the density is 0: this is
   the reciprocal layer mass that the handoff lists among its secondary quantities, and
   its limit is now tied to the density. If the positive lower density of
-  Mazur's preprint (not refereed; every step checked here, including its analytic input
+  Mazur's preprint (not refereed; every step checked here and independently reviewed, including its analytic input
   from an earlier paper of his, down to Tao's published Proposition 1.14) holds, then `d(P(e)) > 0` for every `e`
   prime to 3, and every such `W_j(e)` has a positive limit.
 * *No rate without knowing the tree.* The bounds are in terms of `N_j`, the least number
@@ -3283,7 +3283,7 @@ Remarks.
   orbit is unbounded, and let `e` be an odd number on it; `e = Syr(N)` for some `N`, so `e`
   is not divisible by 3. Every orbit through `e` is unbounded, so `D` contains `P(e)`, and
   `d(D) >= d(P(e))`. If the positive lower density of
-  Mazur's preprint (not refereed; every step checked here, including its analytic input
+  Mazur's preprint (not refereed; every step checked here and independently reviewed, including its analytic input
   from an earlier paper of his, down to Tao's published Proposition 1.14) holds for every `e` prime to 3, then `d(P(e)) > 0`. So under
   that result `d(D) = 0` holds exactly when no orbit is unbounded; Corollary 59 (a) then
   says that the octave law for cut-off counts is equivalent to the absence of unbounded

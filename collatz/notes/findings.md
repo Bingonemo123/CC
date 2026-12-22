@@ -759,7 +759,10 @@ sits at the bottom of the recursion.
   preprint, not refereed; `notes/literature-2026.md`). It has since been read in full, with
   the earlier paper of his from which its analytic input comes, and every step of the
   qualitative statements has been checked here (December 2026; the computations in
-  `src/check_mazur_section3.py`), with no error found. They rest on Tao's Proposition 1.14,
+  `src/check_mazur_section3.py`), with no error found. An independent review re-derived the
+  same steps with its own exact checks and found no fatal error; its one gap (the
+  uniformity of the predecessor paper's Appendix A.2) has the repair already recorded here,
+  and its minor points are applied. They rest on Tao's Proposition 1.14,
   which is published; its proof (through Proposition 7.3) was read, not re-derived. Not
   checked: the explicit constants of the earlier paper, and the Lean formalizations, which
   were not compiled. The strongest bound of this kind in the refereed literature is

@@ -6,15 +6,19 @@ the parts that are computations.
 
   1. The concentration bound P(|A_1 + ... + A_t - 2t| > v) <= 2 exp(-min(v^2/(32t), v/8))
      for independent A_i with P(A = a) = 2^-a: the cumulant bound psi(l) <= 8 l^2 on
-     |l| <= 1/4 that gives it, and the exact tails for small t.
+     |l| <= 1/4 that gives it, and the exact tails for small t and every real v (the sum is
+     an integer, so for v in [k, k+1) the worst case is the left limit v -> k+1).
   2. The numerical constants: C_s, G, q_1, q_2, the moduli, Section 8.3 with b = 2^80,
      4 * 6! * 2560000^6 <= C_s, r_b >= 0 and the positive word (1, 2, ..., 2, 3).
   3. The transfer identities behind (3.7), exactly modulo 3^Q for small Q: Lemma 2.1, the
      formula for F_w, sum over a prefix-free V of T_w rho_{Q-|w|} = rho_Q on the prefix events
      (so it is <= rho_Q with missing mean (2/3)(1 - p(V))), and that a nonempty residue
-     fibre is an actual inverse Syracuse orbit with the given valuations.
+     fibre is an actual inverse Syracuse orbit with the given valuations, whose source x
+     has the fibre's residue (F_w(x mod 3^t) = R mod 3^(t+|w|) for t <= 3).
   4. The valuation range used in (3.9): sum_j sB(d_j - b_j) is within 2n of B(D) - B(B*),
-     and the per-word factor of 2^A 3^-d lies in [(4/3)^b / 2, 2^(K+1) (4/3)^b].
+     and the rounding factor 2^sB(x) 3^-x lies in [1, 2) for x >= 0 and (1/2, 1] for x < 0
+     (the per-word bound of Proposition 5.2 is derived from it in the note; no words are
+     tested here).
   5. Lemma 4.1: (4^j - 1)/3 runs through every class modulo 3^q.
 
 Run: python3 src/check_mazur_section3.py   (about a minute)
@@ -64,11 +68,13 @@ for t in list(range(1, 41)) + [100, 400]:
         if t + v > F:
             break
         p = up[t + v] + (lo[t - v] if t - v >= 0 else 0)
-        r = p / (2 * exp(-min(mpf(v) ** 2 / (32 * t), mpf(v) / 8)))
+        # P(|S - 2t| > u) is the same for all real u in [v, v + 1): test the left limit v + 1
+        u = mpf(v + 1)
+        r = p / (2 * exp(-min(u ** 2 / (32 * t), u / 8)))
         if r > worst:
-            worst, where = r, (t, v)
-check("exact tails <= 2 exp(-min(v^2/32t, v/8)) for t <= 40, 100, 400", worst <= 1,
-      "max ratio %.3f at (t, v) = %s" % (float(worst), where))
+            worst, where = r, (t, v + 1)
+check("exact tails <= 2 exp(-min(v^2/32t, v/8)), all real v, t <= 40, 100, 400", worst <= 1,
+      "max ratio %.5f at (t, v -> %s from below)" % (float(worst), where))
 
 # 2. Constants ----------------------------------------------------------------------
 Cs = 8 * factorial(35) * mpf(576) ** 35
@@ -219,7 +225,7 @@ for w in ([1], [2], [3, 1], [1, 1, 2], [2, 4, 1]):
             ok = False
 check("T_w rho_{Q-|w|} = (2/3) 3^Q P(Y_Q = y, letters = w), Q = %d" % Q, ok)
 
-# A prefix-free family: the first-crossing words of the walk A_s against the barrier 2s - 1/2
+# A prefix-free family: the first-crossing words of the walk A_s over the barrier 2s,
 # truncated at length 3 (every word of length <= 3 whose partial sums first exceed 2s at its end).
 V = []
 
@@ -275,7 +281,10 @@ for _ in range(3000):
     if integral:
         end, vals = syr_word(x, d)
         ok &= end == R and vals == w and x % 2 == 1 and x > 0
-check("nonempty residue fibre <=> actual odd inverse orbit with exactly these valuations", ok)
+        for t in range(1, 4):  # the source has the fibre's residue modulo 3^t
+            ok &= F(w, x % 3 ** t, 3 ** (d + t)) == R % 3 ** (d + t)
+check("nonempty residue fibre <=> actual odd inverse orbit with exactly these valuations,"
+      " and its source x has F_w(x mod 3^t) = R mod 3^(t+d), t <= 3", ok)
 
 # 4. Valuation range for (3.9) and the per-word factor in (3.5) -------------------------
 def sB(x):

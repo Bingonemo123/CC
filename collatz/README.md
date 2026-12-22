@@ -11,7 +11,8 @@ and `notes/literature-2026.md`.** In short:
   with its rate (`notes/pair-chain.md`, Theorem 3); Step 6 is Mazur's predecessor theorem
   (two 2026 preprints, not refereed; every step of the qualitative statement has been
   checked here from Tao's published Proposition 1.14, `notes/literature-2026.md` and
-  `src/check_mazur_section3.py`; its Lean code was not compiled here); the band average `E_i` of Section 4, on
+  `src/check_mazur_section3.py`, and re-derived by an independent review: no fatal error,
+  one gap with its repair; its Lean code was not compiled here); the band average `E_i` of Section 4, on
   which Steps 2 to 5 rest, is equivalent to the conclusion it is meant to give. Given
   Mazur's theorems the conjecture is equivalent to density one for the tree of 1. It is
   the conjunction of two parts. (1) No unbounded orbit: with Mazur's theorem and
@@ -144,8 +145,8 @@ and `notes/literature-2026.md`.** In short:
     octave `[y, 2y)` from below `y 2^{-sqrt(log2 y)/2}` have a density that tends to 0, and
     almost every `N` has an unbounded orbit or an orbit that stays below
     `N 2^{2 (log2 N)^{1/8} + 1}`. If predecessor sets have positive density (Mazur's preprint,
-    not refereed; every step checked here, with the earlier paper of his on which it rests,
-    down to Tao's published Proposition 1.14), `d(D) = 0` means that no orbit
+    not refereed; every step checked here and in an independent review, with the earlier
+    paper of his on which it rests, down to Tao's published Proposition 1.14), `d(D) = 0` means that no orbit
     is unbounded at all. None of this shows that any orbit is bounded, and none of it
     distinguishes the tree of 1.
   * how the points in an octave are divided between invariant sets (Proposition 60,

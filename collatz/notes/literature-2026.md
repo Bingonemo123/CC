@@ -228,10 +228,12 @@ density zero).
   `v_3(R_{k+h} - R_k) = v_3(h)`, and the fact that only finitely many periodic points reach
   `a`). (ii) Proposition 3.1, the analytic input, taken from the author's preceding paper
   (*Explicit positive-density Collatz convergence in logarithmic time*, v2.0, ProofAtlas,
-  5 September 2026): for a seed `R` in a suitable residue class, a family of inverse paths
-  ending at `R`, with sources in `[X, 32X)` and weights `3^d 2^{-A}`, whose weighted sum
-  against the mod-`3^k` law of the Syracuse random variable (as a density `rho_k`) is at
-  least `2/3`, together with the mixing bound `<|rho_k - rho_m ∘ pi|>_k <= C_*/m^2`. (iii)
+  5 September 2026): for a seed `R` in a suitable residue class and `3^k <= X`, a family of inverse
+  paths ending at `R`, with sources `x_w` in `[X, 32X)` and selected weights
+  `v_w <= 3^d 2^{-A}`, such that `sum_w v_w sum_{j <= J} 4^{-j} rho_k(Psi_j(x_w))`, with `rho_k`
+  the mod-`3^k` law of the Syracuse random variable as a density and
+  `Psi_j(x) = 4^j x + (4^j - 1)/3`, is at least `2/3` (here simplified), together with the
+  mixing bound `<|rho_k - rho_m ∘ pi|>_k <= C_*/m^2`. (iii)
   Section 4, elementary: since `R` has no return, distinct paths have distinct sources;
   a count in residue classes removes the weight `rho_k`; this gives at least
   `3 Y/(256 R 3^m)` sources below `Y`. (iv) Section 5: reaching 1 is invariant in both
@@ -250,13 +252,21 @@ density zero).
   comparison and the excluded last-block mass by `1/16`, `1/8`, `1/8` from the explicit
   majorants of Section 8.3, which were not checked. That step does not need them: the
   three errors are bounded uniformly in the representative `R >= 16^b` and in `X` by
-  tails that tend to 0 (items (e) and (f) there; the larger caps `K_j = 16 + floor(j/100)`
-  change only the polynomial factors), so a later stage `N`, fixed before `y`, makes
-  their sum below `255/256 - 2/3`, and (3.6) holds with `2/3` as stated. A.3 is the
+  tails that tend to 0 (items (e) and (f) there: the terminal comparison error is at most
+  `(sigma_n + 1) C_b (n+1)^3 G^n (2/3)(2 C_6 (8/b_n)^6 + 4 e^{-b_n/2560000} + 2^{-(K_n+1)})`,
+  the removed mass at most `(sigma_n + 1) C_b (n+1)^3 G^n (2/3)(4 b_n + 4) e^{-b_n/16384}`, and
+  the central variation tail `sum_{j >= N} E_j`; all depend only on `b`, `C_6`, `n`). The
+  larger caps `K_j = 16 + floor(j/100)` keep these bounds of the same form (`K* <= 17n(n+1)`,
+  `sigma_n` stays quadratic, the overshoot term becomes smaller, (6.2) holds for all `j`);
+  they are also what makes (8.7) true, and so the `2/3`: with the caps of Section 3,
+  `prod p_j < 2^{-99}`. Two thresholds, both fixed before `y`, are then chosen: one for the
+  central variation and one beyond which the terminal errors are small at the stage used.
+  This makes the sum of the three errors below `255/256 - 2/3`, and (3.6) holds with `2/3`
+  as stated (any positive constant would do for the theorem). A.3 is the
   reduction of Proposition 5.3 (item (g)), and A.4 is Lemma 6.2 (item (h)) with
   `X > 16^{b_n}/(4 * 3^{b_n}) >= 3^{k_n}`. So the predecessor theorem, without its
   explicit constants, rests on Tao's Proposition 1.14 (published) and on steps checked
-  here. As stated, the constants are not effective (the seed `R` is existential); Lemma A
+  here and by an independent review (see the next entry). As stated, the constants are not effective (the seed `R` is existential); Lemma A
   of `notes/predecessor-constant.md` makes the seed explicit, and Proposition B there gives
   `log(1/c_a) = O_A(a^{1/A})` for every `A`. The paper states that the main theorem and
   the corollary have a Lean 4 formalization with only the standard axioms, and that the
@@ -333,8 +343,10 @@ density zero).
   (a) *The concentration bound.* `A - 2` has the cumulant `psi(l) = -l - ln(2 - e^l)`, and
   `psi(l) <= 1.35 l^2` on `|l| <= 1/4` (`8 l^2` is needed); Chernoff with
   `l = min(v/(16t), 1/4)` gives `2 exp(-min(v^2/(32t), v/8))`. The exact tails are at most
-  0.5 times this for the `t` tested.
-  (b) *(3.6).* An early central crossing (or a crossing before `l_b`) or a late miss means
+  0.5 times this for the `t` tested and every real `v` (the worst case is a left limit
+  `v -> k+1`, ratio 0.49299).
+  (b) *(3.6).* An early central crossing (`A_{l_b} >= H(l_b)`, the lower-endpoint condition
+  failing; crossings strictly before `l_b` are allowed and cost nothing) or a late miss means
   `|A_s - 2s| >= 0.415 m_b - 1 >= m_b/3` at one of at most `2b + 2` depths `s <= 2b`, each
   of probability at most `2 exp(-m_b^2/(576 b))` (as `m_b/24 >= m_b^2/(576 b)`). The barrier
   does not decrease, so the gap at the crossing step is at least 1, and memorylessness
@@ -358,11 +370,12 @@ density zero).
   `K* + 4n + 1 <= 6(n+1)^2`, both moduli are below `2 b_n`, and with `k_n >= b_n/8`,
   `b_n >= b_0 (201/200)^n` and `2^{-(K_n+1)} <= 2^{-n/100}` the increment is at most
   `C (n+1)^3 (q_1^n + q_2^n)`, `q_1 = 0.9768`, `q_2 = 0.99955`. Only `M >= 16^{b_0}` enters, so
-  the bound is uniform in `M`.
+  the bound is uniform in `M`, that is, in the representative `R`.
   (f) *Proposition 5.2.* Per word, `2^A 3^{-d}` lies in `[(4/3)^b/2, 2^{K+1} (4/3)^b]`, and
   `M - beta` in `[M/2, M]`; so all generation-`n` endpoints lie within the factor
   `2^{K* + 2n + 1} <= 2^{sigma_n}` of one another, and the selected shifts take at most
-  `sigma_n + 1 <= 5(n+1)^2` values whatever `X` is. For each shift, (3.7) applies to the full
+  `sigma_n + 1 <= 5(n+1)^2` values whatever `X` and `R` are (the paper's remark that "C may
+  depend on M" understates this: the constant is seed-independent). For each shift, (3.7) applies to the full
   first-crossing family; the barrier is at least `2 e_b` from its mean at `l_b` and at
   `h_b` (`H(l_b) >= 2 l_b + 2 e_b` uses `u >= 0`), which gives the rejection
   `4 e^{-b/640000} + 2^{-(K+1)}` (the paper states the weaker `b/2560000`). In Lemma 5.1, a
@@ -391,6 +404,22 @@ density zero).
   with constants that are not computed) the only outside input is Tao's Proposition 1.14,
   which is published; with that, the qualitative statement rests on Sections 2 to 7, and
   every step of those has now been checked here (above).
+  *Independent review (December 2026).* An independent review re-derived Sections 2 to 7 and
+  (8.7) of this paper, and Sections 2, 4, 5 and Appendix A of the predecessor paper, with its
+  own exact checks (the residue fibres and the law of `Y_q` modulo `3^q` for `q <= 5`, which
+  matches Tao's printed table for `Syrac(Z/9Z)`; 445 actual first-crossing words against the
+  size bounds of (3.5), Section 5 and Lemma 6.1; a two-generation toy of the composed residue
+  function; the tails for real `v`). It found no fatal error and no unrepaired gap in either
+  paper. Its one gap is the uniformity of Appendix A.2 of the predecessor paper, with the
+  repair given there (and above); the rest are minor: the remark on Proposition 5.2 noted
+  above, a value `>= p` in place of `>= 2p/3` in Proposition 4.2, slack in constants ((5.4)
+  drops a factor `2/3`; `(2n+1) L` in (7.3) can be `n L`), and the wording of (3.6), which
+  omits the lower-endpoint failure that the same estimate covers. The readings of the PDF
+  text it needed are the ones listed above, and `32^5`, `512^5` for the starting scales. On
+  this account it corrected items (a), (b), the summary of Proposition 3.1 and the Appendix
+  A paragraph, and four points of the script (all applied). Its verdict: Theorem 1.1 of this
+  paper without explicit constants, and the predecessor theorem with Corollary 1.2, are
+  correct conditional only on Tao's Proposition 1.14.
   *The Lean development.* The source package (v2.1) has 389 Lean files and Mathlib (with the packages Mathlib uses) as its
   only dependency besides the standard Lean libraries. Its top-level file defines the
   ordinary map `n/2`, `3n + 1`, counts the `n < X` with `0 < n` and some `k <= C ln n` with
