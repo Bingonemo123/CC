@@ -2,7 +2,7 @@
 
 **How this was obtained.** Two kinds of source, marked below.
 
-*Read.* Four papers could be read in full text (and a fifth for one quotation) through the public arXiv data mirror
+*Read.* Four papers could be read in full text (a fifth for one quotation, and the opening sections of a sixth, Tavares, below) through the public arXiv data mirror
 (`storage.googleapis.com/arxiv-dataset`): Tao's paper (version 5), Petojević and Tamura
 (arXiv:2611.39424v1), and the two arXiv papers of Chang (2603.25753v1 in full, 2603.11066v3
 in part). What is said about them under "Read in full text" comes from the papers. They are
@@ -189,6 +189,25 @@ itself was not read. A search summary says that the exponent 7.616 holds for all
   reach 1, the starts that do not reach 1 have positive lower density. The constant is
   existential. Lean declarations are recorded on the site; one audit note calls the review
   status "author-verified".
+- R. A. Tavares, *Wirsching's Positive-Predecessor-Density Program: Proofs of Conjectures 1
+  and 3*, arXiv:2608.27617v1 (27 August 2026, math.GM, unrefereed). Read here: abstract,
+  introduction, related work and its Section 3; not the proofs. What it says about the
+  state of the question at the end of August 2026: the published record for the number of
+  predecessors of a fixed `a` below `x` is still `x^0.84` (Krasikov and Lagarias); an
+  unrefereed preprint of Mazur with a Lean formalization gives `x^0.90` (*Certified `x^0.90`
+  lower bounds for Collatz predecessor sets*); Wirsching (2003) reduces a predecessor
+  density of order `x/a`, uniform in `a`, to a chain of five conditions, of which the
+  preprint claims to prove all but one implication (Wirsching's Conjecture 2), which it
+  does not attack. Mazur's positive-density paper above is dated a week later and is not
+  mentioned. The order `x/a` agrees with what one expects from the walk: an orbit has about
+  `1/delta = 2.4` odd members in each binary scale, so the densities of the predecessor
+  sets of the odd `a` in `[X, 2X)` add up to about `2.4` and are of size `1/a` on average.
+  Wirsching's first condition, as described there, is a lower bound for the number of
+  predecessors with `l` odd steps and `k` even steps against its 3-adic average, for `k`
+  within `delta sqrt(l)` of `l`; his Theorem 1 derives positive density from it.
+  Theorem 47 of `notes/window-mixing.md` goes the other way, in the mean: the number of
+  predecessors with exactly `j` odd steps at each scale is the normal density times a
+  profile whose size is the density of the predecessor set.
 - L. Mazur, *Explicit positive-density Collatz convergence in logarithmic time*; announcement
   ([X](https://x.com/LechMazur/status/2096464472973975782)): for every large `X`, at least
   `cX` integers below `X` reach 1 within `10.46 ln n` steps. A separate item (*Explicit
@@ -215,9 +234,10 @@ predecessor bound with exponent 0.90 (ProofAtlas).
 | handoff item | status in this repository | claimed elsewhere in 2026 |
 |---|---|---|
 | pair estimate `Pr(r(n+h) != r(n)) <= C sqrt((1 + ln h)/ln N)` | floor proved; upper bound outlined | proved, with an effective constant that is not computed: Petojević and Tamura, Theorem 13.19 (read) |
-| missing estimate of Section 4 | circular for the tree of 1; in descent form it follows from Corollary 9 | the descent form is Shaik's theorem |
+| missing estimate of Section 4 | not proved and not provable from the handoff's listed tools (they hold for `3n - 1`, where it fails); along an admissible budget sequence it holds only where all but a `(ln i)^{-2}` part of the level is already found, which is density one with a rate; in descent form it follows from Corollary 9 | the descent form is Shaik's theorem |
 | descent to bounded height | in every window, with rate `(log Z)^{-A}`: Theorem 22 of `notes/window-mixing.md`, from the 3-adic mixing of Tao's paper | for a full block: Petojević and Tamura, Corollary 12.27 (read; from Tao's theorem by coalescence); Allikvere; Mazur; Luo, Kolpakov, al-Jammas (summaries) |
 | law of the count `r` | normal, with total mass the density of the tree of 1: Corollaries 26, 27, 34 of `notes/window-mixing.md` | not found |
+| the reciprocal sums over the levels of a tree; the count with exactly `j` odd steps on a block | limit `(1/2) ln(4/3)` times the density of the tree, and a local limit theorem in the mean over the scale: Theorems 46 and 47 of `notes/window-mixing.md` (newest; checked by me only so far) | not found in what was read; Wirsching's criterion (via Tavares, opening sections read) is the converse direction, pointwise |
 | existence of the density of the tree of 1 | Theorem 32 of `notes/window-mixing.md` | Leen, as quoted by Petojević and Tamura (not read) |
 | a rate for the convergence to the density of an invariant set | `C (log x)^{-1/28.6}`, uniform in the set: Theorem 41 of `notes/window-mixing.md`; in Theorems 43 and 44 there, the exponent 0.0375, and `C_m (log x)^{-m/2}` for the proportion averaged `m` times over a binary digit | asked for in Problem 14.6 of Petojević and Tamura (read); no rate found in what was read |
 | equal shares of an invariant set in residue classes | modulo `3^k` with the rate `(log x)^{-A}`: Theorem 38 of `notes/window-mixing.md` | all moduli up to `x^kappa`, rate `(log x)^{-1/2}`: Petojević and Tamura, Theorem 12.40 (read); a better rate is their open Problem 14.6 |
@@ -258,5 +278,6 @@ Three consequences.
 - [Mazur, announcement](https://x.com/LechMazur/status/2096464472973975782)
 - [Explicit positive lower density, Hexagon 2610.00249](https://hexagonmath.org/2610.00249v1)
 - [Petojević and Tamura, arXiv:2611.39424](https://arxiv.org/abs/2611.39424)
+- [Tavares, arXiv:2608.27617](https://arxiv.org/abs/2608.27617)
 - [Simons, arXiv:2205.10582](https://arxiv.org/abs/2205.10582)
 - [ouroboros-natural-density (Lean; cites the natural-density preprints)](https://github.com/mathdiscoveries/ouroboros-natural-density)

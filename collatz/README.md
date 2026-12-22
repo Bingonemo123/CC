@@ -66,6 +66,14 @@ and `notes/literature-2026.md`.** In short:
     `h/delta + w sqrt(2h/delta^3)` odd steps tends to `d_1 Phi(w)`, with `d_1` the natural
     density of the tree of 1 (Corollary 34). The shape of the count is settled; the number
     `d_1` is not bounded from below by anything here.
+  * the levels of a tree, for every root `a` (Theorems 46 and 47; newest, checked by me
+    only so far): the sum of `1/N` over the starts that reach `a` in exactly `j` odd steps
+    tends to `(1/2) ln(4/3) = 0.1438` times the density of the tree; and the proportion of
+    a block `[2^L, 2^(L+1))` with exactly `j` steps is a normal density in `L` times a
+    fixed function of the fractional part of `L + j log2 3`, in the mean over `L`. For two
+    disjoint trees the two limits add up to at most `0.1438`. Measured for the roots 1, 5
+    and 7: the level sums of the tree of 1 are `0.14384` for `j` from 130 to 150, and the
+    count with exactly `R` steps moves by a quarter from one `R` to the next;
   * The raw proportion converges slowly. Below `2^28` the proportion of the integers whose
     orbit passes through 5 is 0.938 with a ripple of `1.3 * 10^{-4}` that falls by 3% between
     `2^20` and `2^27`; the frequencies and decay rates of its three strongest components are
@@ -115,6 +123,7 @@ Nothing here proves or disproves the Collatz conjecture.
 | `src/stages.c` | sums of valuations over successive stages for every odd member of a window |
 | `src/steps_clt.py` | the number of Syracuse steps to 1, or down to the floor of a window, against the normal law |
 | `src/inv_density.c` | proportion of an invariant set by scale: mean-value relation, spectrum, residue classes, fine sampling, weighted average |
+| `src/levels.c`, `src/levels_report.py` | the levels of the tree of an odd root: reciprocal sums, the phase measure, blocks with exactly `R` steps, the one-step relation level by level (Lemma 45 to Theorem 47 of `notes/window-mixing.md`) |
 | `src/neg_descent.py` | mirror-map windows relabelled by descent |
 | `src/analyze_win.py`, `src/analyze_neg.py`, `src/flux_law.py` | band averages from window files |
 | `src/run_grid.sh`, `src/summarize.py` | the full grid and its tables |
@@ -149,6 +158,10 @@ Nothing here proves or disproves the Collatz conjecture.
     bin/inv_density 28 7 classes 27       # the same proportion in each residue class modulo 27
     bin/inv_density 28 5 fine 26 512      # the proportion on [2^L, 2^(L+1)) for L = 26 ... 27 (second figure of the report)
     bin/inv_density 28 5 average          # the weighted average of Theorem 32 next to the raw proportion
+    bin/levels sum 26 60                  # sum of 1/N over each level of the tree of 1, odd N < 2^26
+    bin/levels sample 30 126 20000000 5   # the part above 2^30 for the tree of 5, from 2 * 10^7 random starts
+    bin/levels block 26                   # how many odd N of [2^26, 2^27) need exactly R odd steps
+    python3 src/levels_report.py          # the tables of the section "The levels of a tree" (several minutes)
 
 A window file has one line per window: the odd-step counts of `D`, `2D`, `3D` as `count:members`
 lists separated by `|`. For the mirror map the key is `1000000 * cycle + count`.

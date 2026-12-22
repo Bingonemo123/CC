@@ -45,6 +45,14 @@ Further consequences are in the later sections.
   that reach 1 within `h/delta + w sqrt(2h/delta^3)` odd steps tends to `d_1 Phi(w)`, where
   `d_1` is the natural density of the tree of 1 among the odd integers (Corollary 34). This
   is unconditional given T1 to T3; the number `d_1` is the only unknown.
+* The levels of a tree (the starts that reach the root in exactly `j` odd steps): the sum
+  of `1/N` over the level `j` converges to `(1/2) ln(4/3) = 0.1438` times the density of
+  the tree, for every root (Theorem 46). The proportion of a block
+  `[2^Lambda, 2^{Lambda+1})` that needs exactly `j` steps is a normal density in `Lambda`
+  times a fixed function of the fractional part of `Lambda + j log2 3`, up to an error
+  that is small in the mean over the scale (Theorem 47). This is the local form of
+  Corollary 34, and it shows an oscillation with the budget that the distribution function
+  hides. Measured on the trees of 1, 5 and 7.
 * An invariant set has the same density in every residue class modulo `3^k`, up to
   `C_A D_0^k (log x)^{-A}` for every `A` (Theorem 38). That the shares are equal is known
   for all moduli, with the rate `(log x)^{-1/2}` (Petojević and Tamura); the rate is what
@@ -57,7 +65,9 @@ one defect in the statement of Lemma 21, three one-clause gaps in proofs, three 
 examples that did not match their description, and a number of over-claims in the
 remarks; all are corrected. The subsection "Sharper forms" (Lemma 42, Theorems 43 and 44)
 was written after these reviews and has had a sixth review of its own, which found no
-error and no gap in a proof, and eight points of wording, all applied.
+error and no gap in a proof, and eight points of wording, all applied. The section "The
+levels of a tree" (Lemma 45, Theorems 46 and 47) is newer and has so far been checked by
+me only.
 Everything
 rests on Proposition 7.3 of the paper, which neither I nor the reviewers re-proved.
 
@@ -1714,6 +1724,360 @@ The raw proportion alternates by `3 * 10^{-4}` within every binary digit. The av
 not; `F_1` and `F_2` drift by `10^{-4}` over these four digits and the average against `pi`
 by half of that. Nothing here says how far they are from the limit.
 
+## The levels of a tree
+
+Corollary 34 gives the distribution function of the number of odd steps to 1 on a block.
+This section gives the density: how many members of a block need *exactly* `j` steps. The
+answer is a normal density times a fixed function of the fractional part of
+`Lambda + j log2 3`, and the sum of `1/N` over the level `j` of a tree converges to
+`(1/2) ln(4/3)` times the density of the tree. The statements are for an arbitrary root,
+because they are meant to be used for two trees at once.
+
+Fix an odd `a >= 1`. For odd `N` let `r_a(N)` be the least `k >= 0` with `Syr^k(N) = a`,
+and infinity if there is none; `r_1` is the count `r` of the handoff. The *levels* of the
+tree of `a` are the sets `B_j = B_j(a) = { N : r_a(N) = j }`. So `B_0 = {a}`, and `B_j` is
+the set of the odd `N != a` with `Syr(N)` in `B_{j-1}`. Their union `P(a)` is the set of
+the odd `N` whose orbit passes through `a`. For every odd `N != a`, `N` is in `P(a)`
+exactly when `Syr(N)` is, so `P(a)` has a natural density `d(P(a))` among the odd integers
+(Theorem 32 with the remark on sets invariant above a threshold); `d(P(1)) = d_1`. Put
+
+    W_j  =  W_j(a)  =  sum_{N in B_j(a)} 1/N.
+
+Notation. `theta = log2 3`, `delta = 2 - theta`. For real `Lambda` let
+`I_Lambda = [2^Lambda, 2^{Lambda+1})`, let `n(Lambda)` be the number of odd integers in
+`I_Lambda`, and let `g_j(Lambda)` be the proportion of them that lie in `B_j(a)` (zero when
+`n(Lambda) = 0`, that is, for `Lambda <= -1`); `g_{-1} = 0`. For a function `f` on the line,
+
+    (V f)(Lambda)  =  sum_{k >= 1} 2^{-k} f( Lambda + theta - k ),
+
+the mean of `f` after one step of the walk of Theorem 32. `V` does not increase the
+`L^1` norm and preserves the integral. Since `3 * 2^{-k} I_Lambda = I_{Lambda+theta-k}`,
+Corollary 31 for `I = I_Lambda` reads `| d_G(I_Lambda) - (V d_G(I_.))(Lambda) | <= C_A Lambda^{-A}`.
+The lemma says the same for each level separately, with the level lowered by one.
+
+**Lemma 45 (one step, level by level).** For every `A` there are `C_A` and `L_*` such that
+for every odd `a >= 1` and every real `Lambda >= max(L_*, 2 log2 a)`,
+
+    sum_{j >= 0} | g_j(Lambda) - (V g_{j-1})(Lambda) |  <=  C_A Lambda^{-A}.
+
+*Proof.* Use Proposition 30 for `I = I_Lambda` (length `l = 2^Lambda`) with the trivial
+law, `m = 1` and the parameters of the proof of Corollary 31, so that `n = M' + 1`,
+`K = 2^{Lambda-beta-1} >= 2^{Lambda/2}`, `q <= Lambda^{-A}` and
+`2 sum_{t in S} Osc <= Lambda^{-A}`. Let `E_i = { z odd : r_a(z) = i }` for `i >= 0` and
+`E_i` empty for `i < 0`. In the notation of that proof:
+
+(i) Let `y` be uniform on the odd integers of `I_Lambda` and `t` the sum of its first `n`
+valuations. If `t` is in `S`, then `t <= beta`, and for `k < n`
+`Syr^k(y) >= 2^{-t} y >= 2^{Lambda-beta} = 2K > a`, because `K >= 2^{Lambda/2} >= a`. So
+none of `y, ..., Syr^{n-1}(y)` is `a`, and `r_a(y) = n + r_a(Syr^n(y))` (both sides may be
+infinite). Hence `P(r_a(y) = j)` and `P_1(E_{j-n})` differ by at most
+`P(r_a(y) = j, t not in S) + P(Syr^n(y) in E_{j-n}, t not in S)`, and
+
+    sum_j | g_j(Lambda) - P_1(E_{j-n}) |  <=  2 P(t not in S)  <=  2 (q + Err),
+
+since `P(t not in S)` is the mass of `P_1^rest`.
+
+(ii) Let `c` be geometric and, given `c`, `y''` uniform on the odd integers of
+`3 * 2^{-c} I_Lambda = I_{Lambda+theta-c}`; then `P(r_a(y'') = j - 1) = (V g_{j-1})(Lambda)`.
+Let `t''` be the sum of the first `M'` valuations of `y''`. If `c + t''` is in `S`, then
+for `k < M'` `Syr^k(y'') >= 2^{-t''} y'' >= 3 * 2^{Lambda-beta} > a`, so
+`r_a(y'') = M' + r_a(Syr^{M'}(y''))`. As in (i), with `j - 1 - M' = j - n`,
+
+    sum_j | (V g_{j-1})(Lambda) - P_2(E_{j-n}) |  <=  2 (mass of P_2^rest)  <=  2 (q + 18/K).
+
+(iii) For any two finite measures and disjoint sets `E_i`,
+`sum_i |P_1(E_i) - P_2(E_i)| <= 2 sup_E |P_1(E) - P_2(E)|` (take for `E` the union of the
+`E_i` on which the difference is positive, and the union of the others). By
+Proposition 30 this is at most `2 (q + 68/K + 2 sum_{t in S} Osc)`.
+
+Adding the three: the left side of the lemma is at most
+`6 q + 204/K + 6 sum_{t in S} Osc <= 9 Lambda^{-A} + 204 * 2^{-Lambda/2}`. ∎
+
+Only the first inequality of Proposition 30 is used, the one for arbitrary sets. The tree
+enters through the identity `r_a(y) = n + r_a(Syr^n(y))` alone.
+
+**Theorem 46 (the levels of a tree).** Let `a >= 1` be odd,
+`eps_j = int_R | g_j - V g_{j-1} | dLambda`, and let `N_J` be the least member of the
+union of the `B_j(a)`, `j >= J` (infinity if these are empty). Let `A >= 2` and
+`L_a = max(L_*(A), 2 log2 a)`.
+
+(a) `sum_j eps_j <= 2 (L_a + theta) + C_A`, and for every `J` with
+`log2 N_J >= L_a + theta`,
+
+    sum_{j > J} eps_j  <=  C_A ( log2 N_J - theta )^{1-A}.
+
+(b) `W_j(a)` converges, and
+
+    lim_{j -> infinity} W_j(a)  =  (1/2) ln(4/3) d(P(a))  =  0.143841... d(P(a)).
+
+For the `j` with `log2 N_j >= L_a + theta` the difference is at most
+`C'_A (log2 N_j)^{1-A}`, with `C'_A` independent of `a`.
+
+(c) Let `xi(N)` be the fractional part of `log2 N + r_a(N) theta`, and `mu_j` the measure
+on the circle `R/Z` that puts the mass `2/N` at `xi(N)` for every `N` in `B_j(a)`. Then
+`mu_j` converges weakly to a measure `mu` of total mass `ln(4/3) d(P(a))`. The 1-periodic
+functions `H_j(u) = sum_{m in Z} g_j(u - j theta + m)` converge in `L^1(0,1)` to
+
+    Psi(u)  =  int 2^{frac(x - u)} mu(dx),
+
+with `|| H_j - Psi ||_{L^1(0,1)} <= sum_{i > j} eps_i`. In particular
+`ln(4/3) d(P(a)) <= Psi <= 2 ln(4/3) d(P(a))` and `int_0^1 Psi = delta d(P(a))`.
+
+*Proof.* Write `e(Lambda)` for the left side of Lemma 45, so that
+`sum_j eps_j = int e`.
+
+(a) `g_j(Lambda) = 0` for `Lambda <= -1`, hence `(V g_{j-1})(Lambda) = 0` and
+`e(Lambda) = 0` for `Lambda <= -theta`. Always
+`e <= sum_j g_j + V sum_j g_{j-1} <= 2`. For `Lambda >= L_a`, `e(Lambda) <= C_A Lambda^{-A}`.
+So `int e <= 2 (L_a + theta) + C_A int_{L_a}^infinity Lambda^{-A} dLambda`, and the last
+integral is at most 1 if `L_* >= 1`. For `j > J` the term `|g_j - V g_{j-1}|(Lambda)` is zero
+unless `I_Lambda` contains a member of `B_j`, or some `I_{Lambda+theta-k}`, `k >= 1`,
+contains a member of `B_{j-1}`. Such a member is at least `N_J` and is below
+`2^{Lambda+theta}`. So the terms with `j > J` vanish for `Lambda <= log2 N_J - theta`,
+and `sum_{j>J} eps_j <= int_{log2 N_J - theta}^infinity e <= C_A (log2 N_J - theta)^{1-A}`.
+(`N_J -> infinity`, since every integer has one value of `r_a`.)
+
+(b) *The integrals converge.* `int V g_{j-1} = int g_{j-1}`, so
+`| int g_j - int g_{j-1} | <= eps_j`, and `int g_0 <= 1`. So `int g_j` converges, to a
+limit `ell`, with `| int g_j - ell | <= sum_{i>j} eps_i` and `int g_j <= 1 + sum_i eps_i`.
+
+*The integrals are the sums `W_j`.* A member `N` of `B_j` lies in `I_Lambda` for
+`log2 N - 1 < Lambda <= log2 N`, and contributes `1/n(Lambda)` to `g_j(Lambda)` there. The
+number of odd integers in an interval of length `2^Lambda` differs from `2^{Lambda-1}` by
+less than 1, so, where `n(Lambda) >= 1`, `n(Lambda) >= 2^{Lambda-2}` and
+`| 1/n(Lambda) - 2^{1-Lambda} | <= 8 * 4^{-Lambda} < 32/N^2`. Since
+`int_{log2 N - 1}^{log2 N} 2^{1-Lambda} dLambda = 2/(N ln 2)`,
+
+    | int g_j  -  (2/ln 2) W_j |  <=  32 sum_{N in B_j} N^{-2}  <=  32 W_j / N_j.
+
+Also `n(Lambda) <= 2^{Lambda-1} + 1 <= 3N/2` there, so `W_j <= (3/2) int g_j`. So `W_j` is
+finite and bounded, `32 W_j/N_j -> 0`, and `W_j` converges to `(ln 2 / 2) ell`.
+
+*The limit.* Let `D = sum_j g_j`; `D(Lambda)` is the proportion of `P(a)` among the odd
+integers of `I_Lambda`, and `D(Lambda) -> d(P(a))` as `Lambda -> infinity`, because the
+density exists. For `0 < sigma < ln 2` and an integrable `f` vanishing on
+`(-infinity, -theta]` put `f^(sigma) = int f(Lambda) e^{-sigma Lambda} dLambda`. Then
+`(V f)^ = v f^` with
+
+    v(sigma)  =  sum_k 2^{-k} e^{-sigma (k - theta)}  =  e^{sigma theta} / (2 e^sigma - 1),
+
+and `v(sigma) = 1 - delta sigma + O(sigma^2)`, `0 < v(sigma) < 1` on `(0, ln 2)`
+(the logarithm of `v` is convex and vanishes at 0 and at `ln 2`). With
+`eta_j = g_j - V g_{j-1}` (`eta_0 = g_0`), `g_j^ = v g_{j-1}^ + eta_j^`, hence
+`g_j^ = sum_{i <= j} v^{j-i} eta_i^`. Here `|eta_i^(sigma)| <= e^{sigma theta} eps_i <= 3 eps_i`
+for `i >= 1`. Summing over `j`,
+
+    int D(Lambda) e^{-sigma Lambda} dLambda  =  ( sum_{i >= 0} eta_i^(sigma) ) / ( 1 - v(sigma) ).
+
+Multiply by `sigma` and let `sigma -> 0`. The left side tends to `d(P(a))`, because `D` is
+bounded and converges to it. On the right `sigma/(1 - v(sigma)) -> 1/delta`, and
+`sum_i eta_i^(sigma) -> sum_i int eta_i = lim_j int g_j = ell` by dominated convergence.
+So `ell = delta d(P(a))`, and `(ln 2 / 2) delta = (1/2) ln(4/3)`.
+
+*The rate.* `| W_j - (ln 2 / 2) ell | <= (ln 2 / 2)( sum_{i>j} eps_i + 32 W_j/N_j )`. By (a),
+`W_j <= C (1 + log2 a)`; and `N_j >= a^2` when `log2 N_j >= L_a + theta`. So the second
+term is at most `C (1 + log2 N_j)/N_j`.
+
+(c) *The functions `H_j`.* For integrable `f` let `(Pi f)(u) = sum_{m in Z} f(u + m)`;
+`|| Pi f ||_{L^1(0,1)} <= || f ||_{L^1(R)}`. `H_j(u) = (Pi g_j)(u - j theta)`. Since the steps
+of `V` are `theta` minus an integer, `(Pi V g_{j-1})(u - j theta) = (Pi g_{j-1})(u - (j-1) theta) = H_{j-1}(u)`.
+So `H_j - H_{j-1} = (Pi eta_j)( . - j theta)` and `|| H_j - H_{j-1} ||_{L^1(0,1)} <= eps_j`:
+the `H_j` converge in `L^1(0,1)`, to a limit `H_infinity` with
+`|| H_j - H_infinity ||_{L^1(0,1)} <= sum_{i>j} eps_i`.
+
+*`H_j` and `mu_j`.* For `N` in `B_j` exactly one of the intervals `I_{u - j theta + m}`,
+`m` in `Z`, contains `N`: the one with `Lambda = log2 N - frac(xi(N) - u)`. There
+`1/n(Lambda)` is within `32/N^2` of `2^{1-Lambda} = (2/N) 2^{frac(xi(N) - u)}`. So for all `u`
+
+    | H_j(u)  -  int 2^{frac(x - u)} mu_j(dx) |  <=  32 W_j / N_j.
+
+*Fourier coefficients.* For an integer `k` and a finite measure `nu` on the circle, the
+`k`-th Fourier coefficient of `u -> int 2^{frac(x-u)} nu(dx)` is
+`nu^(k) int_0^1 2^t e^{2 pi i k t} dt = nu^(k) / (ln 2 + 2 pi i k)` (substitute
+`t = frac(x - u)`). By the last display and the convergence of the `H_j`, the Fourier
+coefficients of `u -> int 2^{frac(x-u)} mu_j(dx)` converge to those of `H_infinity`; so
+`mu_j^(k) -> (ln 2 + 2 pi i k) H_infinity^(k)` for every `k`. The `mu_j` are positive
+measures of bounded mass `2 W_j`; so they converge weakly, to a measure `mu` with these
+coefficients and with the mass `lim 2 W_j = ln(4/3) d(P(a))`. The bounded function `Psi`
+of the statement then has the Fourier coefficients of `H_infinity`, so the two are equal
+almost everywhere. The bounds for `Psi` follow from `1 <= 2^{frac} < 2` and
+`int_0^1 2^t dt = 1/ln 2`, with `ln(4/3)/ln 2 = delta`. ∎
+
+**Theorem 47 (exactly `j` steps: a local limit theorem over the scale).** Let
+`phi_j(Lambda) = (4 pi j)^{-1/2} exp( -(Lambda - j delta)^2 / (4j) )`, the normal density
+with mean `j delta` and variance `2j`. For every odd `a >= 1`, with `Psi` of Theorem 46,
+
+    int_R | g_j(Lambda)  -  phi_j(Lambda) Psi(Lambda + j theta) | dLambda   ->   0        (j -> infinity).
+
+*Proof.* Let `eps > 0`. Choose `j_0` with `sum_{i > j_0} eps_i <= eps`, put `f = g_{j_0}`,
+and choose `M` with `int_{Lambda > M} f <= eps`; let `f^M = f 1[Lambda <= M]`. Let
+`j = j_0 + k`.
+
+*Step 1.* `|| g_j - V^k f || <= sum_{j_0 < i <= j} eps_i <= eps` (induction on `k`:
+`g_j - V^k f = eta_j + G (g_{j-1} - V^{k-1} f)`), and `|| V^k f - V^k f^M || <= eps`. Norms
+without index are in `L^1(R)`.
+
+*Step 2.* `(V^k f^M)(Lambda) = sum_s p_k(s) f^M(Lambda + k theta - s)`, where `p_k(s)` is
+the probability that `k` independent geometric variables have the sum `s`. By the local
+limit theorem for lattice variables (the geometric law has span 1, mean 2 and variance 2),
+`sup_s | sqrt(k) p_k(s) - (4 pi)^{-1/2} exp( -(s - 2k)^2/(4k) ) | -> 0`. `f^M` vanishes
+outside `(-1, M]`, so only the `s` with `|s - Lambda - k theta| <= M + 1` occur; for these
+`s - 2k` differs from `Lambda - k delta` by at most `M + 1`, and the function
+`x -> exp(-x^2/(4k))` has a derivative of absolute value at most `k^{-1/2}`. So, with
+`phi~_k(Lambda) = (4 pi k)^{-1/2} exp( -(Lambda - k delta)^2/(4k) )` and
+`F^M = Pi f^M <= M + 2`,
+
+    | (V^k f^M)(Lambda)  -  phi~_k(Lambda) F^M(Lambda + k theta) |  <=  rho_k k^{-1/2} (M + 2),        rho_k -> 0,
+
+for all `Lambda`. Fix `T` and let `k` be so large that `T sqrt(k) >= 2 (M + 2)`. On
+`|Lambda - k delta| <= T sqrt(k)` the integral of the left side is at most
+`2 T (M + 2) rho_k`. Outside: `V^k f^M` is the density of `x + s - k theta`, with `x` of
+density `f^M` (not normalised) and `s` an independent sum of `k` geometric variables; `|x| <= M + 1`, so
+by Chebyshev's inequality its integral over `|Lambda - k delta| > T sqrt(k)` is at most
+`(8/T^2) || f^M ||`. For the other term we use that for a 1-periodic `F >= 0` and real `c`
+
+    int_{|Lambda - k delta| > T sqrt(k)} phi~_k(Lambda) F(Lambda + c) dLambda  <=  (8/T^2) int_0^1 F,
+    int_R phi~_k(Lambda) F(Lambda + c) dLambda  <=  2 int_0^1 F.
+
+(Cut the region into intervals of length 1 going outwards from `k delta ± T sqrt(k)`.
+`phi~_k` decreases away from `k delta`, so on each interval it is at most its mean over
+the interval before it. This gives the first bound with the normal mass beyond
+`T sqrt(k) - 1 >= T sqrt(k)/2`, which is at most `8/T^2`. The second is the same with the
+two intervals next to `k delta` added, on which `phi~_k <= 1/2`.) Since
+`int_0^1 F^M = || f^M || <= 1 + sum_i eps_i =: C_1`,
+
+    limsup_k || V^k f^M - phi~_k F^M( . + k theta) ||  <=  16 C_1 / T^2.
+
+*Step 3.* `F^M( . + k theta)` and `H_{j_0}( . + j theta) = (Pi f)( . + k theta)` differ by
+at most `eps` in `L^1(0,1)`, and `H_{j_0}` and `Psi` by at most `eps`. By the second bound
+of Step 2, `|| phi~_k ( F^M( . + k theta) - Psi( . + j theta) ) || <= 4 eps`.
+
+*Step 4.* `phi~_k` and `phi_j` are normal densities with means `k delta`, `(k + j_0) delta`
+and variances `2k`, `2(k + j_0)`; `|| phi~_k - phi_j || -> 0` as `k -> infinity`. `Psi` is
+bounded. So `|| (phi~_k - phi_j) Psi( . + j theta) || -> 0`.
+
+Together, `limsup_j || g_j - phi_j Psi( . + j theta) || <= 6 eps + 16 C_1/T^2` for all `T`
+and `eps`. ∎
+
+Remarks.
+
+* *What the theorem says about a block.* The proportion of the odd integers of
+  `[2^Lambda, 2^{Lambda+1})` that reach `a` in exactly `j` steps is
+  `phi_j(Lambda) Psi(frac(Lambda + j theta))` up to an error whose integral over all
+  `Lambda` tends to 0, while the integral of the main term is `delta d(P(a))`. So the
+  error is small against the main term for all `Lambda` in `|Lambda - j delta| <= T sqrt(j)`
+  outside a set of measure `o(sqrt(j))`. It is not a statement for every block: that would
+  need, at least, that `mu` has no atoms, which is not known.
+* *The count oscillates with the budget.* The phases `frac(Lambda + j theta)` of
+  consecutive `j` differ by `0.585`. `Psi` is constant only if `mu` is a multiple of
+  Lebesgue measure (its Fourier coefficients are `mu^(k)/(ln 2 + 2 pi i k)`). That `mu` is
+  not such a multiple is measured, not proved: for `a = 1` the measured `mu` leaves three
+  quarters of the circle empty, and the measured `Psi` runs between `0.76 delta` and
+  `1.23 delta`. So the number of starts of a block with exactly `R` odd steps rises and
+  falls by about a quarter from one `R` to the next. The distribution function of
+  Corollary 34 does not show this.
+* *The measure `mu`.* If the orbit of `N` reaches `a` after `j` steps with the valuations
+  `a_1, ..., a_j`, then `2^{a_1 + ... + a_j} a = 3^j N prod_{k<j} (1 + 1/(3 N_k))` with
+  `N_k = Syr^k(N)`, so `xi(N)` is the fractional part of
+  `log2 a - sum_{k < j} log2( 1 + 1/(3 N_k) )`. The sum is dominated by the small members
+  of the orbit. For `a = 1` the last odd number before 1 is 5, 21, 85, ..., and through 5
+  the sum is at least `log2(16/15) = 0.093`; in the measurement below the sum stays below
+  `0.33` on all but a negligible part of the mass, which puts the orbits through 5 on
+  `[0.672, 0.907]` and the others (through 85, 341, ...) just below 1. For a root `a`
+  whose tree has no small members (a hypothetical second tree: all its members exceed
+  `2^71`) every term of the sum is below `2^{-72}`, and one expects `mu` to be close to a
+  point mass at `frac(log2 a)`: the levels of such a tree would form a comb, with `Psi(u)`
+  close to `ln(4/3) d(P(a)) 2^{frac(log2 a - u)}`. This is a description, not an
+  obstruction: nothing here excludes such a tree.
+* *Two trees.* If the orbit of `e` does not reach 1, `P(1)` and `P(e)` are disjoint and
+
+      lim_j ( W_j(1) + W_j(e) )  =  (1/2) ln(4/3) ( d_1 + d(P(e)) )  <=  (1/2) ln(4/3).
+
+  The tree of 1 has density one exactly when `W_j(1) -> (1/2) ln(4/3)`, and positive
+  density exactly when `W_j(1)` does not tend to 0. For every root, the sum of the
+  reciprocals over a level neither grows nor dies out unless the density is 0: this is
+  the reciprocal layer mass that the handoff lists among its secondary quantities, and
+  its limit is now tied to the density. By Mazur's theorem as it is reported (not read
+  here) `d(P(e)) > 0` for every `e` prime to 3, so every such `W_j(e)` has a positive
+  limit.
+* *No rate without knowing the tree.* The bounds are in terms of `N_j`, the least number
+  that needs at least `j` steps. For `a = 1` and the `j` up to several hundred this is
+  small (27 needs 41 steps), and the bound says nothing; `W_j(1)` is in fact far from its
+  limit up to `j = 40` (table below) because of a few small numbers with long orbits.
+* The theorem for the union of all levels is Corollary 31 and Theorem 32; the Abelian
+  argument in (b) uses the existence of the density and nothing else from Theorem 32.
+
+*Measured* (`src/levels.c`, `src/levels_report.py`). The part of `W_j(1)` below `2^30` is
+summed exactly; the part between `2^30` and `2^126` is estimated from `4 * 10^8` starts
+with `log2 N` uniform, each followed to 1 with exact arithmetic (none was lost). The
+standard error is `10^{-4}` for `j >= 80`. For `j >= 150` the cut at `2^126` begins to
+remove mass. The limit of Theorem 46 with `d_1 = 1` is `0.143841`.
+
+| `j` | 0 | 1 | 2 | 3 | 4 | 5 | 6 | 8 | 10 | 12 |
+|---|---|---|---|---|---|---|---|---|---|---|
+| `W_j(1)` | 1 | 0.263293 | 0.453326 | 0.145947 | 0.204503 | 0.310256 | 0.275862 | 0.150685 | 0.134569 | 0.109037 |
+
+| `j` | 20 | 28 | 40 | 50 | 60 | 80 | 100 | 120 | 130 | 140 |
+|---|---|---|---|---|---|---|---|---|---|---|
+| `W_j(1)` | 0.10346 | 0.10836 | 0.16553 | 0.14940 | 0.14735 | 0.14459 | 0.14431 | 0.14420 | 0.14383 | 0.14384 |
+
+| levels | 10 to 39 | 40 to 69 | 70 to 99 | 100 to 129 | 130 to 150 |
+|---|---|---|---|---|---|
+| mean of `W_j(1)` | 0.11740 | 0.15342 | 0.14482 | 0.14408 | 0.14384 |
+| least, largest | 0.0997, 0.1729 | 0.1464, 0.1937 | 0.1442, 0.1468 | 0.1438, 0.1444 | 0.1436, 0.1440 |
+
+The same for the roots 5 and 7 (`2 * 10^8` starts each); `d` is the density from the
+weighted average of Theorem 32 (`bin/inv_density`), `0.93772` to `0.93778` for 5 and
+`0.1911` to `0.1914` for 7:
+
+| root | mean of `W_j` over the levels 100 to 129 | divided by `(1/2) ln(4/3)` | levels 130 to 150 | divided by `(1/2) ln(4/3)` |
+|---|---|---|---|---|
+| 5 | 0.13511 | 0.93928 | 0.13487 | 0.93767 |
+| 7 | 0.02751 | 0.19126 | 0.02747 | 0.19098 |
+
+The measure `mu` for `a = 1` (levels 110 to 140 together): total mass `0.28796`, against
+`ln(4/3) = 0.28768`. In 128 equal cells of the circle, all of the mass lies in the cells
+86 to 116 and 126, 127, that is, in `[0.672, 0.914)` and `[0.984, 1)`. `Psi/delta` at
+`u = 0, 0.1, ..., 0.9`: 1.193, 1.113, 1.038, 0.969, 0.904, 0.843, 0.787, 0.828, 1.137, 1.228; its mean is `1.001`; the least and largest values on a grid of
+step `0.05` are `0.76` and `1.23` (Theorem 46 allows `ln 2 = 0.69` to `2 ln 2 = 1.39`).
+
+Theorem 47 on three blocks (all odd integers of the block, exact). The columns are the
+proportion with exactly `R` steps and its ratio to `phi_R(L) Psi(frac(L + R theta))`, with
+the `Psi` measured above:
+
+| `R` | `2^26`: proportion | ratio | `2^30`: proportion | ratio | `2^32`: proportion | ratio |
+|---|---|---|---|---|---|---|
+| 54 | 0.011315 | 0.950 |  |  |  |  |
+| 56 | 0.014992 | 0.958 |  |  |  |  |
+| 58 | 0.017182 | 0.940 |  |  |  |  |
+| 60 | 0.015915 | 0.950 |  |  |  |  |
+| 62 | 0.014149 | 0.961 |  |  |  |  |
+| 64 | 0.012520 | 0.973 | 0.012100 | 0.983 |  |  |
+| 66 | 0.011018 | 0.984 | 0.010826 | 0.985 |  |  |
+| 68 | 0.015314 | 0.993 | 0.015034 | 0.968 |  |  |
+| 70 | 0.016554 | 1.026 | 0.016427 | 0.988 | 0.015942 | 0.986 |
+| 72 |  |  | 0.015058 | 0.993 | 0.014818 | 0.992 |
+| 74 |  |  | 0.013269 | 0.999 | 0.013188 | 0.997 |
+| 76 |  |  | 0.011627 | 1.004 | 0.011673 | 1.001 |
+| 78 |  |  | 0.010128 | 1.007 | 0.010276 | 1.004 |
+| 80 |  |  | 0.014919 | 1.033 | 0.015018 | 1.012 |
+| 82 |  |  |  |  | 0.015388 | 1.025 |
+| 84 |  |  |  |  | 0.013755 | 1.017 |
+
+The ratio is within 6% of 1 at `2^26` and within 3.5% at `2^32`, while the proportion
+itself moves by up to a factor `1.5` from one `R` to the next. The agreement improves slowly, as
+it must: `Psi` was measured at the levels 110 to 140, and the blocks probe the levels 54
+to 85, where the convergence of Theorem 46 is not complete (`W_60` is 2.4% above the
+limit).
+
+The left side of Lemma 45 for `a = 1` (all levels, exact):
+
+| `Lambda` | 8 | 12 | 16 | 20 | 24 | 28 |
+|---|---|---|---|---|---|---|
+| `sum_j abs(g_j - V g_{j-1})` | 0.26100 | 0.06690 | 0.01970 | 0.00497 | 0.00125 | 0.00033 |
+
+It falls like `5 * 2^{-Lambda/2}`. The lemma proves `C_A Lambda^{-A}`.
+
 ## What this does and does not give
 
 * Theorem 22 and its corollaries up to Corollary 29 say nothing about reaching 1. They
@@ -1732,7 +2096,13 @@ by half of that. Nothing here says how far they are from the limit.
   `o(1)` that is not quantified. It does not give the local statement that the handoff's
   band average needs (`P(r = R) <= C/sqrt(h)` on a window); Corollary 29 gives a local bound
   of that order for the sum of the valuations at a fixed number of steps, which is a
-  different quantity.
+  different quantity. Theorem 47 is a local statement for `r` itself, on dyadic blocks,
+  but in the mean over the scale: it gives `P(r = R)` on the block at `2^Lambda` for all
+  `Lambda` outside a set of small measure, not for every block, and with no rate.
+* Theorem 46 ties the reciprocal sums of the levels to the density, for every tree. It
+  does not bound the density from below: with the density unknown, the limit of `W_j(1)`
+  is unknown too. The measured `W_j(1)` is within `10^{-4}` of `(1/2) ln(4/3)` for
+  `j` from 130 to 150, which is what density one predicts and proves nothing.
 * Corollary 34 turns the handoff's hit fraction on a dyadic block into `d_1 Phi(w)` up to
   `o(1)`. It does not say that `d_1 = 1`, or even that `d_1 > 0`. Theorem 32 reduces
   `d_1 >= 1 - eps` to a finite verification, but with constants that are not computed, and
@@ -1917,6 +2287,30 @@ by half of that. Nothing here says how far they are from the limit.
   `L = 10^9` (largest ratio 0.213); all five rows of the table, with a program of its own.
   Not checked by the reviewer: T1 to T3, Proposition 30, Corollary 31 and the renewal
   part of Theorem 32 (taken as given), Rhin's estimate, and the files outside the note.
+* `src/check_handoff.py`, check N21, for the section "The levels of a tree": the levels
+  built from the root by predecessors against the levels found by iterating forward
+  (roots 1, 5, 7, all odd `N < 2^15`, five levels), and five reciprocal sums from the
+  predecessor tree against the forward values of `src/levels.c`; the bounds on the number
+  of odd integers of a block and the integral of `1/n` against `2/(N ln 2)`, exactly piece
+  by piece (the error times `N^2` is at most 1.9, the proof uses 32); the block of the
+  family that contains a given `N`; the transform of one step and the Fourier coefficient
+  `1/(ln 2 + 2 pi i k)`; the local limit theorem in the form used (the largest error is
+  `0.137/sqrt(k)`); the constant `1/delta` and the `L^1` convergence on the exact model
+  `g_j = V^j 1[0,1)`; the two bounds for periodic functions; and the left side of Lemma 45
+  from the definitions, at `Lambda = 8, 12, 16`, against the values of the C program.
+  Changes that it detects: predecessors without the condition `N != a`; `(2^k M + 1)/3`;
+  `1/(N ln 2)` for `2/(N ln 2)`; `frac(u - xi)` for `frac(xi - u)`; `xi` with `j theta`
+  subtracted; `e^{-sigma theta}` in the transform; the conjugate Fourier coefficient; the
+  variance 1 for 2; `1/theta` for `1/delta`; the relation of Lemma 45 with the level not
+  lowered (13.5 times the true value at `Lambda = 16`), with the shift `1.5` for `log2 3`
+  (4.1 times), with the weights `2 * 3^{-k}` (2.5 times). The constants 32, 2 and `8/T^2`
+  of the proofs are not sharp, and the check does not see changes within their slack.
+* `src/levels.c`, `src/levels_report.py`: the tables of that section. The level sums use
+  every odd `N < 2^30` and a sample of `4 * 10^8` starts up to `2^126` (192-bit
+  arithmetic; an orbit that would leave it is counted as lost, and none was). The
+  measured limits for the roots 5 and 7 agree with `(1/2) ln(4/3)` times the densities
+  found independently by `bin/inv_density` to `10^{-4}` and `3 * 10^{-4}` of the density.
 * Not reviewed by anyone but me: the comparison of the residue-class statements with the
   literature in the remarks after Corollary 39 (the reviewers could not read that
-  preprint), and the check N20.
+  preprint), the checks N20 and N21, and the whole section "The levels of a tree"
+  (Lemma 45, Theorems 46 and 47).

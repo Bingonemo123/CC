@@ -70,8 +70,24 @@ it to windows. Given those three statements it proves:
   from how well `log2 3` is approximated by rationals, and no argument of this kind gives
   more than `(ln X)^{-1/2}`.
 
+* the density of `r` itself, not only its distribution function: the proportion of the
+  block `[2^L, 2^(L+1))` with exactly `R` odd steps is a normal density in `L` times a
+  fixed function `Psi` of the fractional part of `L + R log2 3`, up to an error that is
+  small in the mean over `L` (Theorem 47 there). Measured, `Psi` runs between 0.76 and
+  1.23 times its mean, so `P(r = R)` on a block rises and falls by a quarter from one
+  budget to the next. In the relation `E_i(R, R+2) ~ 4.3 P(r = R)` of §3.3 the right side
+  is therefore not a smooth function of `R`; the tables of §3.3 average over ranges of
+  `R` and do not show it;
+* for every tree, the sum of `1/N` over the starts that reach the root in exactly `j` odd
+  steps (the reciprocal layer mass of the handoff's "other results") converges, to
+  `(1/2) ln(4/3) = 0.1438` times the density of the tree (Theorem 46 there). For the
+  tree of 1 and a second tree together the limits add up to at most `0.1438`. Measured:
+  `0.14384` for the tree of 1 at the levels 130 to 150; `0.1349` and `0.0275` for the
+  trees of 5 and 7, whose densities are `0.9377` and `0.191`.
+
 None of this bounds `d_1` from below. The proofs have been reviewed independently, part by
-part; the status of each review is at the end of that note. The pair estimate of the
+part; the status of each review is at the end of that note (the last two items are the
+newest and have been checked by me only so far). The pair estimate of the
 handoff's Step 1 is proved in the Petojević and Tamura preprint (`notes/pair-chain.md`).
 
 Everything below is marked as **exact** (proved or brute-force checked), **measured**

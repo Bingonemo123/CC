@@ -1119,4 +1119,198 @@ print("   %d index identities on exact solutions; %d frequencies j <= 3000 with 
       % (id20, nfreq20, worst20, ", ".join("%.5f" % v for v in etas20)))
 check("N20 ingredients of Lemma 42 and Theorems 43, 44: tails of the variation, difference formulas on exact solutions, the exponent recursion, differences of averages over a binary digit", bad20 == 0)
 
+# N21. The finite ingredients of Lemma 45 and Theorems 46, 47 (the levels of a tree).
+# (i) The levels: for a = 1, 5, 7 and the odd N < 2^15, the sets built from the root by taking
+# predecessors (N != a with Syr(N) in the level before) are the sets { r_a(N) = j }, j <= 4.
+# The sums W_1(1) = sum_{k >= 2} 3/(4^k - 1) and W_2(1), W_1(5), W_2(5), W_1(7) from the
+# predecessor tree agree with the values of the note, which src/levels.c finds by iterating
+# forward.  (ii) n(Lambda), the number of odd integers of [2^Lambda, 2^(Lambda+1)): for every odd
+# N < 400 (and thirty larger ones) and Lambda in (log2 N - 1, log2 N], |n - 2^(Lambda-1)| < 1, 2^(Lambda-2) <= n <= 3N/2,
+# and the integral of 1/n over that range is within 32/N^2 of 2/(N ln 2) (computed exactly,
+# piece by piece).  (iii) The block of the family I_(u - j theta + m) that contains N is the one
+# with Lambda = log2 N - frac(xi(N) - u), and there 2^(1-Lambda) = (2/N) 2^frac(xi(N) - u).
+# (iv) v(sigma) = sum_k 2^-k e^(-sigma (k - theta)) = e^(sigma theta)/(2 e^sigma - 1), v(ln 2) = 1,
+# v < 1 on (0, ln 2), (1 - v(sigma))/sigma -> delta; int_0^1 2^t e^(2 pi i k t) dt = 1/(ln 2 + 2 pi i k);
+# (ln 2 / 2) delta = ln(4/3)/2.  (v) The local limit theorem in the form used: the largest
+# value over s of |sqrt(k) p_k(s) - (4 pi)^(-1/2) exp(-(s - 2k)^2/(4k))| for k = 50, 200, 800 (it
+# falls like k^(-1/2)).  (vi) The constant 1/delta on the exact model g_0 = 1[0, 1), g_j = V g_(j-1):
+# there g_j(Lambda) = p_j(floor(Lambda + j theta)), the sum over j tends to 1/delta, and the
+# L^1 distance of g_j from phi_j (here Psi = 1) falls with j.  (vii) For a 1-periodic indicator F
+# and the normal density with mean k delta and variance 2k, int phi F(. + c) <= 2 int_0^1 F, and
+# the part outside |Lambda - k delta| <= T sqrt(k) is at most (8/T^2) int_0^1 F when T sqrt(k) >= 2.
+# (viii) The left side of Lemma 45 computed here from the definitions, for a = 1 at Lambda = 8,
+# 12, 16 against the values of the note (which src/levels.c computes), its fall by more than 3
+# from 8 to 12 and from 12 to 16, and its size for a = 5, 7 at 16.  Three changed versions of
+# the relation are told apart at Lambda = 16: the level not lowered (g_j against V g_j; 13.5
+# times the true value), the shift 1.5 in the place of log2 3 (4.1 times), the weights
+# 2 * 3^-k (2.5 times).  The last two are close because the terms of V vary slowly with k.
+_memo21 = {}
+def _r21(N, a):                                               # steps to the first visit of a; None if 1 comes first
+    path = []
+    while N != a and (a, N) not in _memo21:
+        if N == 1: break
+        path.append(N)
+        N = 3 * N + 1
+        while N % 2 == 0: N //= 2
+    val = 0 if N == a else _memo21.get((a, N))                # None when the orbit reached 1 before a
+    for M in reversed(path):
+        val = None if val is None else val + 1
+        if M < (1 << 22): _memo21[(a, M)] = val
+    return val
+bad21 = 0
+_X21 = 1 << 15
+for a21 in (1, 5, 7):
+    fw = {}
+    for N in range(1, _X21, 2):
+        rr = _r21(N, a21)
+        if rr is not None and rr <= 4: fw.setdefault(rr, set()).add(N)
+    lev = {a21}
+    for j in range(0, 5):
+        if set(x for x in lev if x < _X21) != fw.get(j, set()): bad21 += 1
+        nxt = set()
+        for M in lev:
+            if M % 3 == 0: continue
+            k = 1
+            while True:
+                num = (M << k) - 1
+                if num >= 3 * _X21 * 4 ** (4 - j): break       # predecessors far above 2^15 cannot come back below it in the levels left
+                if num % 3 == 0:
+                    N = num // 3
+                    if N % 2 == 1 and N != a21: nxt.add(N)
+                k += 1
+        lev = nxt
+def _W21(a, depth, top=200):
+    lev = {a: 1}
+    for _ in range(depth):
+        nxt = {}
+        for M in lev:
+            if M % 3 == 0: continue
+            for k in range(1, top):
+                num = (M << k) - 1
+                if num >> top: break
+                if num % 3 == 0 and (num // 3) != a: nxt[num // 3] = 1
+        lev = nxt
+    return sum(1.0 / N for N in lev)
+w11 = sum(3.0 / (4 ** k - 1) for k in range(2, 120))
+for got, want in ((w11, 0.263293), (_W21(1, 1, 120), 0.263293), (_W21(1, 2, 70), 0.453326),
+                  (_W21(5, 1, 120), 0.43538), (_W21(5, 2, 70), 0.11794), (_W21(7, 1, 120), 0.14708)):
+    if abs(got - want) > 6e-6: bad21 += 1
+worst21 = 0.0
+_random.seed(211)
+for N in list(range(1, 400, 2)) + [2 * _random.randint(200, 2500) + 1 for _ in range(30)]:
+    # x = 2^Lambda runs over (N/2, N]; n changes when x passes an odd m (lost) or 2x passes an odd m' (gained)
+    cuts = sorted(set([_Fr(N, 2), _Fr(N)] + [_Fr(m) for m in range(1, N + 1, 2) if 2 * m > N]
+                      + [_Fr(m, 2) for m in range(N + 2 - (N % 2 == 0), 2 * N + 1, 2)]))
+    cuts = [c for c in cuts if _Fr(N, 2) <= c <= N]
+    integral = 0.0
+    for lo, hi in zip(cuts, cuts[1:]):
+        mid = (lo + hi) / 2                                  # the interval [mid, 2 mid)
+        nn = _math.ceil((2 * mid - 1) / 2) - _math.ceil((mid - 1) / 2)     # odd m with mid <= m < 2 mid
+        if N < 60 and nn != sum(1 for m in range(1, 2 * N + 2, 2) if mid <= m < 2 * mid): bad21 += 1
+        half = float(mid) / 2                                 # 2^(Lambda-1)
+        if not (abs(nn - half) < 1 and nn >= half / 2 and nn <= _Fr(3 * N, 2) and nn >= 1): bad21 += 1
+        integral += (_math.log2(hi) - _math.log2(lo)) / nn
+    err = abs(integral - 2 / (N * _math.log(2)))
+    worst21 = max(worst21, err * N * N)
+    if err > 32.0 / (N * N): bad21 += 1
+_th21 = _math.log2(3); _dl21 = 2 - _th21
+_random.seed(21)
+for _ in range(2000):
+    N = 2 * _random.randint(1, 10 ** 9) + 1; j = _random.randint(0, 400); u = _random.random() * 6 - 3
+    xi = (_math.log2(N) + j * _th21) % 1.0
+    fr = (xi - u) % 1.0
+    if fr < 1e-9 or fr > 1 - 1e-9: continue
+    Lam = _math.log2(N) - fr
+    m = Lam - (u - j * _th21)
+    if abs(m - round(m)) > 1e-7 or not (2 ** Lam <= N < 2 ** (Lam + 1)): bad21 += 1
+    if abs(2 ** (1 - Lam) - (2 / N) * 2 ** fr) > 1e-9 * 2 ** (1 - Lam): bad21 += 1
+for sg in (0.01, 0.1, 0.3, 0.5, 0.69):
+    series = sum(2.0 ** -k * _math.exp(-sg * (k - _th21)) for k in range(1, 200))
+    v = _math.exp(sg * _th21) / (2 * _math.exp(sg) - 1)
+    if abs(series - v) > 1e-12 or not (0 < v < 1): bad21 += 1
+if abs(_math.exp(_math.log(2) * _th21) / (2 * 2 - 1) - 1) > 1e-12: bad21 += 1
+sg = 1e-5
+if abs((1 - _math.exp(sg * _th21) / (2 * _math.exp(sg) - 1)) / sg - _dl21) > 1e-4: bad21 += 1
+if abs(_math.log(2) / 2 * _dl21 - _math.log(4 / 3) / 2) > 1e-15: bad21 += 1
+for kf in range(-4, 5):
+    nq = 4000; acc = 0
+    for i in range(nq + 1):                                   # Simpson
+        t = i / nq; wgt = 1 if i in (0, nq) else (4 if i % 2 else 2)
+        acc += wgt * 2 ** t * _cm.exp(2j * _math.pi * kf * t)
+    acc *= 1 / (3 * nq)
+    if abs(acc - 1 / (_math.log(2) + 2j * _math.pi * kf)) > 1e-9: bad21 += 1
+def _lp21(k, s):                                              # log of p_k(s)
+    if s < k: return -1e300
+    return _math.lgamma(s) - _math.lgamma(k) - _math.lgamma(s - k + 1) - s * _math.log(2)
+llt21 = []
+for k in (50, 200, 800):
+    sup = 0.0
+    for s in range(k, 6 * k):
+        sup = max(sup, abs(_math.sqrt(k) * _math.exp(_lp21(k, s)) - (4 * _math.pi) ** -0.5 * _math.exp(-(s - 2 * k) ** 2 / (4 * k))))
+    llt21.append(sup)
+if not (llt21[0] > llt21[1] > llt21[2] and llt21[2] < 0.01 and llt21[0] * _math.sqrt(50) < 2 * llt21[2] * _math.sqrt(800)): bad21 += 1
+ren21 = []
+for Lam in (30.0, 60.3, 120.7):
+    tot = sum(_math.exp(_lp21(j, _math.floor(Lam + j * _th21))) for j in range(1, int(8 * Lam) + 50))
+    ren21.append(tot)
+    if abs(tot - 1 / _dl21) > 0.02: bad21 += 1
+l1_21 = []
+for j in (50, 200, 800):
+    acc = 0.0; step = 0.05
+    Lam = j * _dl21 - 12 * _math.sqrt(2 * j)
+    while Lam < j * _dl21 + 12 * _math.sqrt(2 * j):
+        g = _math.exp(_lp21(j, _math.floor(Lam + j * _th21)))
+        ph = (4 * _math.pi * j) ** -0.5 * _math.exp(-(Lam - j * _dl21) ** 2 / (4 * j))
+        acc += abs(g - ph) * step; Lam += step
+    l1_21.append(acc)
+if not (l1_21[0] > l1_21[1] > l1_21[2] and l1_21[2] < 0.03): bad21 += 1
+def _Phi21(x): return 0.5 * (1 + _math.erf(x / _math.sqrt(2)))
+per21 = 0.0; tail21 = 0.0
+for k in (1, 2, 5, 30, 400):
+    sd = _math.sqrt(2 * k); mean = k * _dl21
+    for w in (0.01, 0.2, 0.7):
+        for c in (0.0, 0.13, 0.5, 0.77):
+            tot = 0.0; out = {2.0: 0.0, 4.0: 0.0}
+            for m in range(int(mean - 12 * sd) - 2, int(mean + 12 * sd) + 3):
+                lo, hi = m - c, m - c + w                     # F(Lambda + c) = 1 on [m - c, m - c + w)
+                tot += _Phi21((hi - mean) / sd) - _Phi21((lo - mean) / sd)
+                for T in out:
+                    if T * _math.sqrt(k) < 2: continue
+                    for a_, b_ in ((max(lo, mean + T * _math.sqrt(k)), hi), (lo, min(hi, mean - T * _math.sqrt(k)))):
+                        if b_ > a_: out[T] += _Phi21((b_ - mean) / sd) - _Phi21((a_ - mean) / sd)
+            per21 = max(per21, tot / w)
+            if tot > 2 * w: bad21 += 1
+            for T in out:
+                tail21 = max(tail21, out[T] / (8 / T ** 2 * w))
+                if out[T] > 8 / T ** 2 * w: bad21 += 1
+def _lhs21(Lam, a, mut=0):
+    def law(lo, hi):
+        d = {}; cnt = 0
+        m = int(_math.ceil(lo)); m += (m % 2 == 0)
+        while m < hi:
+            cnt += 1; rr = _r21(m, a)
+            if rr is not None: d[rr] = d.get(rr, 0) + 1
+            m += 2
+        return {j: c / cnt for j, c in d.items()} if cnt else {}
+    g = law(_Fr(2 ** Lam), _Fr(2 ** (Lam + 1)))                # Lam is an integer here; the ends are exact
+    mix = {}
+    for k in range(1, 60):
+        lo = _Fr(3 * 2 ** Lam, 2 ** k) if mut != 2 else 2.0 ** (Lam + 1.5 - k)
+        if 2 * lo <= 1: break
+        wk = 2.0 ** -k if mut != 3 else 2 * 3.0 ** -k
+        for j, pr in law(lo, 2 * lo).items():
+            jj = j + (1 if mut != 1 else 0)
+            mix[jj] = mix.get(jj, 0.0) + wk * pr
+    return sum(abs(g.get(j, 0.0) - mix.get(j, 0.0)) for j in set(g) | set(mix))
+step21 = {(8, 1): _lhs21(8, 1), (12, 1): _lhs21(12, 1), (16, 1): _lhs21(16, 1), (16, 5): _lhs21(16, 5), (16, 7): _lhs21(16, 7)}
+if abs(step21[(8, 1)] - 0.261) > 6e-4 or abs(step21[(12, 1)] - 0.0669) > 6e-5 or abs(step21[(16, 1)] - 0.0197) > 6e-5: bad21 += 1
+if not (step21[(16, 5)] < 0.03 and step21[(16, 7)] < 0.03 and step21[(12, 1)] < step21[(8, 1)] / 3 and step21[(16, 1)] < step21[(12, 1)] / 3): bad21 += 1
+mut21 = [_lhs21(16, 1, mm) for mm in (1, 2, 3)]
+if not (mut21[0] > 10 * step21[(16, 1)] and mut21[1] > 3 * step21[(16, 1)] and mut21[2] > 2 * step21[(16, 1)]): bad21 += 1
+print("   integral of 1/n against 2/(N ln 2): largest error times N^2 = %.3f (bound 32); local limit sup for k = 50, 200, 800: %s; sum over j on the exact model at Lambda = 30, 60.3, 120.7: %s (1/delta = %.4f); L^1 distance from the normal density, j = 50, 200, 800: %s"
+      % (worst21, ", ".join("%.4f" % v for v in llt21), ", ".join("%.4f" % v for v in ren21), 1 / _dl21, ", ".join("%.4f" % v for v in l1_21)))
+print("   periodic bound: largest int phi F / int F = %.3f (bound 2), largest tail ratio %.3f (bound 1); left side of Lemma 45: a = 1: %.4f (Lambda = 8), %.5f (12), %.5f (16); a = 5: %.5f, a = 7: %.5f (16); at 16 with the level not lowered, the shift 1.5 for log2 3, the weights 2 * 3^-k: %s"
+      % (per21, tail21, step21[(8, 1)], step21[(12, 1)], step21[(16, 1)], step21[(16, 5)], step21[(16, 7)], ", ".join("%.3f" % v for v in mut21)))
+check("N21 ingredients of Lemma 45 and Theorems 46, 47: the levels by predecessors, the integral of a level against its reciprocal sum, the block of a member, the transform of one step, the local limit theorem, the constant 1/delta, the periodic bounds, the one-step relation on real blocks", bad21 == 0)
+
 sys.exit(0 if ok else 1)
