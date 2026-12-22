@@ -343,4 +343,100 @@ for K, kY in ((12, 6), (14, 7), (16, 10)):
           % (K, kY, S2 * Y / (2 * X * X), 2 * M * Y / (2 * X * X)))
 check("N9 merge identity for the second moment of the landing law", bad == 0)
 
+# N10. Stage bookkeeping (Lemma 7 and Theorem 8 of notes/first-passage.md).  Levels
+#      l_0 > l_1 > ... > l_m, Y_j = 2^(l_j + 1).  A start is good up to stage j if for every
+#      i < j its landing point y_i in B(l_i) passes below Y_{i+1} within l_i ticks (not in F_i)
+#      and no prefix of its first l_i parities has |ones - length/2| > w_i (not in Bad_i).
+#      For good starts: (A) the odd steps o_i of stage i lie strictly between
+#      (d_i - 1 - 2 w_i)/g and (d_i + 2 + 2 w_i)/g, g = 2 - log2 3, d_i = l_i - l_{i+1};
+#      (B) 0 <= y_j - 3^o n / 2^t <= kappa_j y_j / Y_j with
+#      kappa_j = (1/2) sum_{i<j} omax_i 2^(l_j - l_{i+1});  (C) at most
+#      2 (2 kappa_j X / (Y_j - kappa_j) + 1) good starts share (y_j, o), and at most
+#      Delta_j + 1 values of o occur;  (D) the starts that fail the scheme are at most
+#      |F_0 u Bad_0| + sum_j |F_j u Bad_j| (Delta_j + 1) 2 (2 kappa_j X/(Y_j - kappa_j) + 1);
+#      (E) |Bad_j| <= 4 #{words of length l_j with more than l_j/2 + w_j ones}.
+G2 = Fraction(2) - Fraction(math.log2(3)).limit_denominator(10**12)   # only used in floors, checked exactly below
+def more_ones(l, thr):          # number of words of length l with more than thr ones (thr a Fraction)
+    return sum(comb(l, a) for a in range(l + 1) if a > thr)
+def stage_sets(l, lnext, w):
+    """F and Bad inside B(l): exact, by enumeration."""
+    F = set(); Bad = set(); Ynext = 2 << lnext
+    for y in range(1 << l, 2 << l):
+        x = y; ones = 0; passed = False; dev = False
+        for s in range(1, l + 1):
+            if x & 1: ones += 1; x = (3 * x + 1) // 2
+            else: x //= 2
+            if abs(2 * ones - s) > 2 * w: dev = True
+            if x < Ynext: passed = True
+        if not passed: F.add(y)
+        if dev: Bad.add(y)
+    return F, Bad
+bad = 0
+for levels, ws in (((16, 14, 12, 10), (Fraction(5, 2), Fraction(2), Fraction(2))),
+                   ((18, 15, 13, 11, 9), (Fraction(3), Fraction(5, 2), Fraction(2), Fraction(2))),
+                   ((17, 16, 15, 14), (Fraction(4), Fraction(4), Fraction(3)))):
+    m = len(levels) - 1; K = levels[0]; X = 1 << K
+    d = [levels[i] - levels[i + 1] for i in range(m)]
+    sets = [stage_sets(levels[i], levels[i + 1], ws[i]) for i in range(m)]
+    # exact rational interval ends: o g strictly between d-1-2w and d+2+2w  <=>  compare 3^o with powers of 2
+    def in_window(o, i):        # (d_i - 1 - 2w_i) < o (2 - log2 3) < (d_i + 2 + 2w_i)
+        lo = d[i] - 1 - 2 * ws[i]; hi = d[i] + 2 + 2 * ws[i]
+        # o(2 - log2 3) > lo  <=>  2^(2o - lo) > 3^o ;  compare squares to keep integers (lo, hi are half-integers)
+        a = 2 * (2 * o - lo); b = 2 * (2 * o - hi)
+        left = (2 ** int(a) > 9 ** o) if a >= 0 else False
+        right = (2 ** int(b) < 9 ** o) if b >= 0 else True
+        return left and right
+    omax = []
+    for i in range(m):
+        o = 0
+        while True:             # largest o with o g < d + 2 + 2w
+            b = 2 * (2 * (o + 1) - (d[i] + 2 + 2 * ws[i]))
+            if not ((2 ** int(b) < 9 ** (o + 1)) if b >= 0 else True): break
+            o += 1
+        omax.append(min(levels[i], o))
+    g = 2 - math.log2(3)
+    Delta = [sum((3 + 4 * float(ws[i])) / g for i in range(j)) for j in range(m + 1)]
+    kappa = [sum(Fraction(omax[i]) * Fraction(2) ** (levels[j] - levels[i + 1]) for i in range(j)) / 2
+             for j in range(m + 1)]
+    fails = 0; counts = [dict() for _ in range(m + 1)]; ovals = [set() for _ in range(m + 1)]
+    exc = [0] * m
+    for n in range(X, 2 * X):
+        y = n; t = 0; o = 0
+        for j in range(m + 1):
+            if j >= 1:          # good up to stage j, landed on y in B(l_j)
+                Yj = 2 << levels[j]
+                if not (levels[j] <= y.bit_length() - 1 == levels[j]): bad += 1
+                corr = y * 2 ** t - 3 ** o * n
+                if corr < 0 or corr * Yj > kappa[j] * y * 2 ** t: bad += 1
+                counts[j][(y, o)] = counts[j].get((y, o), 0) + 1; ovals[j].add(o)
+            if j == m: break
+            F, Bad = sets[j]
+            if y in F or y in Bad:
+                fails += 1; exc[j] += 1; break
+            x = y; oi = 0; ti = 0
+            while x >= (2 << levels[j + 1]):
+                if x & 1: oi += 1; x = (3 * x + 1) // 2
+                else: x //= 2
+                ti += 1
+            if ti > levels[j] or not in_window(oi, j) or oi > omax[j]: bad += 1
+            y = x; t += ti; o += oi
+    rhs = Fraction(len(sets[0][0] | sets[0][1]))
+    for j in range(1, m):
+        Yj = 2 << levels[j]
+        per = 2 * (2 * kappa[j] * X / (Yj - kappa[j]) + 1)
+        if max(counts[j].values()) > per: bad += 1
+        if len(ovals[j]) > Delta[j] + 1: bad += 1
+        E = len(sets[j][0] | sets[j][1])
+        if exc[j] > E * (int(Delta[j]) + 1) * per: bad += 1
+        rhs += E * (int(Delta[j]) + 1) * per
+    if fails > rhs: bad += 1
+    for i in range(m):
+        if len(sets[i][1]) > 4 * more_ones(levels[i], Fraction(levels[i], 2) + ws[i]): bad += 1
+        if len(sets[i][0]) > more_ones(levels[i], Fraction(levels[i + 1] - 1) / Fraction(math.log2(3)).limit_denominator(10**9)): bad += 1
+    j = m - 1
+    print("   levels %s: scheme failures %d of %d; at the last stage %d values of o (bound %.1f), largest class %d (bound %.1f), kappa %.2f"
+          % (levels, fails, X, len(ovals[j]), Delta[j] + 1, max(counts[j].values()),
+             float(2 * (2 * kappa[j] * X / ((2 << levels[j]) - kappa[j]) + 1)), float(kappa[j])))
+check("N10 stage bookkeeping: odd-step window, staged correction, class counts, refined count", bad == 0)
+
 sys.exit(0 if ok else 1)

@@ -15,13 +15,21 @@ where three basins coexist and the conclusion is false, the same average with tr
 at `0.23 / sqrt(i)`; every ingredient of the present method is blind to the sign. What is
 missing is not a logarithm but an input that tells the two maps apart.
 
-Later addition. The multiplicative landing statement that §4.4 and §5 identify as the open
-step **is proved, with a loss of `(log n)^2`, in `notes/first-passage.md`**, by an interval
+Later additions. The multiplicative landing statement that §4.4 and §5 identify as the open
+step **is proved, with a polylogarithmic loss, in `notes/first-passage.md`**, by an interval
 count on first-passage trees. It gives: all but a vanishing proportion of `n` (natural
-density, with a rate) have an iterate below `(log n)^45`. It also shows where the programme
-really stops: not at the mixing of large scales, which Section 4 is about, but at bounded
-heights, where the only available input is `2^(-0.05 l)` for `l`-bit numbers. §5 and §6 have
-been revised accordingly.
+density, with a rate) have an iterate below `(log n)^p`, for every `p > 9.9912`. It also shows
+where the programme really stops: not at the mixing of large scales, which Section 4 is
+about, but at bounded heights, where the only available input is `2^(-0.05 l)` for `l`-bit
+numbers. §5 and §6 have been revised accordingly.
+
+A literature search then showed that this descent theorem **is not new**: it is in a preprint
+of 2026 with the same critical exponent, and stronger statements (natural density for any
+threshold, positive lower density of the tree of 1, a sharp coalescence estimate for pairs)
+are claimed in other preprints of 2026. None of them could be read from this environment.
+`notes/literature-2026.md` lists them and says what they mean for the handoff. The most
+important point: by one of these claims, "the tree of 1 has density one" would be equivalent
+to the conjecture itself.
 
 Everything below is marked as **exact** (proved or brute-force checked), **measured**
 (Monte Carlo with exact arithmetic), or **heuristic**.
@@ -432,17 +440,27 @@ sits at the bottom of the recursion.
    for `3n - 1` with true fates. If it goes through, it is wrong (§3.5). `bin/win -1` and
    `src/analyze_neg.py` make this a five-minute check for numerical claims.
 3. Use first passage instead of bands. `notes/first-passage.md` proves the landing statement
-   of §4.4 with a loss `K^2`, and from it that almost all `n` come below `(log n)^45`. Have
-   that note checked by someone with access to the literature before building on it.
-4. The next target is the second moment of the landing law: two independent starts of a block
-   have the same first passage below `Y` with probability `O(1/Y)`. Measured constant 3.03,
-   stable from `Y = 2^10` to `2^20`. Proved uniformly, it removes the `K^2` and gives almost
-   bounded values in natural density with a power rate. It is a statement about pairs, and the
-   pair chain of §2.2 is the natural tool.
-5. Do not expect density one for the tree of 1 from any of this. Every bound has the form
-   (constant) x `Z^(-0.05)` at height `Z`, and with `Z = 2^71` that exceeds 1.
-6. Independently of all this, the route depends on the external density result of Step 6; see
-   below.
+   of §4.4 with a polylogarithmic loss, and from it that almost all `n` come below
+   `(log n)^p` for every `p > 9.9912`. The note has been through an independent check; the
+   result itself is in a 2026 preprint (`notes/literature-2026.md`).
+4. Read the 2026 preprints before any further work on the handoff's plan: the one with the
+   same descent theorem, the one on positive lower density of predecessors (its constants and
+   the scope of its formal verification), and the arXiv paper on coalescence of pairs, which
+   is the handoff's pair estimate. They are not reachable from this environment.
+5. Restate the goal. If predecessors of every `a` not divisible by 3 have positive lower
+   density, as claimed, then density one for the tree of 1 is the conjecture. The targets that
+   are not the conjecture are explicit: a positive density with a constant, a rate for the
+   descent, and the height from which a bound has content. For the elementary method the last
+   is computed exactly here: about `2^513` for 1000-bit starts, never near `2^71`
+   (`src/descent_bound2.py K 0`).
+6. If the elementary line is continued, the remaining factor is `sqrt(K)`, the number of
+   odd-step counts compatible with a landing point, and the second moment of the landing law
+   (measured 3.03). `notes/first-passage.md` explains why neither yields to counting: the
+   second moment of predecessor counts is exactly critical (`1/4 + 3/4 = 1`), and both need
+   equidistribution of ticks beyond the `K` binary digits of the start, which in Tao's proof
+   comes from 3-adic mixing.
+7. Do not expect density one for the tree of 1 from any of this. Every bound has the form
+   (power of `K`) x `Z^(-0.05)` at height `Z`, and with `Z = 2^71` that exceeds 1.
 
 ---
 
@@ -451,7 +469,9 @@ sits at the bottom of the recursion.
 * **The cited drafts.** The handoff links about 25 `.md` files (`adaptive-three-counts.md`,
   `signed-block-count.md`, `synchronized.md`, `landing-bound.md`, ...). None is in this
   repository. Steps 2 to 5 of Section 6 were therefore read but not checked.
-* **Positive lower density of predecessors.** Step 6 uses a result reported at
+* **Positive lower density of predecessors.** (See also `notes/literature-2026.md`: search
+  summaries describe the claim and a Lean development, still unread.) Step 6 uses a result
+  reported at
   `proofatlas.ai/formalizations/positive-lower-density-collatz-predecessors/`. The host does not
   resolve from this environment, so the statement, its hypotheses and its verification status
   could not be read. The strongest bound of this kind in the published literature known to the

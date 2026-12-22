@@ -4,7 +4,8 @@ Working material for the handoff *Collatz research handoff — Counting by odd s
 unrestricted trajectory height*. The task taken up here is its "first priority": the band
 average `E_i` of Section 4.
 
-**Read `notes/findings.md` first, then `notes/first-passage.md`.** In short:
+**Read `notes/findings.md` first, then `notes/first-passage.md` and
+`notes/literature-2026.md`.** In short:
 
 * The handoff's finite identities check out.
 * The missing estimate `E_i <= M / (sqrt(i) (ln i)^2)` is not proved, and the measurements say
@@ -18,11 +19,16 @@ average `E_i` of Section 4.
   estimate cannot be improved by synchronous meeting; transport identities for neighbour
   differences; a mean-value relation for the shell density of any tree.
 * A proved replacement for the missing step, in descent form (`notes/first-passage.md`): the
-  first-passage value of a uniform start has density at most about `(odd steps)^2 / 2` with
-  respect to the uniform law at the landing level. Iterating the classical parity-vector
-  argument through this bound gives: all but a vanishing proportion of `n` have an iterate
-  below `(log n)^45`. The proof is elementary and machine-checked in its finite parts, but
-  **its novelty has not been checked against the literature** (no access from here).
+  first-passage value of a uniform start has density at most a power of `log n` with respect
+  to the uniform law at the landing level. Iterating the classical parity-vector argument
+  through this bound gives: all but a vanishing proportion of `n` (natural density, with a
+  rate) have an iterate below `(log n)^p` for every `p > 9.9912`. The proof is elementary,
+  machine-checked in its finite parts and independently re-checked.
+* **That theorem is not new.** A search in December 2026 found it in a 2026 preprint with the
+  same exponent, together with stronger claims (natural density for any threshold; positive
+  lower density of the tree of 1; sharp coalescence of pairs). `notes/literature-2026.md`
+  lists them, unread and unverified, and what they imply for the handoff: in particular that
+  density one for the tree of 1 would be equivalent to the conjecture.
 * For the tree of 1 the obstacle is at bounded heights, not in Section 4: every bound of this
   kind is void at the verified range `2^71`.
 
@@ -35,6 +41,7 @@ Nothing here proves or disproves the Collatz conjecture.
 | `notes/findings.md` | results, with each statement marked exact, measured or heuristic |
 | `notes/first-passage.md` | pointwise landing bound and descent to polylogarithmic height, with proofs |
 | `notes/pair-chain.md` | independent derivation of the pair estimate and its floor |
+| `notes/literature-2026.md` | what search summaries say about the 2026 preprints, and what follows |
 | `results/*.tsv` | tables produced by `src/summarize.py` |
 | `src/check_handoff.py` | brute-force checks of the handoff's finite claims and of the new identities |
 | `src/core.h`, `src/pair.c` | 64-bit starts: neighbour statistics for `3n+1` and `3n-1` |
@@ -44,6 +51,8 @@ Nothing here proves or disproves the Collatz conjecture.
 | `src/landing.c` | spread of fixed odd-count classes over short intervals |
 | `src/passage.c` | first-passage statistics for every start of a block |
 | `src/descent_bound.py` | numerical value of the bound of Theorem 5 in `notes/first-passage.md` |
+| `src/descent_bound2.py` | the same for the refined Theorem 8, levels chosen stage by stage |
+| `src/branch_corr.py` | dependence between the two feeds of a branch point, by residue mod 9 |
 | `src/neg_descent.py` | mirror-map windows relabelled by descent |
 | `src/analyze_win.py`, `src/analyze_neg.py`, `src/flux_law.py` | band averages from window files |
 | `src/run_grid.sh`, `src/summarize.py` | the full grid and its tables |
@@ -63,6 +72,8 @@ Nothing here proves or disproves the Collatz conjecture.
     bin/landing 64 16 600 0               # spread of the class with 32 odd steps in 64 ticks
     bin/passage 26 18                     # first passage of all 26-bit starts below 2^18
     python3 src/descent_bound.py 1000000  # Theorem 5 evaluated for million-bit starts
+    python3 src/descent_bound2.py 10000   # Theorem 8: height reached by all but 2^-10 of the starts
+    python3 src/descent_bound2.py 10000 0 # the same, asking only for a bound below 1
 
 A window file has one line per window: the odd-step counts of `D`, `2D`, `3D` as `count:members`
 lists separated by `|`. For the mirror map the key is `1000000 * cycle + count`.
