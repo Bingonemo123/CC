@@ -169,9 +169,10 @@ it to windows. Given those three statements it proves:
   return has probability about `2^{-beta}`, and `R(y, beta) <= C 2^{-beta} + o(1)` would give
   `d(D) = 0`. But `D` is invariant, so the passage point is in `D` exactly when the start
   is, and `R(y, beta) >= d(D)` identically: the bound returns `d(D)` itself. Every argument
-  that sees `D` only as an invariant set of some density has this defect; Theorem 58 there
-  avoids it for bounded orbits because boundedness is a property of the orbit's height,
-  not of its density.
+  that sees `D` only as an invariant set of some density has this defect. Theorem 58 there
+  avoids it for bounded orbits because it works with the sets of the orbits that stay below
+  a fixed height, which are invariant only below that height and cannot climb above it by
+  definition; `D` is the part that no such set covers.
 - **Every invariant set of bounded orbits has, in the limit, its share of every octave**
   (Proposition 60, Lemma 61, Theorem 62, Corollary 63; eleventh review: no error, one gap
   between the results and their summaries, repaired). It uses the pair estimate of the
