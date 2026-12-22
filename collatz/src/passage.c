@@ -73,5 +73,30 @@ int main(int argc, char **argv) {
     }
     printf("  test set {y: no value below 2^%d within %d ticks}: density %.5f, landing probability %.5f, ratio %.3f\n",
            kZ, kY - 1, (double)bad / half, (double)land / X, ((double)land / X) / ((double)bad / half));
+    // how far the landing density is from a function of the residue modulo 3^m:
+    // u(y) = y N(y), normalized to mean 1 (the factor y removes the 1/y slope inside the block)
+    { double *u = malloc(half * sizeof(double)); double su = 0;
+      for (uint64_t y = 0; y < half; y++) { u[y] = (double)(y + half) * N[y]; su += u[y]; }
+      for (uint64_t y = 0; y < half; y++) u[y] *= half / su;
+      double var = 0; for (uint64_t y = 0; y < half; y++) var += (u[y] - 1) * (u[y] - 1);
+      var /= half;
+      printf("  landing density against its mean over classes (residue mod 3^m) x (position bin), classes of at least 64 points:\n");
+      printf("    m   bins   L1 distance   share of variance not explained\n");
+      for (int nb = 1; nb <= 64; nb *= 8) {
+        uint64_t q = 1;
+        for (int m = 0; ; m++) {
+          if (m) q *= 3;
+          if (half / (q * nb) < 64) break;
+          size_t nc = (size_t)q * nb;
+          double *cs = calloc(nc, sizeof(double)); uint32_t *cn = calloc(nc, sizeof(uint32_t));
+          for (uint64_t y = 0; y < half; y++) { size_t r = ((y + half) % q) * nb + (size_t)(y * nb / half); cs[r] += u[y]; cn[r]++; }
+          double l1 = 0, rv = 0;
+          for (uint64_t y = 0; y < half; y++) { size_t r = ((y + half) % q) * nb + (size_t)(y * nb / half); double d = u[y] - cs[r] / cn[r]; l1 += fabs(d); rv += d * d; }
+          printf("   %2d   %3d   %8.4f      %8.4f\n", m, nb, l1 / half, rv / half / var);
+          free(cs); free(cn);
+        }
+      }
+      free(u);
+    }
     return 0;
 }

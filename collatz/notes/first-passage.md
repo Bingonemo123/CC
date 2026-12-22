@@ -7,13 +7,23 @@ landing bound by counting and draws the consequences.
 
 ## Status
 
-**Proved here.** Lemmas 1 to 4 and 7, Theorems 5 and 8, Corollaries 2, 6, 9 and 10, Lemma 11.
-The finite parts are checked exhaustively on small blocks (`src/check_handoff.py`, N5 to N10).
+**Proved here.** Lemmas 1 to 4, 7 and 11, Theorems 5, 8 and 12, Corollaries 2, 6, 9, 10 and 13,
+Lemma 14.
+The finite parts are checked exhaustively on small blocks and windows
+(`src/check_handoff.py`, N5 to N11).
 A second, independent pass re-derived every step and re-tested every finite statement with
 its own code; it found no error in Theorem 5 or Corollary 6, and its corrections (constants,
 wording, omitted details in the proof of Corollary 6, the range in which the statements have
 content) are incorporated. Lemma 7, Theorem 8 and Corollaries 9 and 10 were written after that
-pass and are covered only by the exhaustive check N10 and by my own reading.
+pass and went through a second independent pass of the same kind (238 configurations of
+levels and windows by enumeration, an independent evaluator for the table): no error in
+Lemma 7, Theorem 8 or Corollaries 9 and 10; its corrections (a misprinted digit, the count of
+odd-step values used by the script but not stated in the theorem, two gaps in the proof of
+Corollary 10, an ill-posed sentence about "a bound below 1") are incorporated. Theorem 8
+cannot be tested non-trivially by enumeration: at sizes that can be enumerated its right side
+exceeds the block. What is tested there is each step of its proof. The short-window statements
+(Lemma 11, Theorem 12, Corollary 13) are the newest part; so far they are covered by the
+exhaustive check N11 and by my own reading only.
 
 **Not new.** A literature search in December 2026 (search-engine summaries only: the papers
 themselves are not reachable from this environment) shows that the main statement is in
@@ -31,8 +41,10 @@ preprints of 2026. See `notes/literature-2026.md` for the list and the links. In
   3-adic mixing, which nothing in this note provides.
 
 None of these was read and none is known to me to be refereed. What this note adds is a short
-self-contained derivation with machine checks of every finite step, and a precise account of
-where the method stops. It says nothing about reaching 1.
+self-contained derivation with machine checks of every finite step, a precise account of
+where the method stops, and the form for short windows (Corollary 13), which I did not see
+in any of the summaries; whether it is in one of the papers I cannot tell. The note says
+nothing about reaching 1.
 
 ## Setting
 
@@ -191,7 +203,9 @@ from about `K = 10^5` for `p = 60`, from about `K = 10^10` for `p = 50`, and onl
 | 10^6 | `2^1304` | `2^857` | `2^794939` |
 
 For Theorem 5 a tenfold increase of `K` adds about 145 to the exponent, 44 per doubling of
-`K`; for Theorem 8 it adds about 36, 11 per doubling.
+`K`; for Theorem 8, from `K = 10^4` on, it adds about 36, 11 per doubling. The levels of the
+third column are the greedy choice of the script, not optimal: an independent search found
+`2^686` for `K = 1000` and `2^746` for `K = 10^4` at the same fraction.
 
 ## The loss can be reduced to about `sqrt(K)`
 
@@ -221,8 +235,8 @@ Let `n` be good up to stage `j >= 1`, `y = y_j = Pass_{Y_j}(n)`, `t = tau_{Y_j}(
 and `Y_{i+1}`. Then
 
 (a) `(d_i - 1 - 2 w_i)/g < o_i < (d_i + 2 + 2 w_i)/g` for every `i < j`; so `o` lies in an open
-    interval of length `Delta_j` that does not depend on `n`, and takes at most `Delta_j + 1`
-    values;
+    interval of length `Delta_j` that does not depend on `n`, and takes at most `D_j + 1`
+    values, where `D_j = min( Delta_j, l_0 + ... + l_{j-1} )`;
 
 (b) `0 <= y - 3^o n / 2^t <= kappa_j (y / Y_j)`;
 
@@ -244,7 +258,8 @@ ends after `tau_i <= l_i` ticks at `y_{i+1}` in `B(l_{i+1})`. Lemma 1 for this s
 
 `y_i` is outside `Bad_i` and `o_i = a_{tau_i}` with `tau_i <= l_i`, so
 `|o_i - tau_i/2| <= w_i`. Eliminating `tau_i` from the two relations gives the bounds on
-`o_i`. Summing, `o = o_0 + ... + o_{j-1}` lies in an open interval of length `Delta_j`.
+`o_i`. Summing, `o = o_0 + ... + o_{j-1}` lies in an open interval of length `Delta_j`. Also
+`0 <= o <= tau_0 + ... + tau_{j-1} <= l_0 + ... + l_{j-1}`.
 
 (b) As in Lemma 1, `y - 3^o n/2^t` is the sum over the odd steps `s` of `(1/2) M_{s+1}` with
 `M_{s+1} <= y / x_{s+1}`. An odd step of stage `i` is not the last tick of that stage, so
@@ -261,22 +276,31 @@ word, `S_s = 2 a_s - s` is a simple symmetric walk, and by the reflection princi
 
 ## Theorem 8 (descent through stages, refined)
 
-With the notation above, if `kappa_j <= Y_j/2` for `1 <= j <= m-1`, then
+With the notation above, if `kappa_j <= Y_j/2` for `1 <= j <= m-1`, then the number of `n` in
+`B(K)` that are not good up to stage `m` is at most
 
-    #{ n in B(K) : T^s(n) >= Y_m for all s >= 0 }
-        <=  |F_0 u Bad_0|  +  sum_{j=1}^{m-1} |F_j u Bad_j| ( Delta_j + 1 ) 2 ( 2 kappa_j 2^K / (Y_j - kappa_j) + 1 ).
+    |F_0 u Bad_0|  +  sum_{j=1}^{m-1} |F_j u Bad_j| ( D_j + 1 ) 2 ( 2 kappa_j 2^K / (Y_j - kappa_j) + 1 ),
+
+and every `n` that is good up to stage `m` goes below `Y_m`. In particular the display bounds
+`#{ n in B(K) : T^s(n) >= Y_m for all s >= 0 }`.
 
 *Proof.* A start that is good up to stage `m` goes below `Y_m`, as in Theorem 5. Any other
 start has a least `j <= m-1` with `y_j` in `F_j u Bad_j`, and is good up to stage `j`. For
-`j >= 1` there are at most `Delta_j + 1` values of `o` by Lemma 7(a) and, for each of them and
+`j >= 1` there are at most `D_j + 1` values of `o` by Lemma 7(a) and, for each of them and
 each `y` in `F_j u Bad_j`, at most `2(2 kappa_j 2^K/(Y_j - kappa_j) + 1)` starts by
 Lemma 7(c). ∎
 
-Relative to the mean `2^{K+1}/Y_j`, the loss at level `Y_j` is `2 kappa_j (Delta_j + 1)` in
+(For the bound on the starts that never go below `Y_m` alone, `Bad_{m-1}` is not needed: put
+`w_{m-1}` infinite, which enters no `Delta_j` or `kappa_j` with `j <= m-1`.)
+
+Relative to the mean `2^{K+1}/Y_j`, the loss at level `Y_j` is `2 kappa_j (D_j + 1)` in
 place of `O(O+1)/2`. Here `kappa_j` is about `1.2 (d_{j-1} + 2 w_{j-1})`, a quantity of the
 size of `l_j = log2 Y_j` (in Theorem 5 it was `O/2`, of the size of `K`), and `Delta_j` is
 about `9.6 sum_i w_i`, of the size of `sqrt(K log K)` when `w_i` is a few standard deviations
-`sqrt(l_i)/2` (in Theorem 5 it was `O`).
+`sqrt(l_i)/2` (in Theorem 5 it was `O`). For `K` around `10^3` and windows wide enough to be
+useful, `Delta_j` is still larger than the number of ticks, `D_j` is the trivial count, and
+the whole gain over Theorem 5 comes from `kappa_j` (about 250 against `O/2` of about 7000);
+the count of odd-step values starts to help from `K` around `10^4`.
 
 ## Corollary 9
 
@@ -285,7 +309,7 @@ For `theta` in `(log4(3), 1)` there is a constant `C` such that for all `K >= 2`
 
     #{ n in B(K) : T^s(n) >= Z for all s >= 0 }  <=  C K^{1/2} (log(K Z))^{3/2} Z^{-c(theta)} 2^K.
 
-Hence for every `p > 1/(2 c(1)) = 9.9912` and every `q < p c(1) - 1/2`, all but
+Hence for every `p > 1/(2 c(1)) = 9.9911...` and every `q < p c(1) - 1/2`, all but
 `O(x/(log x)^q)` of the integers `n <= x` have an iterate below `(log2 n)^p`.
 
 *Proof.* As for Corollary 6 we may assume `Z < 2^{K+1}`, `K >= K_0` and `Z >= K^{1/(2c)}`.
@@ -312,6 +336,12 @@ infinity); Corollary 9 stops short of that by the factor `(log)^{3/2}` and by `t
 Evaluated with exact binomial tails and levels chosen stage by stage
 (`src/descent_bound2.py`), Theorem 8 gives the third column of the table above.
 
+Because the exceptional set comes with a rate, the statement passes to sparse sets of starts.
+If a set `A` of positive integers has at least `x/(log x)^a` elements up to `x` for all large
+`x`, then for every `p > (a + 1/2)/c(1)` all but a vanishing proportion of the elements of `A`
+have an iterate below `(log2 n)^p`: the exceptional set up to `x` has `O(x/(log x)^q)`
+elements with `q > a`. For the primes (`a = 1`) any `p >= 30` will do.
+
 ## Corollary 10 (the descent takes the expected time)
 
 Let `gamma = g/2 = 1 - log2(3)/2 = 0.2075`, the mean loss of height in bits per tick. For
@@ -323,12 +353,220 @@ with `Z = (log2 n)^{C(eps)}`:
 That is, the trajectory needs `4.82 log2 n` ticks, `2.41 log2 n` of them odd steps, to come
 down to polylogarithmic height, as the random model predicts.
 
-*Proof.* Use Theorem 8 with the levels of Theorem 5 and `w_i = eps (1 - theta) l_i / 2`.
-Then `|Bad_j| <= 4 exp(-eps^2 (1-theta)^2 l_j / 2) 2^{l_j}`, again a power of the height, and
-the loss `2 kappa_j (Delta_j + 1)` is at most a power of `K`; so the count is `o(2^K)` when
-`Z` is a large power of `K`. For a good start, Lemma 7(a) and `2 w_i <= eps (d_i + 2)` give
+*Proof.* Fix any `theta` in `(log4(3), 1)`, say `theta = 0.9`. Use Theorem 8 with the levels
+of Theorem 5, `m` least with `Y_m <= K^C`, and `w_i = eps (1 - theta) l_i / 2`. Then
+`|Bad_j| <= 4 exp(-eps^2 (1-theta)^2 l_j / 2) 2^{l_j}`, again a power of the height, and
+the loss `2 kappa_j (D_j + 1)` is at most a power of `K`; so the number of starts in `B(K)`
+that are not good up to stage `m` is `o(2^K)` when `C = C(eps)` is large (of order
+`eps^{-2} (1 - theta)^{-2}`). For a good start, Lemma 7(a) and `2 w_i <= eps (d_i + 2)` give
 `o_i = (d_i/g)(1 + O(eps)) + O(1)` and `tau_i = o_i log2(3) + d_i + O(1)`. Summing over the
-`O(log K)` stages, `o = (K/g)(1 + O(eps))` and `tau = (2K/g)(1 + O(eps))`. ∎
+`O(log K)` stages, the passage below `Y_m` has `o = (K/g)(1 + O(eps))` and
+`tau = (2K/g)(1 + O(eps))` once `log K <= eps K`.
+
+It remains to pass from `Y_m` to `Z = (log2 n)^C`, which lies in `[K^C, (K+1)^C)`. For large
+`K` this is inside `[Y_m, 2 Y_{m-1})`, hence inside `[Y_m, Y_{m-2}]`. The passage times and odd
+counts are monotone in the threshold, so `tau_Z` and `o_Z` lie between their values at
+`Y_{m-2}` and at `Y_m`, which differ by at most `l_{m-2} + l_{m-1} = O(log K)`. ∎
+
+## Short windows
+
+Nothing above needs the starts to fill a block. Take the `H = 2^h` consecutive integers of a
+window `[X, X + H)`, anywhere. The count goes through with `h` in the role of `K`, and it
+says that the `h` binary digits in which the starts differ buy a descent by the factor `H`,
+after which almost the whole window is travelling through a few hundred or thousand integers.
+
+Let `h >= 1`, `H = 2^h`, `X >= H` an integer and `U = X/H`. Let
+`h = b_0 > b_1 > ... > b_m >= 0` be integers with `b_i < 2^{b_{i+1}+1}`, and
+`w_0, ..., w_{m-1} >= 0` reals. Put `Y_j = U 2^{b_j+1}` (so `Y_0 = 2X`), `d_i = b_i - b_{i+1}`,
+and define `omax_i`, `Delta_j`, `kappa_j` as before with `b` in place of `l`:
+`omax_i = min(b_i, floor((d_i + 2 + 2w_i)/g))`, `Delta_j = sum_{i<j} (3 + 4w_i)/g`,
+`kappa_j = (1/2) sum_{i<j} omax_i 2^{b_j - b_{i+1}}`. Put `rho_j = kappa_j / Y_j`.
+
+For a word `e_1 ... e_b` of zeros and ones write `a_s = e_1 + ... + e_s`. Call it *slow* (for
+`b, d`) if `3^{a_s} > 2^{s-d-1}` for all `1 <= s <= b`, and *bad* (for `b, w`) if
+`|a_s - s/2| > w` for some `1 <= s <= b`. `V_j` is the set of words of length `b_j` that are
+slow for `(b_j, d_j)` or bad for `(b_j, w_j)`. The *word* of an integer `y` at stage `j` is the
+sequence of parities of `y, T(y), ..., T^{b_j - 1}(y)`; it depends only on `y mod 2^{b_j}`,
+and every word belongs to exactly one residue.
+
+Call `n` in `[X, X + H)` *good up to stage `j`* if for every `i < j` the word of
+`y_i = Pass_{Y_i}(n)` (with `y_0 = n`) is outside `V_i`.
+
+## Lemma 11 (window bookkeeping)
+
+Let `n` in `[X, X + H)` be good up to stage `j >= 1`, and let `y`, `t`, `o`, `o_i` be as in
+Lemma 7. Then
+
+(a) `y_i` lies in `[Y_i/2, Y_i)` for `i <= j`, stage `i` takes at most `b_i` ticks, `o_i`
+    satisfies the inequalities of Lemma 7(a), and `o` takes at most `D_j + 1` values, where
+    `D_j = min( Delta_j, b_0 + ... + b_{j-1} )`;
+
+(b) `0 <= y - 3^o n / 2^t <= kappa_j (y / Y_j)`;
+
+(c) if `rho_j <= 1/2`: for given `y`, `o`, `t` there are at most
+    `kappa_j 2^{h - b_j} / (1 - rho_j) + 1` such `n`, and for given `o` at most three values of
+    `t` occur;
+
+(d) if `rho_j <= 1/2`: for given `o` and `t`, the landing points `y` lie in an interval of
+    length less than `(2^{b_j + 1} + kappa_j) / (1 - rho_j)`;
+
+(e) `|V_j|` is at most the number of words of length `b_j` with more than
+    `(b_{j+1} - 1)/log2(3)` ones, plus four times the number with more than `b_j/2 + w_j`
+    ones.
+
+*Proof.* (a) `y_0 = n` lies in `[X, X + H)`, inside `[Y_0/2, Y_0)` because `H <= X`. Let
+`y_i` be in `[Y_i/2, Y_i)` with a word that is not slow, and let `s <= b_i` be the first index
+with `P_s = 3^{a_s}/2^s <= 2^{-d_i - 1}`. As in Lemma 4,
+`T^s(y_i) <= P_s y_i + s/2 < Y_{i+1}/2 + b_i/2 <= Y_{i+1}`, because
+`b_i < 2^{b_{i+1}+1} <= Y_{i+1}`. So the trajectory of `y_i` goes below `Y_{i+1}` within `b_i`
+ticks. Since `Y_{i+1} <= Y_i/2 <= y_i`, this is the first passage of `n` below `Y_{i+1}`,
+and `y_{i+1}` lies in `[Y_{i+1}/2, Y_{i+1})` by Lemma 1. The rest is the proof of Lemma 7(a),
+which uses only these two inclusions, `tau_i <= b_i <= Y_{i+1}`, and that the word of `y_i` is
+not bad.
+
+(b) The proof of Lemma 7(b); note `Y_j / Y_{i+1} = 2^{b_j - b_{i+1}}`.
+
+(c) Put `R = 2^t y / 3^o`. By (b), `R (1 - rho_j) <= n <= R`, and `X <= n < 2X` gives
+`X <= R < 2X/(1 - rho_j)`. The interval `[R(1 - rho_j), R]` has length
+`R rho_j < 2X rho_j/(1 - rho_j) = kappa_j 2^{h - b_j}/(1 - rho_j)`. For the values of `t`:
+`y` is in `[Y_j/2, Y_j)` and `R` in `[X, 4X)`, so `2^t = 3^o R / y` lies in the open interval
+from `3^o X/Y_j` to `8 * 3^o X/Y_j`, which contains at most three powers of two.
+
+(d) With `A = 3^o/2^t`, (b) reads `A n <= y <= A n/(1 - rho_j)`, and `X <= n <= X + H - 1`.
+So `y` lies in `[A X, A (X + H)/(1 - rho_j))`, of length `A (H + rho_j X)/(1 - rho_j)`. Since
+`A X <= y < Y_j`, `A H < Y_j H / X = 2^{b_j + 1}` and `A rho_j X < rho_j Y_j = kappa_j`.
+
+(e) A slow word has `3^{a_b} > 2^{b - d - 1}` at `b = b_j`, `d = d_j`, that is, more than
+`(b_{j+1} - 1)/log2(3)` ones. The bad words are counted as in Lemma 7(d). ∎
+
+## Theorem 12 (descent from a window)
+
+With the notation above, suppose `rho_j <= 1/2` for `1 <= j <= m`.
+
+(i) The number of `n` in `[X, X + H)` that are not good up to stage `m` is at most
+
+    |V_0|  +  sum_{j=1}^{m-1} 3 (D_j + 1) |V_j| ( (2 + kappa_j 2^{-b_j})/(1 - rho_j) + 1 ) ( kappa_j 2^{h - b_j}/(1 - rho_j) + 1 ).
+
+(ii) Every `n` that is good up to stage `m` goes below `Y_m = (X/H) 2^{b_m + 1}`. Its
+first-passage value lies in one of at most `3 (D_m + 1)` intervals inside `[Y_m/2, Y_m)`,
+each of length less than `(2^{b_m + 1} + kappa_m)/(1 - rho_m)`, and its number of odd steps up
+to that passage lies in a fixed interval of length `Delta_m`. The intervals depend only on
+`X`, `h`, the levels and the `w_i`.
+
+*Proof.* (i) A start that is not good up to stage `m` has a least `j <= m - 1` such that the
+word of `y_j` is in `V_j`, and is good up to stage `j`. For `j = 0`: the `H` consecutive
+integers run through every residue modulo `2^h` once, so `|V_0|` starts are concerned. For
+`j >= 1` there are at most `3(D_j + 1)` pairs `(o, t)` by Lemma 11(a),(c). For each pair
+the landing points lie in an interval of some length `L < (2^{b_j+1} + kappa_j)/(1 - rho_j)`
+by (d); an interval of length `L` contains at most `L/2^{b_j} + 1` integers of each residue
+class modulo `2^{b_j}`, hence at most `|V_j| (L/2^{b_j} + 1)` integers whose word is in `V_j`.
+Each of them is the landing point of at most `kappa_j 2^{h-b_j}/(1 - rho_j) + 1` starts with
+this `(o, t)`, by (c).
+
+(ii) Lemma 11(a) and (d) with `j = m`. ∎
+
+For `X = H = 2^K` this is Theorem 8 with slightly worse constants (there the landing points
+fill `B(l_j)` and can be counted exactly).
+
+## Corollary 13
+
+For `theta` in `(log4(3), 1)` there is a constant `C` such that for all `h >= 2`, `H = 2^h`,
+all integers `X >= H` and all real `Z >= 2`
+
+    #{ n in [X, X + H) : T^s(n) >= (X/H) Z for all s >= 0 }  <=  C h^{1/2} (log(h Z))^{3/2} Z^{-c(theta)} H.
+
+Hence, for every `p > 1/(2 c(1)) = 9.9911...`, as `H` tends to infinity and uniformly in
+`X >= H`: all but `o(H)` of the integers in `[X, X + H)`
+
+- have an iterate below `(X/H) (log2 H)^p`,
+- reach it after `(log2 H)/g + O( sqrt(log H loglog H) )` odd steps, `1/g = 2.41`,
+- and pass on the way through one of at most `C' (log H)^{p + 1/2} (loglog H)^{1/2}` integers,
+  which are determined by `X` and `H`.
+
+*Proof.* As for Corollary 9, with `h` and `b_j` in the roles of `K` and `l_j`:
+`b_{j+1} = ceil(theta b_j) + 1`, `m` least with `2^{b_m + 1} <= Z`,
+`w_i = lambda sqrt(b_i)`, `lambda^2 = (ln h + c ln Z)/2`, and we may assume
+`h^{1/(2c)} <= Z < 2^{h+1}` and `h >= h_0`. Then all `b_j` with `j <= m` exceed
+`theta (log2 Z - 1)`, `kappa_j <= b_j/(2 theta - 1) <= 2^{b_j} <= Y_j/2`, and the two brackets
+in Theorem 12(i) are at most `7` and `3 kappa_j 2^{h - b_j}`. By Lemma 11(e),
+`|V_j| <= (2^{-c b_j} + 4 h^{-1} Z^{-c}) 2^{b_j}`. So the number of starts that are not good up
+to stage `m` is at most `C_2 lambda sqrt(h) 2^h ( sum_j b_j 2^{-c b_j} + h^{-1} Z^{-c} sum_j b_j )`,
+which is bounded as before. Good starts go below `Y_m <= (X/H) Z`.
+
+For the three statements take `Z = h^p` with `p c(theta) > 1/2`. The second is Lemma 7(a)
+summed over the stages: `o` differs from `(h - b_m)/g` by at most
+`(2m + 2 sum_i w_i)/g = O(lambda sqrt(h))`, and `lambda^2 = O(log h)`. The third is
+Theorem 12(ii): `3(D_m + 1) = O(lambda sqrt(h))` intervals of length less than
+`2 (2^{b_m+1} + kappa_m) <= 2Z + O(log Z)`. ∎
+
+Remarks.
+
+1. *General length.* For `2 <= H <= X` not a power of two, cover `[X, X + H)` by the two
+   windows of length `2^h`, `h = floor(log2 H)`, at its two ends. The corollary holds with
+   `4X/H` in place of `X/H` and `2C` in place of `C`.
+
+2. *What is new compared with a full block.* `X` may be as large as one likes. For
+   `H = X^beta` the statement is: almost all `n` in `[X, X + X^beta)` have an iterate below
+   `X^{1 - beta} (log X)^p`. The parities alone (Lemma 4) give `X^{1 - 0.2075 beta + eps}`: they
+   use each of the `h` free digits once, while here every free digit is worth one binary
+   digit of descent, which takes `1/gamma = 4.82` ticks.
+
+3. *Why it stops at `X/H`.* Below `Y_m` the starts of the window are no longer distinguishable
+   by anything the argument can see: they sit on polylogarithmically many integers. On
+   exact data (`H = 2^16`, first passage below `(X/H) 2^7`) 65536 consecutive starts land on
+   about 3400 integers in 128 intervals of length at most 127, the same for 40-bit, 60-bit
+   and 100-bit `X`; 90% of the starts land on about 1700 of them. From there on the fate of the
+   window is the fate of these integers, about which the method says nothing.
+
+4. *For the handoff.* Its windows `D = [x, x + L)` are of this kind. For all but `o(L)`
+   members of `D`,
+
+       r(n)  =  o(n) + r(y(n)),
+
+   where `y(n)` is one of at most `(log L)^{p + 1/2 + eps}` integers near `(x/L)(log L)^p`
+   determined by the window, and `o(n)` lies within `O(sqrt(log L loglog L))` of `2.41 log2 L`.
+   So the odd-step counts of a window, and with them the hit counts `C_R(D)` for every budget
+   `R`, are determined up to `o(L)` by polylogarithmically many values of `r` at height `x/L`,
+   and the three windows `D`, `2D`, `3D` of the handoff come down to the same height `x/L`.
+   This is exact bookkeeping, not an estimate of `r`: it moves the question from `L` starts at
+   height `x` to `(log L)^{10.5}` integers at height `x/L`, and no further.
+
+5. *Explicit values.* Theorem 12(i) evaluated with exact binomial tails
+   (`src/descent_bound2.py h -10 --window`; the worst case `X = H` is used for `rho_j`): of
+   any `2^h` consecutive integers `n >= 2^h`, all but a fraction `2^-10` have an iterate below
+   `n / 2^a`, with
+
+   | `h` | `a`, Theorem 12 | `a`, parities alone (Lemma 4) |
+   |---|---|---|
+   | 1000 | 241 | 127 |
+   | 10^4 | 9170 | 1827 |
+   | 10^5 | 99138 | 19973 |
+
+   For large windows nearly every free digit is converted into descent; the remainder (759,
+   830 and 862 digits here) is the height `(log H)^p` with its constants.
+
+6. *Two phases, measured* (`src/coalesce.py 300 18 7`: the `2^18` integers following a random
+   300-bit `X`, each followed to its first value below `X/2^d`):
+
+   | depth `d` | distinct values | values carrying 90% of the starts | two random starts on the same value |
+   |---|---|---|---|
+   | 9 | 13708 | 6714 | 0.0002 |
+   | 12 | 2912 | 1106 | 0.0012 |
+   | 15 | 555 | 177 | 0.008 |
+   | 18 | 140 | 42 | 0.045 |
+   | 26 | 46 | 12 | 0.11 |
+   | 50 | 19 | 6 | 0.19 |
+   | 82 | 14 | 5 | 0.32 |
+   | 260 | 6 | 3 | 0.40 |
+
+   Down to depth `h = 18` the number of values falls by a factor of four to five for every
+   three digits of descent; this is the range of Corollary 13, which is proved for depths up
+   to `h` minus `p log2 h` and not at depth `h` itself. Below `h` the remaining hundred or so
+   values keep merging, slowly: this second phase is the subject of the handoff's pair
+   estimate (two random starts of this window have not merged by depth 292 with probability
+   about 0.6). In every row the two starts on a common value have also made
+   the same number of odd steps: a window that is short compared with its height can only
+   merge synchronously, because `3^a/2^b` cannot be that close to 1.
 
 ## How this compares
 
@@ -341,7 +579,8 @@ the loss `2 kappa_j (Delta_j + 1)` is at most a power of `K`; so the count is `o
 | Shaik 2026 (preprint) | `(log n)^{9.9911} f(n)`; rate above that exponent | natural | parity vectors, first passage |
 | Allikvere; Mazur; Luo, Kolpakov, al-Jammas 2026 (preprints) | any `f(n)` tending to infinity | natural | 3-adic mixing, uniform in a block |
 | Corollary 6 | `(log n)^p`, `p > 39.96` | natural, with a rate | parity vectors and Corollary 2 |
-| Corollary 9 | `(log n)^p`, `p > 9.9912` | natural, with a rate | the same and Lemma 7 |
+| Corollary 9 | `(log n)^p`, `p > 9.9911...` | natural, with a rate | the same and Lemma 7 |
+| Corollary 13 | `(X/H) (log H)^p` for almost all `n` in any window `[X, X + H)` | uniform in `X >= H` | the same and Lemma 11 |
 
 The first four rows are as summarized by the search results and my memory; the 2026 rows are
 from abstracts as summarized by a search engine, unread and unrefereed as far as I know.
@@ -389,7 +628,7 @@ with a power rate. The second moment counts pairs of starts in `[X, 2X)` with th
 passage, so the open statement is: two independent starts coalesce above height `Y` with
 probability `O(1/Y)`.
 
-## Lemma 11 (merge identity for the second moment)
+## Lemma 14 (merge identity for the second moment)
 
 Let `X >= Y` be integers and suppose every start in `[X, 2X)` has a first passage below `Y`.
 Call the values `n, T(n), ...` before the first passage the *path* of `n`. Let `A(w)` be the
@@ -430,7 +669,7 @@ of the next level, so counting gives nothing.
 `phi X/w`, the two predecessors contribute `phi/2` and `3 phi/2`. For the `p`-th moment the
 factor per generation is `2^{-p} + (1/3)(3/2)^p`, which is 1 for `p = 1` (conservation of
 mass) and again for `p = 2`: `1/4 + 3/4 = 1`. So the squared density is conserved along the
-tree and every branch point adds the cross term of Lemma 11 on top: without a barrier the
+tree and every branch point adds the cross term of Lemma 14 on top: without a barrier the
 second moment of predecessor counts grows with the depth (in the model with independent
 branching the limit has a tail `x^{-2}`). The first-passage barrier removes the branches that
 dip below `Y`, and the cross terms of the octave `a` levels above `Y` enter with weight
@@ -462,6 +701,41 @@ describe exactly this step (for instance "an l1 mixing theorem ... transferred f
 residue model to uniformly chosen integers in long intervals"). Corollary 2 is a substitute
 that uses only sizes, and `sqrt(K)` is what it costs.
 
+**How slowly the 3-adic residue takes over, measured.** Three exact computations, none of
+them a proof of anything.
+
+*The Syracuse law modulo `3^n`* (`src/syracuse_mix.py`; `x_n = 2^{-a}(1 + 3 x_{n-1})` with `a`
+geometric, the residue of the value after `n` odd steps). Let `f_n` be its law and
+`Osc(m, n)` the L1 distance between `f_n` and the law with the same residue modulo `3^m` and
+uniform higher digits.
+
+| `n` | `3^n max f_n` | `3^n sum f_n^2` | `Osc(n-1, n)` | `Osc(n-2, n)` | `Osc(n-4, n)` |
+|---|---|---|---|---|---|
+| 5 | 11.0 | 3.53 | 0.297 | 0.443 | 0.727 |
+| 8 | 37.3 | 4.93 | 0.213 | 0.299 | 0.459 |
+| 12 | 189.6 | 6.80 | 0.151 | 0.210 | 0.312 |
+| 15 | 640.2 | 8.21 | 0.120 | 0.167 | 0.245 |
+
+The largest density grows like `(3/2)^n`, and the second moment grows linearly, by 0.46 to
+0.47 per digit over the whole range `n = 3..15`: the critical second moment of the previous
+paragraph, seen from the other side. One more 3-adic digit is still 12% away from uniform at
+`n = 15`, and the distance falls roughly like `n^{-0.8}` in this range. Tao's bound (any
+negative power of `m`) is an asymptotic statement; at these sizes the mixing is slow.
+
+*The same with the number of halvings fixed* (`src/syracuse_sum.py`), which is what a start
+from one block sees. For `n = 12` odd steps and sum 24 (the typical value) the distance for
+one more digit is 0.157, as without conditioning; for sum 30 it is 0.026, for sum 18 it is
+0.71. The residues equidistribute once there are many more valuation sequences than residues,
+and not before.
+
+*The landing density against its 3-adic residue* (`bin/passage 28 20`, last table). Let `u`
+be the landing density at `Y = 2^20` of the starts in `B(28)`, normalized to mean 1. The share
+of its variance that is not explained by the residue of `y` modulo `3^m` together with the
+position of `y` in the block (64 bins) is 0.97, 0.71, 0.56, 0.48, 0.42 for `m = 0, ..., 4`; with
+8 bins it is 0.35 at `m = 6`. The low 3-adic digits explain a part of the landing density,
+slowly more with each digit, as the mechanism predicts; they do not explain it at any depth a
+count could use.
+
 ## What this changes in the picture of `notes/findings.md`
 
 1. **The multiplicative landing statement of §4.4 and §5 holds, with a polylogarithmic
@@ -484,9 +758,13 @@ that uses only sizes, and `sqrt(K)` is what it costs.
 
 3. **What remains for the tree of 1 is at the bottom, not at the top.** Every bound here is a
    power of `K` times `Z^{-c}` with `c <= 0.05`. With `Z = 2^71`, the verified range, `Z^{-c}`
-   is 0.085 and Corollary 6 is void for every `K`. Theorem 8 with exact tails, asked only for
-   a bound below 1, reaches `2^513` for `K = 1000` and `2^572` for `K = 10^4`
-   (`descent_bound2.py K 0`); beyond the single-block range (`K` up to about 89) it never
+   is 0.085 and Corollary 6 is void for every `K`. Theorem 8 with exact tails, asked only to
+   stay below a fixed fraction of the block, stops near `2^500`: the greedy levels of
+   `descent_bound2.py K 0` give `2^513` for `K = 1000` (bound 0.76 of the block) and `2^572`
+   for `K = 10^4` (0.79); an independent search with the bound at most one half gave `2^503`
+   and `2^556`. With two or more stages the term of the last stage alone exceeds the size of
+   the block when the target is `2^71`, and a single block reaches `2^71` with a bound of at
+   most one half only for `K <= 87`. So beyond the single-block range the method never
    reaches `2^71`. Density one for the tree of 1 needs a statement about heights that stay
    bounded while `n` grows, and no argument of this kind produces one.
 

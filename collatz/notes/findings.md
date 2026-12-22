@@ -18,12 +18,20 @@ missing is not a logarithm but an input that tells the two maps apart.
 Later additions. The multiplicative landing statement that §4.4 and §5 identify as the open
 step **is proved, with a polylogarithmic loss, in `notes/first-passage.md`**, by an interval
 count on first-passage trees. It gives: all but a vanishing proportion of `n` (natural
-density, with a rate) have an iterate below `(log n)^p`, for every `p > 9.9912`. It also shows
+density, with a rate) have an iterate below `(log n)^p`, for every `p > 9.9911...`. It also shows
 where the programme really stops: not at the mixing of large scales, which Section 4 is
 about, but at bounded heights, where the only available input is `2^(-0.05 l)` for `l`-bit
 numbers. §5 and §6 have been revised accordingly.
 
-A literature search then showed that this descent theorem **is not new**: it is in a preprint
+The same count works for the starts of any window `[X, X + H)`, with `X` arbitrarily large
+(`notes/first-passage.md`, Corollary 13): almost all of them come down by the factor `H`, to
+`(X/H)(log H)^p`, and on the way the window funnels through polylogarithmically many integers.
+For the handoff's windows `D = [x, x + L)` this is an exact reduction: outside `o(L)` starts,
+`r(n) = o(n) + r(y(n))` with `y(n)` one of about `(log L)^{10.5}` integers at height `x/L`
+and `o(n)` within `O(sqrt(log L loglog L))` of `2.41 log2 L`. It does not estimate `r`; it says
+how little of a window's information survives the first `log2 L` binary digits of descent.
+
+A literature search then showed that the descent theorem for full blocks **is not new**: it is in a preprint
 of 2026 with the same critical exponent, and stronger statements (natural density for any
 threshold, positive lower density of the tree of 1, a sharp coalescence estimate for pairs)
 are claimed in other preprints of 2026. None of them could be read from this environment.
@@ -441,7 +449,7 @@ sits at the bottom of the recursion.
    `src/analyze_neg.py` make this a five-minute check for numerical claims.
 3. Use first passage instead of bands. `notes/first-passage.md` proves the landing statement
    of §4.4 with a polylogarithmic loss, and from it that almost all `n` come below
-   `(log n)^p` for every `p > 9.9912`. The note has been through an independent check; the
+   `(log n)^p` for every `p > 9.9911...`. The note has been through an independent check; the
    result itself is in a 2026 preprint (`notes/literature-2026.md`).
 4. Read the 2026 preprints before any further work on the handoff's plan: the one with the
    same descent theorem, the one on positive lower density of predecessors (its constants and
@@ -451,15 +459,20 @@ sits at the bottom of the recursion.
    density, as claimed, then density one for the tree of 1 is the conjecture. The targets that
    are not the conjecture are explicit: a positive density with a constant, a rate for the
    descent, and the height from which a bound has content. For the elementary method the last
-   is computed exactly here: about `2^513` for 1000-bit starts, never near `2^71`
+   is computed exactly here: about `2^500` for 1000-bit starts, never near `2^71`
    (`src/descent_bound2.py K 0`).
-6. If the elementary line is continued, the remaining factor is `sqrt(K)`, the number of
+6. For windows use Corollary 13 instead of band averages: a window of length `L` at height
+   `x` is, up to `o(L)` of its starts, a mixture over at most `(log L)^{10.5}` funnel points
+   at height `x/L`. The hit counts of `D`, `2D`, `3D` are then weighted sums over these points
+   and the classes `(o, t)`; what the reduction does not give is `r` at the funnel points
+   themselves. `src/funnel.py` shows the structure on exact data.
+7. If the elementary line is continued, the remaining factor is `sqrt(K)`, the number of
    odd-step counts compatible with a landing point, and the second moment of the landing law
    (measured 3.03). `notes/first-passage.md` explains why neither yields to counting: the
    second moment of predecessor counts is exactly critical (`1/4 + 3/4 = 1`), and both need
    equidistribution of ticks beyond the `K` binary digits of the start, which in Tao's proof
    comes from 3-adic mixing.
-7. Do not expect density one for the tree of 1 from any of this. Every bound has the form
+8. Do not expect density one for the tree of 1 from any of this. Every bound has the form
    (power of `K`) x `Z^(-0.05)` at height `Z`, and with `Z = 2^71` that exceeds 1.
 
 ---

@@ -439,4 +439,107 @@ for levels, ws in (((16, 14, 12, 10), (Fraction(5, 2), Fraction(2), Fraction(2))
              float(2 * (2 * kappa[j] * X / ((2 << levels[j]) - kappa[j]) + 1)), float(kappa[j])))
 check("N10 stage bookkeeping: odd-step window, staged correction, class counts, refined count", bad == 0)
 
+# N11. Short windows (Lemma 11 and Theorem 12 of notes/first-passage.md).  Starts in
+#      [X, X + 2^h), X >= 2^h arbitrary, U = X/2^h.  Levels h = b_0 > ... > b_m,
+#      Y_j = U 2^(b_j + 1).  A word of length b_j (the first b_j parities of a landing point) is
+#      slow if 3^(a_s) 2^(d_j + 1) > 2^s for all 1 <= s <= b_j, bad if |a_s - s/2| > w_j for some
+#      s <= b_j; V_j is the set of slow or bad words.  A start is good up to stage j if the word
+#      of y_i is outside V_i for all i < j.  Checked for good starts: passage below Y_{i+1}
+#      within b_i ticks; the window for o_i; the staged correction with
+#      kappa_j = (1/2) sum_{i<j} omax_i 2^(b_j - b_{i+1}); at most
+#      kappa_j 2^(h - b_j)/(1 - rho_j) + 1 starts per (y, o, t), rho_j = kappa_j/Y_j; at most
+#      Delta_j + 1 values of o and 3 (Delta_j + 1) pairs (o, t); the landing points of one pair
+#      lie in an interval shorter than (2^(b_j + 1) + kappa_j)/(1 - rho_j); the number of
+#      failing starts is at most the right side of Theorem 12; |V_j| is at most the two
+#      binomial counts.
+import random as _random
+_random.seed(20261222)
+LOG23 = Fraction(math.log2(3)).limit_denominator(10**12)
+bad = 0
+for X, levels, ws in ((1 << 16, (16, 15, 14, 13, 12, 11), (Fraction(4), Fraction(4), Fraction(4), Fraction(7, 2), Fraction(7, 2))),
+                      (_random.getrandbits(40) | (1 << 39), (16, 14, 13, 12, 11, 10), (Fraction(4), Fraction(4), Fraction(7, 2), Fraction(7, 2), Fraction(3))),
+                      (_random.getrandbits(300) | (1 << 299), (15, 14, 13, 12), (Fraction(4), Fraction(4), Fraction(3))),
+                      ((1 << 16) + 12345, (16, 12, 9, 7), (Fraction(3), Fraction(3), Fraction(2))),
+                      (3 * (1 << 20) + 1, (14, 11, 9), (Fraction(1, 2), Fraction(1, 2)))):
+    h = levels[0]; H = 1 << h; m = len(levels) - 1; U = Fraction(X, H)
+    Y = [U * (2 << b) for b in levels]
+    d = [levels[i] - levels[i + 1] for i in range(m)]
+    def in_window(o, i):
+        lo = d[i] - 1 - 2 * ws[i]; hi = d[i] + 2 + 2 * ws[i]
+        a = 2 * (2 * o - lo); b = 2 * (2 * o - hi)
+        left = (2 ** int(a) > 9 ** o) if a >= 0 else False
+        right = (2 ** int(b) < 9 ** o) if b >= 0 else True
+        return left and right
+    omax = []
+    for i in range(m):
+        o = 0
+        while True:
+            b = 2 * (2 * (o + 1) - (d[i] + 2 + 2 * ws[i]))
+            if not ((2 ** int(b) < 9 ** (o + 1)) if b >= 0 else True): break
+            o += 1
+        omax.append(min(levels[i], o))
+    g = 2 - math.log2(3)
+    Delta = [sum((3 + 4 * float(ws[i])) / g for i in range(j)) for j in range(m + 1)]
+    kappa = [sum(Fraction(omax[i]) * Fraction(2) ** (levels[j] - levels[i + 1]) for i in range(j)) / 2
+             for j in range(m + 1)]
+    rho = [kappa[j] / Y[j] for j in range(m + 1)]
+    if any(r > Fraction(1, 2) for r in rho[1:]): bad += 1
+    # the word sets, by residue modulo 2^(b_j)
+    V = []
+    for i in range(m):
+        b = levels[i]; vs = set()
+        for r in range(1 << b):
+            x = r + (1 << b); ones = 0; slow = True; dev = False     # any representative has the same first b parities
+            for s in range(1, b + 1):
+                if x & 1: ones += 1; x = (3 * x + 1) // 2
+                else: x //= 2
+                if 3 ** ones * 2 ** (d[i] + 1) <= 2 ** s: slow = False
+                if abs(2 * ones - s) > 2 * ws[i]: dev = True
+            if slow or dev: vs.add(r)
+        V.append(vs)
+        if len(vs) > more_ones(b, Fraction(levels[i + 1] - 1) / LOG23) + 4 * more_ones(b, Fraction(b, 2) + ws[i]): bad += 1
+    fails = 0; exc = [0] * m
+    counts = [dict() for _ in range(m + 1)]; span = [dict() for _ in range(m + 1)]; ovals = [set() for _ in range(m + 1)]
+    for n in range(X, X + H):
+        y = n; t = 0; o = 0
+        for j in range(m + 1):
+            if not (Y[j] / 2 <= y < Y[j]): bad += 1
+            if j >= 1:
+                corr = Fraction(y * 2 ** t - 3 ** o * n, 2 ** t)
+                if corr < 0 or corr > kappa[j] * y / Y[j]: bad += 1
+                counts[j][(y, o, t)] = counts[j].get((y, o, t), 0) + 1; ovals[j].add(o)
+                lohi = span[j].get((o, t))
+                span[j][(o, t)] = (y, y) if lohi is None else (min(lohi[0], y), max(lohi[1], y))
+            if j == m: break
+            if (y & ((1 << levels[j]) - 1)) in V[j]:
+                fails += 1; exc[j] += 1; break
+            x = y; oi = 0; ti = 0
+            while x >= Y[j + 1]:
+                if x & 1: oi += 1; x = (3 * x + 1) // 2
+                else: x //= 2
+                ti += 1
+            if ti > levels[j] or not in_window(oi, j) or oi > omax[j]: bad += 1
+            y = x; t += ti; o += oi
+    rhs = Fraction(len(V[0]))
+    if exc[0] != len(V[0]): bad += 1
+    for j in range(1, m + 1):
+        per = kappa[j] * Fraction(2) ** (h - levels[j]) / (1 - rho[j]) + 1
+        Jlen = (Fraction(2 << levels[j]) + kappa[j]) / (1 - rho[j])
+        pairs = 3 * (int(Delta[j]) + 1)
+        if counts[j] and max(counts[j].values()) > per: bad += 1
+        if len(ovals[j]) > Delta[j] + 1 or len(span[j]) > pairs: bad += 1
+        if span[j] and max(hi - lo for lo, hi in span[j].values()) >= Jlen: bad += 1
+        if len({y for (y, o, t) in counts[j]}) > pairs * (Jlen + 1): bad += 1
+        if j < m:
+            term = pairs * len(V[j]) * (Jlen / (1 << levels[j]) + 1) * per
+            if exc[j] > term: bad += 1
+            rhs += term
+    if fails > rhs: bad += 1
+    j = m
+    print("   X ~ 2^%.1f, levels %s: failures %d of %d; at the last level %d landing points in %d classes (o, t), longest class %d (bound %.1f), largest multiplicity %d (bound %.1f)"
+          % (math.log2(X), levels, fails, H, len({y for (y, o, t) in counts[j]}), len(span[j]),
+             max([hi - lo for lo, hi in span[j].values()] or [0]), float((Fraction(2 << levels[j]) + kappa[j]) / (1 - rho[j])),
+             max(list(counts[j].values()) or [0]), float(kappa[j] * Fraction(2) ** (h - levels[j]) / (1 - rho[j]) + 1)))
+check("N11 short windows: stage bookkeeping, class intervals, landing points, count of failures", bad == 0)
+
 sys.exit(0 if ok else 1)

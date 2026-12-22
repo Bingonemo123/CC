@@ -120,8 +120,8 @@ Three consequences.
 2. **The useful intermediate targets are explicit.** An explicit positive density, an
    explicit rate in the natural-density descent, and the height at which the bounds start to
    have content. On the last point this repository has exact numbers
-   (`src/descent_bound2.py`): the elementary method has content down to about `2^513` for
-   1000-bit starts and `2^572` for 10000-bit starts, and never near `2^71`.
+   (`src/descent_bound2.py`): the elementary method has content down to about `2^500` for
+   1000-bit starts and `2^560` for 10000-bit starts, and never near `2^71`.
 3. **The first thing to do is to read three papers**: Shaik's (to compare its transport lemma
    with Lemma 7 and Corollary 2 here), Mazur's positive-density paper (the constants, and
    what exactly the Lean development covers), and Petojević and Tamura (the upper bound for

@@ -1,17 +1,27 @@
 #!/usr/bin/env python3
 """Evaluate Theorem 8 of notes/first-passage.md (the refined descent bound).
 
-    descent_bound2.py K [log2_eps=-10] [M]
+    descent_bound2.py K [log2_eps=-10] [M] [--window]
 
 Without M several stage budgets are tried and the best is printed.
+
+With --window the bound of Theorem 12(i) is evaluated instead: K is then the number h of
+binary digits of the window length, the starts are any 2^h consecutive integers n >= 2^h, and
+the result is the factor by which all but the fraction eps of them come down.  The stage cost
+has 3 in place of 2 for the number of tick counts, the extra factor
+(2 + kappa_j 2^-b_j)/(1 - rho_j) + 1 for the residues in a class interval, and rho_j is taken
+at its largest value kappa_j 2^-(b_j+1) (X = H).
 
 Levels are chosen greedily: every stage gets the budget eps/M, half for the
 set F_j of Lemma 4 and half for the set Bad_j of words with a prefix whose
 number of ones deviates from half its length by more than w_j.  Stage j costs
 
-    ( |F_j| + |Bad_j| ) / 2^{l_j}  *  (number of odd-step counts)  *  ( 2 kappa_j / (1 - kappa_j / Y_j) + Y_j / X )
+    ( |F_j| + |Bad_j| ) / 2^{l_j}  *  ( D_j + 1 )  *  ( 2 kappa_j / (1 - kappa_j / Y_j) + Y_j / X )
 
-relative to 2^K, exactly as in the theorem; binomial tails are exact (log-gamma).
+relative to 2^K, as in the theorem, with D_j = min(Delta_j, l_0 + ... + l_{j-1}) and with
+|F_j u Bad_j| replaced by the sum of the two binomial bounds of Lemma 7(d); binomial tails are
+exact up to rounding (log-gamma, terms below 2^-70 of the largest dropped).  The levels are a
+greedy choice and not optimal.
 Prints the levels and the total.  The last line is the lowest height reached
 with total at most eps.
 """
@@ -53,7 +63,7 @@ def lowest(lo, hi, ok):
     return lo
 
 
-def run(K, log2_eps, M, verbose=True):
+def run(K, log2_eps, M, verbose=True, window=False):
     share = log2_eps - log2(M) - 1.0          # log2 of the budget of one exceptional set
     levels = [K]
     odd_max = []                              # o_i^max per stage
@@ -75,7 +85,11 @@ def run(K, log2_eps, M, verbose=True):
             if small and kappa >= 2.0 ** l:   # needs kappa <= Y_j / 2
                 break
             ratio = kappa / 2.0 ** (l + 1) if small else 0.0
-            lloss = log2(cnt) + log2(2.0 * kappa / (1.0 - ratio) + 2.0 ** max(l + 1 - K, -1000))
+            if window:
+                gfac = (2.0 + (kappa * 2.0 ** (-l) if small else 0.0)) / (1.0 - ratio) + 1.0
+                lloss = log2(3.0 * cnt) + log2(gfac) + log2(kappa / (1.0 - ratio) + 2.0 ** max(l - K, -1000))
+            else:
+                lloss = log2(cnt) + log2(2.0 * kappa / (1.0 - ratio) + 2.0 ** max(l + 1 - K, -1000))
         # F_j: next level as low as the budget allows.  k = l_{j+1} + 1, need words with
         # more than (k-2)/log2(3) ones to be rare enough.
         def okF(k):
@@ -116,19 +130,25 @@ def run(K, log2_eps, M, verbose=True):
                 print("%4d %8d %8d %8.1f %8d %10.1f %12.0f %8.2f %8.2f" % r)
             elif r[0] == 6:
                 print("  ...")
-        print("stages %d   height reached 2^%d   log2(total) = %.2f" % (len(rows), levels[-1] + 1, total))
+        if window:
+            print("stages %d   of any 2^%d consecutive integers n >= 2^%d, all but the fraction 2^%.2f come below n / 2^%d"
+                  % (len(rows), K, K, total, K - levels[-1] - 1))
+        else:
+            print("stages %d   height reached 2^%d   log2(total) = %.2f" % (len(rows), levels[-1] + 1, total))
     return levels[-1] + 1, len(rows), total
 
 
 if __name__ == "__main__":
-    K = int(sys.argv[1])
-    le = float(sys.argv[2]) if len(sys.argv) > 2 else -10.0
-    if len(sys.argv) > 3:
-        run(K, le, int(sys.argv[3]))
+    args = [a for a in sys.argv[1:] if a != "--window"]
+    win = "--window" in sys.argv[1:]
+    K = int(args[0])
+    le = float(args[1]) if len(args) > 1 else -10.0
+    if len(args) > 2:
+        run(K, le, int(args[2]), window=win)
     else:                                     # try several stage budgets, keep the best
         best = None
         for M in (8, 12, 16, 24, 32, 48, 64, 96, 128, 192, 256, 384, 512):
-            h, st, tot = run(K, le, M, verbose=False)
+            h, st, tot = run(K, le, M, verbose=False, window=win)
             if st < M and (best is None or h < best[0]):
                 best = (h, M)
-        run(K, le, best[1])
+        run(K, le, best[1], window=win)

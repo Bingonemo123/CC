@@ -22,9 +22,15 @@ average `E_i` of Section 4.
   first-passage value of a uniform start has density at most a power of `log n` with respect
   to the uniform law at the landing level. Iterating the classical parity-vector argument
   through this bound gives: all but a vanishing proportion of `n` (natural density, with a
-  rate) have an iterate below `(log n)^p` for every `p > 9.9912`. The proof is elementary,
+  rate) have an iterate below `(log n)^p` for every `p > 9.9911...`. The proof is elementary,
   machine-checked in its finite parts and independently re-checked.
-* **That theorem is not new.** A search in December 2026 found it in a 2026 preprint with the
+* The same count works for any window `[X, X + H)`, however large `X` is: almost all of its
+  members come down by the factor `H`, to `(X/H)(log H)^p`, and on the way the whole window
+  funnels through polylogarithmically many integers (Corollary 13; on exact data `2^20`
+  consecutive 200-bit starts land on about 6600 integers, half of them on 630). For the
+  handoff this says that the odd-step counts of a window of length `L` at height `x` are
+  governed by a few thousand values at height `x/L`.
+* **The descent theorem for full blocks is not new.** A search in December 2026 found it in a 2026 preprint with the
   same exponent, together with stronger claims (natural density for any threshold; positive
   lower density of the tree of 1; sharp coalescence of pairs). `notes/literature-2026.md`
   lists them, unread and unverified, and what they imply for the handoff: in particular that
@@ -53,6 +59,8 @@ Nothing here proves or disproves the Collatz conjecture.
 | `src/descent_bound.py` | numerical value of the bound of Theorem 5 in `notes/first-passage.md` |
 | `src/descent_bound2.py` | the same for the refined Theorem 8, levels chosen stage by stage |
 | `src/branch_corr.py` | dependence between the two feeds of a branch point, by residue mod 9 |
+| `src/funnel.py` | where the starts of a short window land (Corollary 13) |
+| `src/syracuse_mix.py`, `src/syracuse_sum.py` | exact Syracuse laws modulo `3^n` and their fine-scale oscillation |
 | `src/neg_descent.py` | mirror-map windows relabelled by descent |
 | `src/analyze_win.py`, `src/analyze_neg.py`, `src/flux_law.py` | band averages from window files |
 | `src/run_grid.sh`, `src/summarize.py` | the full grid and its tables |
@@ -73,7 +81,10 @@ Nothing here proves or disproves the Collatz conjecture.
     bin/passage 26 18                     # first passage of all 26-bit starts below 2^18
     python3 src/descent_bound.py 1000000  # Theorem 5 evaluated for million-bit starts
     python3 src/descent_bound2.py 10000   # Theorem 8: height reached by all but 2^-10 of the starts
-    python3 src/descent_bound2.py 10000 0 # the same, asking only for a bound below 1
+    python3 src/descent_bound2.py 10000 0 # the same, asking only for a bound below the block size
+    python3 src/descent_bound2.py 10000 -10 --window   # Theorem 12 for any 2^10000 consecutive integers
+    python3 src/funnel.py 200 20 6        # 2^20 consecutive 200-bit starts land on about 6600 integers
+    python3 src/syracuse_mix.py 13        # Syracuse law modulo 3^n: density, second moment, oscillation
 
 A window file has one line per window: the odd-step counts of `D`, `2D`, `3D` as `count:members`
 lists separated by `|`. For the mirror map the key is `1000000 * cycle + count`.
