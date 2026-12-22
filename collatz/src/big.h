@@ -140,7 +140,7 @@ static inline void eng_swap(eng_t *E, int nj) {
 }
 static inline void eng_finish_item(eng_t *E, int pw, u128 v, int head) {
     int r, c = 0;
-    if (E->world > 0) r = r_pos(v); else c = fate_neg(v, &r);
+    if (E->world > 0) r = r_pos_through(v, &c); else c = fate_neg(v, &r);
     for (int m = head; m >= 0; m = E->mnext[m]) { E->res_r[m] = pw + r - E->pw0[m]; E->res_c[m] = (int8_t)c; }
 }
 

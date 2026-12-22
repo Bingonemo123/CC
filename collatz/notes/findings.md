@@ -83,10 +83,29 @@ it to windows. Given those three statements it proves:
   `(1/2) ln(4/3) = 0.1438` times the density of the tree (Theorem 46 there). For the
   tree of 1 and a second tree together the limits add up to at most `0.1438`. Measured:
   `0.14384` for the tree of 1 at the levels 130 to 150; `0.1349` and `0.0275` for the
-  trees of 5 and 7, whose densities are `0.9377` and `0.191`.
+  trees of 5 and 7, whose densities are `0.9377` and `0.191`;
+* the three counts of a window can be put inside the window `2D` (Proposition 49 there):
+  `C_S(3D) = 3 O_{S+1}` and so
+  `C_R(D) + C_R(2D) - C_S(3D) = 2 (Ev_R - O_R) - 3 (O_{S+1} - O_R)`, up to an error that is
+  `O_A(L (log L)^{-A})` for every single window, where `Ev_T` and `O_T` count the hits at
+  budget `T` among the even and the odd members of `2D`. This replaces the two comparison
+  edges of §2.1 by the one neighbour pair `(2n, 2n + 1)`. An odd member needs on average
+  `2/delta = 4.82` more odd steps than its even neighbour, so the mean of the signed count
+  over all windows is `(9.64 - 3 (S + 1 - R)) P(r = R)`: positive at `S = R + 2`, negative
+  from `S = R + 3` on (measured at 60 bits: `0.72` and `-2.29` times `P(r = R)`; predicted
+  `0.64` and `-2.36`). This mean is over all windows, not over the band of §3;
+* two real trees of the map `3n + 1` can be used in the place of the mirror map of §3.5.
+  The orbits through 7 have density `0.19`, the rest of the tree of 1 has `0.81`, and all
+  fates are known. With true fates the three-counts of a set and of its complement are
+  exact negatives of each other. Measured (`bin/win` with a root, `src/tree_gap_big.py`),
+  windows of length 64 at `K` binary digits: the mean shortfall of each of the two sets is
+  `0.0270, 0.0158, 0.0081, 0.0043, 0.0022` at `K` = 256, 1024, 4096, 16384, 65536, that is
+  `0.56/sqrt(K)` with no further decay. The inequality that the handoff needs for the tree
+  of 1 is therefore false for the tree of 7 of the same map; a proof for the tree of 1
+  must use a property that the tree of 7 lacks.
 
 None of this bounds `d_1` from below. The proofs have been reviewed independently, part by
-part; the status of each review is at the end of that note (the last two items are the
+part; the status of each review is at the end of that note (the last four items are the
 newest and have been checked by me only so far). The pair estimate of the
 handoff's Step 1 is proved in the Petojević and Tamura preprint (`notes/pair-chain.md`).
 

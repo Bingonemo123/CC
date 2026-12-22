@@ -58,6 +58,21 @@ static void core_init(void) {
     }
 }
 
+/* optional second label in world +1: does the orbit pass through the odd number `root`? */
+static uint8_t *thtab;
+static void core_set_root(uint32_t root) {
+    thtab = malloc(TABN);
+    thtab[0] = 0; thtab[1] = (uint8_t)(root == 1);
+    for (uint32_t n = 2; n < TABN; n++) {
+        uint64_t m = n; int hit = (n == root);
+        while (m >= n && !hit) {
+            if (m & 1) m = 3 * m + 1; else m >>= 1;
+            if (m == root) hit = 1;
+        }
+        thtab[n] = hit ? 1 : thtab[m];
+    }
+}
+
 static inline int r_pos(u128 n) {
     int c = 0;
     while (n >= TABN) {
@@ -69,6 +84,22 @@ static inline int r_pos(u128 n) {
         }
         if (lo) n >>= __builtin_ctzll(lo); else n >>= 64;
     }
+    return c + rtab[(uint32_t)n];
+}
+
+/* r_pos, and in *through the label of core_set_root (0 if no root was set) */
+static inline int r_pos_through(u128 n, int *through) {
+    int c = 0;
+    while (n >= TABN) {
+        uint64_t lo = (uint64_t)n;
+        if (lo & 1) {
+            if (__builtin_expect((uint64_t)(n >> 64) >> 61, 0)) { fprintf(stderr, "overflow\n"); exit(2); }
+            n = 3 * n + 1; c++;
+            lo = (uint64_t)n;
+        }
+        if (lo) n >>= __builtin_ctzll(lo); else n >>= 64;
+    }
+    *through = thtab ? thtab[(uint32_t)n] : 0;
     return c + rtab[(uint32_t)n];
 }
 

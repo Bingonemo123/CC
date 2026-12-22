@@ -1313,4 +1313,123 @@ print("   periodic bound: largest int phi F / int F = %.3f (bound 2), largest ta
       % (per21, tail21, step21[(8, 1)], step21[(12, 1)], step21[(16, 1)], step21[(16, 5)], step21[(16, 7)], ", ".join("%.3f" % v for v in mut21)))
 check("N21 ingredients of Lemma 45 and Theorems 46, 47: the levels by predecessors, the integral of a level against its reciprocal sum, the block of a member, the transform of one step, the local limit theorem, the constant 1/delta, the periodic bounds, the one-step relation on real blocks", bad21 == 0)
 
+
+# ---------------------------------------------------------------------------------------------
+# N22. The finite ingredients of Lemma 48, Proposition 49 and Corollary 50 (the three counts of
+# the handoff inside the window 2D).
+import bisect as _bis22, math as _m22, random as _rd22
+from fractions import Fraction as _F22
+def _r22(n):                                                  # odd steps to 1, for every positive integer
+    c = 0
+    while n != 1:
+        if n & 1: n = 3 * n + 1; c += 1
+        else: n >>= 1
+    return c
+def _odd_in22(lo, hi):                                        # the odd integers m with lo <= m < hi (exact ends)
+    m = -((-lo.numerator) // lo.denominator) if isinstance(lo, _F22) else lo
+    if m % 2 == 0: m += 1
+    out = []
+    while m < hi: out.append(m); m += 2
+    return out
+bad22 = 0
+_rng22 = _rd22.Random(22)
+# (a) the exact part of Proposition 49 on small windows of any length
+for _ in range(300):
+    x = _rng22.randrange(1, 4000); L = _rng22.randrange(1, 200)
+    rD = [_r22(n) for n in range(x, x + L)]
+    rO = [_r22(2 * n + 1) for n in range(x, x + L)]
+    r2 = [_r22(n) for n in range(2 * x, 2 * x + 2 * L)]
+    r3 = [_r22(n) for n in range(3 * x, 3 * x + 3 * L)]
+    R = _rng22.choice(sorted(set(rD)) + [10 ** 9]); S = R + _rng22.choice([-1, 0, 2, 3, 10])
+    le = lambda arr, T: sum(1 for v in arr if v <= T)
+    if le(r2, R) != le(rD, R) + le(rO, R): bad22 += 1          # C_T(2D) = Ev_T + O_T
+    tot = 0; nk_pos = 0; approx = _F22(0)
+    for k in range(1, 80):
+        odd = _odd_in22(_F22(3 * x, 2 ** (k - 1)), _F22(3 * x + 3 * L, 2 ** (k - 1)))
+        if abs(len(odd) - _F22(3 * L, 2 ** k)) > 1: bad22 += 1
+        if odd:
+            nk_pos += 1
+            if not 2 ** (k - 1) < 3 * x + 3 * L: bad22 += 1
+            hit = sum(1 for m in odd if _r22(m) <= S)
+            tot += hit; approx += _F22(3 * L, 2 ** k) * _F22(hit, len(odd))
+    if tot != le(r3, S): bad22 += 1                           # C_S(3D) = sum_k n_k * (share of J_k)
+    if nk_pos > _m22.log2(x + L) + 3: bad22 += 1
+    if abs(tot - approx) > nk_pos: bad22 += 1
+    lhs = le(rD, R) + le(r2, R) - le(r3, S)
+    if lhs != 2 * le(rD, R) + le(rO, R) - le(r3, S): bad22 += 1
+    if 2 * le(rD, R) + le(rO, R) - 3 * le(rO, S + 1) != 2 * (le(rD, R) - le(rO, R)) - 3 * (le(rO, S + 1) - le(rO, R)): bad22 += 1
+# (b) the counts in the proof of Lemma 48
+for _ in range(400):
+    Lam = _rng22.uniform(2, 14); u = _F22(_rng22.randrange(0, 10 ** 6), _rng22.randrange(1, 50)); ln = _F22(2 ** Lam)
+    if len(_odd_in22(u, u + ln)) < 2 ** (Lam - 1) - 1 or len(_odd_in22(u, u + ln)) < 2 ** (Lam - 2): bad22 += 1
+    c = _rng22.randrange(1, int(Lam))
+    if len(_odd_in22(3 * u / 2 ** c, 3 * (u + ln) / 2 ** c)) < 2 ** (Lam - c): bad22 += 1
+    a = _rng22.randrange(1, 50, 2); beta = _rng22.randrange(1, 9)
+    if len(_odd_in22(_F22(0), _F22(2 ** beta * a) + _F22(1, 10 ** 9))) > 2 ** (beta - 1) * a + 1: bad22 += 1
+# (c) the middle step on real windows: | C_S(3D) - 3 O_{S+1} | / L, and what a wrong form gives
+def _win22(x, L):
+    ev = sorted(_r22(n) for n in range(x, x + L))
+    od = sorted(_r22(2 * n + 1) for n in range(x, x + L))
+    r3 = sorted(_r22(n) for n in range(3 * x, 3 * x + 3 * L))
+    return ev, od, r3
+le22 = _bis22.bisect_right
+worst22 = {}; sg22 = [0.0] * 5; cnt22 = 0
+for L in (256, 300):
+    worst22[L] = 0.0
+    for _ in range(12):
+        x = _rng22.getrandbits(_rng22.randrange(24, 35)) | (1 << 23)
+        ev, od, r3 = _win22(x, L); med = ev[L // 2]
+        for S in range(med - 30, med + 31):
+            worst22[L] = max(worst22[L], abs(le22(r3, S) - 3 * le22(od, S + 1)) / L)
+        for S in range(med - 2, med + 3):
+            c3 = le22(r3, S); cnt22 += 1
+            sg22[0] += (c3 - 3 * le22(od, S + 1)) / L         # the statement
+            sg22[1] += (c3 - 3 * le22(od, S)) / L             # budget not raised
+            sg22[2] += (c3 - 3 * le22(od, S + 2)) / L         # budget raised twice
+            sg22[3] += (c3 - 3 * le22(ev, S + 1)) / L         # even members in place of odd ones
+            sg22[4] += (c3 - 2.5 * le22(od, S + 1)) / L       # factor 2.5
+sg22 = [v / cnt22 for v in sg22]
+if not (worst22[256] < 4 * 2 ** -4 and worst22[300] < 4 * 2 ** -4): bad22 += 1
+if not (abs(sg22[0]) < 0.03 and sg22[1] > 0.08 and sg22[2] < -0.06 and sg22[3] < -0.1 and sg22[4] > 0.15): bad22 += 1
+# (d) the left side of Lemma 48 on windows that do not start at a power of two
+def _lhs22(u, Lam, a=1):
+    def law(lo, hi):
+        odd = _odd_in22(lo, hi); d = {}
+        for m in odd:
+            c = 0; n = m
+            while n != a and n != 1: n = 3 * n + 1; c += 1; n //= (n & -n)
+            if n == a: d[c] = d.get(c, 0) + 1
+        return {j: v / len(odd) for j, v in d.items()} if odd else {}
+    lo, hi = _F22(u), _F22(u) + 2 ** Lam
+    g = law(lo, hi); mix = {}
+    for k in range(1, 70):
+        if 3 * hi / 2 ** k <= 1: break
+        for j, pr in law(3 * lo / 2 ** k, 3 * hi / 2 ** k).items(): mix[j + 1] = mix.get(j + 1, 0.0) + 2.0 ** -k * pr
+    return sum(abs(g.get(j, 0.0) - mix.get(j, 0.0)) for j in set(g) | set(mix))
+l48 = [_lhs22(_rng22.getrandbits(30) | (1 << 29), 10), _lhs22(_rng22.getrandbits(30) | (1 << 29), 13), _lhs22(3 * 2 ** 20 + 12345, 13, 7)]
+if not (l48[0] < 6 * 2 ** -5 and l48[1] < 6 * 2 ** -6.5 and l48[2] < 6 * 2 ** -6.5): bad22 += 1
+# (e) Corollary 50 (b) for the orbits through 7 and through 5 (invariant above the root), with true fates
+def _thr22(n, a):
+    while n % 2 == 0: n //= 2
+    while n != a and n != 1: n = 3 * n + 1; n //= (n & -n)
+    return 1 if n == a else 0
+e50 = {}; d50 = {}; f50 = {}
+for a in (7, 5):
+    e50[a] = 0.0; d50[a] = 0.0; f50[a] = [0.0, 0.0]
+    for _ in range(16):
+        x = _rng22.getrandbits(28) | (1 << 27); L = 512
+        gD = sum(_thr22(n, a) for n in range(x, x + L)); gO = sum(_thr22(2 * n + 1, a) for n in range(x, x + L))
+        g2 = sum(_thr22(n, a) for n in range(2 * x, 2 * x + 2 * L)); g3 = sum(_thr22(n, a) for n in range(3 * x, 3 * x + 3 * L))
+        if g2 != gD + gO: bad22 += 1
+        dG = gD + g2 - g3; dC = (L - gD) + (2 * L - g2) - (3 * L - g3)
+        if dG + dC != 0: bad22 += 1
+        e50[a] += abs(dG - 2 * (gD - gO)) / L / 16; d50[a] += abs(dG) / L / 16
+        f50[a][0] += abs(dG - (gD - gO)) / L / 16; f50[a][1] += abs(dG - 3 * (gD - gO)) / L / 16      # wrong factors 1 and 3
+    if not (e50[a] < 4 * 2 ** -4.5 and e50[a] < 0.6 * d50[a] and e50[a] < 0.8 * min(f50[a])): bad22 += 1
+print("   | C_S(3D) - 3 O_(S+1) | / L, largest over 12 windows and 61 budgets: %.4f (L = 256), %.4f (L = 300); mean of the signed difference near the median budget: %.4f; with O_S: %.4f, O_(S+2): %.4f, the even members: %.4f, the factor 2.5: %.4f"
+      % (worst22[256], worst22[300], sg22[0], sg22[1], sg22[2], sg22[3], sg22[4]))
+print("   left side of Lemma 48 on windows at 2^29: %.4f (length 2^10), %.4f (2^13); root 7 at 3 * 2^20: %.4f; Corollary 50 (b), mean |Delta - 2 (Ev - O)| / L and mean |Delta| / L at L = 512: root 7: %.4f, %.4f (with the factors 1 and 3 for 2: %.4f, %.4f); root 5: %.4f, %.4f (%.4f, %.4f)"
+      % (l48[0], l48[1], l48[2], e50[7], d50[7], f50[7][0], f50[7][1], e50[5], d50[5], f50[5][0], f50[5][1]))
+check("N22 ingredients of Lemma 48, Proposition 49 and Corollary 50: the exact decomposition of the count in 3D by the power of two, the counts in the proof of Lemma 48, the middle step and the one-step relation on real windows, the two-set form for the orbits through 7 and through 5", bad22 == 0)
+
 sys.exit(0 if ok else 1)

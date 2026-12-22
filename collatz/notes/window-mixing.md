@@ -53,6 +53,13 @@ Further consequences are in the later sections.
   that is small in the mean over the scale (Theorem 47). This is the local form of
   Corollary 34, and it shows an oscillation with the budget that the distribution function
   hides. Measured on the trees of 1, 5 and 7.
+* The three counts of the handoff, `C_R(D) + C_R(2D) - C_S(3D)`, for one window
+  `D = [x, x + L)`: the hits of `3D` at budget `S` are three times the hits among the odd
+  members of `2D` at budget `S + 1`, up to an error `O_A(L (log L)^{-A})` for every single
+  window (Proposition 49). So the whole expression is a comparison of the even with the
+  odd members of `2D`. For a set and its complement with true fates the two shortfalls
+  add up to twice the imbalance between even and odd members (Corollary 50); measured for
+  two real trees of the map `3n + 1`, this is `1.1/sqrt(K)` at `K` binary digits.
 * An invariant set has the same density in every residue class modulo `3^k`, up to
   `C_A D_0^k (log x)^{-A}` for every `A` (Theorem 38). That the shares are equal is known
   for all moduli, with the rate `(log x)^{-1/2}` (Petojević and Tamura); the rate is what
@@ -65,9 +72,10 @@ one defect in the statement of Lemma 21, three one-clause gaps in proofs, three 
 examples that did not match their description, and a number of over-claims in the
 remarks; all are corrected. The subsection "Sharper forms" (Lemma 42, Theorems 43 and 44)
 was written after these reviews and has had a sixth review of its own, which found no
-error and no gap in a proof, and eight points of wording, all applied. The section "The
-levels of a tree" (Lemma 45, Theorems 46 and 47) is newer and has so far been checked by
-me only.
+error and no gap in a proof, and eight points of wording, all applied. The sections "The
+levels of a tree" (Lemma 45, Theorems 46 and 47) and "The three counts of the handoff
+inside one window" (Lemma 48, Proposition 49, Corollary 50) are newer and have so far
+been checked by me only.
 Everything
 rests on Proposition 7.3 of the paper, which neither I nor the reviewers re-proved.
 
@@ -2078,6 +2086,242 @@ The left side of Lemma 45 for `a = 1` (all levels, exact):
 
 It falls like `5 * 2^{-Lambda/2}`. The lemma proves `C_A Lambda^{-A}`.
 
+## The three counts of the handoff inside one window
+
+The handoff compares three windows, `D = [x, x + L)`, `2D = [2x, 2x + 2L)` and
+`3D = [3x, 3x + 3L)`, through `C_R(D) + C_R(2D) - C_S(3D)`, where `C_T(W)` is the number of
+`n` in `W` with `r(n) <= T` (here `n` runs over all integers, and `r(2n) = r(n)`). Its
+first priority asks to "write down exactly how many new hits in `3D` are required" for
+each window, and to "keep gains and losses together inside each window". §2.1 of
+`notes/findings.md` does the first exactly, with two comparison edges `n -> 3n` and
+`n -> 3n + 1` for every member. This section does both, up to an error that is small for
+every single window: the count in `3D` is three times a count in `2D`, so the whole
+expression lives in the window `2D`, and the only comparison left is between the
+neighbours `2n` and `2n + 1`. The tool is Lemma 45 for an arbitrary window.
+
+For `n` in `D` the window `2D` has the even member `2n`, with `r(2n) = r(n)`, and the odd
+member `2n + 1`. For a budget `T` (which may be infinite) put
+
+    Ev_T(D) = #{ n in D : r(n) <= T }  =  C_T(D),          O_T(D) = #{ n in D : r(2n + 1) <= T },
+
+the hits at budget `T` among the even and among the odd members of `2D`. So
+`C_T(2D) = Ev_T + O_T` exactly.
+
+**Lemma 48 (Lemma 45 for an arbitrary window).** For a real interval `J` let `g_j(J)` be the
+proportion of the odd integers of `J` that lie in `B_j(a)` (zero if `J` contains no odd
+integer), and `g_{-1} = 0`. For every `A` there are `C_A` and `L_*` such that for every odd
+`a >= 1`, every real `u >= 0` and every real `Lambda >= L_*`, with `I = [u, u + 2^Lambda)`,
+
+    sum_{j >= 0} | g_j(I) - sum_{k >= 1} 2^{-k} g_{j-1}( 3 * 2^{-k} I ) |  <=  C_A Lambda^{-A} + 6 a 2^{-Lambda/2}.
+
+*Proof.* The proof of Lemma 45 with `I` in the place of `I_Lambda`; Proposition 30 and the
+parameters of Corollary 31 are for arbitrary `u`. Two steps change, because `I` may now
+contain small numbers.
+
+In (i), `Syr^k(y) >= 2^{-t} y >= 2^{-beta} y > a` holds when `y > 2^beta a`. There are at
+most `2^{beta-1} a + 1` odd integers up to `2^beta a` and at least
+`2^{Lambda-1} - 1 >= 2^{Lambda-2}` in `I`, and `2^{beta-1}/2^{Lambda-2} = 1/K`; so
+`P(y <= 2^beta a) <= a/K + 2^{2-Lambda} <= 2a/K`. The bound of (i) becomes
+`2 (q + Err) + 4a/K`.
+
+In (ii), for a given `c <= beta - M'` and `c + t''` in `S`, `Syr^k(y'') >= 2^{-t''} y'' > a`
+for `k < M'` holds when `y'' > 2^{beta-c} a`. There are at most `2^{beta-c-1} a + 1` odd
+integers up to that bound and at least `3 * 2^{Lambda-c-1} - 1 >= 2^{Lambda-c}` in
+`3 * 2^{-c} I`; the proportion is at most `a/(4K) + 2^{c-Lambda} <= a/(4K) + 1/(2K) <= a/K`.
+The bound of (ii) becomes `2 (q + 18/K) + 2a/K`.
+
+Together: `6q + 204/K + 6 sum Osc + 6a/K`, and `K >= 2^{Lambda/2}`. ∎
+
+**Proposition 49 (the three counts inside `2D`).** Let `x >= 1` and `L >= 1` be integers,
+`l = log2 L`, and `l + 1 >= L_*`. Let `R, S` be budgets, finite or infinite. Then
+
+    | C_R(D) + C_R(2D) - C_S(3D)  -  [ 2 (Ev_R - O_R)  -  3 (O_{S+1} - O_R) ] |  <=  e(D),
+
+    e(D)  =  3 L ( C_A (l+1)^{-A} + 6 * 2^{-(l+1)/2} )  +  log2(x + L)  +  3,
+
+with `S + 1 = infinity` when `S` is infinite. The middle step is
+
+    | C_S(3D)  -  3 O_{S+1}(D) |  <=  e(D):
+
+at every budget, the hits in `3D` are three times the hits among the odd members of `2D`
+one budget later.
+
+*Proof.* Let `I = [2x, 2x + 2L)`, of length `2^{l+1}`; its odd integers are the `2n + 1`,
+`n` in `D`, so there are `L` of them and `O_T = L sum_{j <= T} g_j(I)` (levels of the tree
+of 1). An integer of `3D` is `2^v m` with `m` odd in `2^{-v} * 3D = 3 * 2^{-(v+1)} I`, and
+`r(2^v m) = r(m)`. So, with `J_k = 3 * 2^{-k} I` and `n_k` the number of odd integers in
+`J_k`,
+
+    C_S(3D)  =  sum_{k >= 1} n_k sum_{j <= S} g_j(J_k).
+
+`J_k` has length `3L/2^{k-1}`, so `|n_k - 3L/2^k| <= 1`, and `n_k = 0` unless
+`2^{k-1} < 3x + 3L`. Hence `C_S(3D)` differs from `3L sum_k 2^{-k} sum_{j<=S} g_j(J_k)` by
+at most the number of the `k` with `n_k > 0`, which is at most `log2(x + L) + 3`. By
+Lemma 48 for `a = 1`, summed over `j <= S + 1`, the last sum over `k` is within
+`C_A (l+1)^{-A} + 6 * 2^{-(l+1)/2}` of `sum_{j <= S+1} g_j(I) = O_{S+1}/L`. This is the middle
+step. Now `C_R(D) + C_R(2D) = 2 Ev_R + O_R`, and
+`2 Ev_R + O_R - 3 O_{S+1} = 2 (Ev_R - O_R) - 3 (O_{S+1} - O_R)`. ∎
+
+**Corollary 50 (the shortfall of the handoff, and two sets).** (a) For
+`b_{R,S}(D) = [ C_R(D) + C_R(2D) - C_S(3D) ]_+ / L`,
+
+    | L b_{R,S}(D)  -  [ 2 (Ev_R - O_R)  -  3 (O_{S+1} - O_R) ]_+ |  <=  e(D).
+
+(b) Let `G` be an invariant set and `G'` its complement among the odd integers, extend
+both to all positive integers by `2^v m` in `G` exactly when `m` is, and let
+`Delta_G(D) = #(G ∩ D) + #(G ∩ 2D) - #(G ∩ 3D)`. Then `Delta_G(D) + Delta_{G'}(D) = 0`
+exactly, `|Delta_G(D)| <= max( 2 #(G' ∩ 2D), #(G' ∩ 3D) )`, and
+
+    | Delta_G(D)  -  2 ( #{ n in D : 2n in G } - #{ n in D : 2n + 1 in G } ) |  <=  3 L C_A (l+1)^{-A} + log2(x + L) + 3.
+
+So the shortfalls of the two sets in a window, `[Delta_G]_+` and `[Delta_{G'}]_+`, add up
+to `|Delta_G|`, which is twice the difference between the number of members of `G` among
+the even and among the odd members of `2D`, up to the same error.
+
+*Proof.* (a) is Proposition 49, because `|[s]_+ - [t]_+| <= |s - t|`. (b) The three windows
+have `L + 2L - 3L = 0` members in total, which gives the first statement. For the second,
+`Delta_G = -Delta_{G'} = #(G' ∩ 3D) - #(G' ∩ D) - #(G' ∩ 2D)` and
+`#(G' ∩ D) <= #(G' ∩ 2D)`, because `2n` is in `G'` when `n` is. For the third repeat
+the proof of Proposition 49 with Corollary 31 for `I` in the place of Lemma 48:
+`#(G ∩ 3D) = sum_k n_k d_G(J_k)`, `L d_G(I) = #{ n in D : 2n + 1 in G }`, and
+`#(G ∩ D) + #(G ∩ 2D) = 2 #{ n in D : 2n in G } + #{ n in D : 2n + 1 in G }`. ∎
+
+Remarks.
+
+* *Size of the error.* The windows of the handoff at the half-level `i` have
+  `log2 L >= floor(k^{1/4}) - 2`, where `k > i/2` is the first level of the run. For them
+  `e(D)/L <= C'_A i^{-A/4}` for every `A`, while the target of the missing estimate is
+  `M/(sqrt(i) (ln i)^2)`. So in the band average of the handoff's Section 4 the three counts
+  of each window can be replaced by the expression in `2D` at a cost below the target, and
+  no pair estimate is needed for that. The statement is for every window, not in the mean.
+  The constants are those of Tao's estimate and are not explicit; on real windows the
+  largest error found is between 1.0 and 1.9 times `2^{-l/2}` (below), which is not small
+  for the lengths 64 to 4096 of the data in `notes/findings.md`.
+* *Demand and supply.* At budget `R` the demand of a window is twice the excess of the
+  hits among the even members of `2D` over the hits among its odd members. Every odd
+  member of `2D` whose count lies in `(R, S + 1]` pays three units. Nothing outside the
+  window `2D` appears.
+* *Why there is a demand at all, and why `S = R + 2` is not enough in the mean.* An odd
+  member `2n + 1` moves to `3n + 2` with one odd step, an even member `2n` to `n` with
+  none; the odd member is then `log2 3` binary digits higher and has used a step, so on
+  average it needs `1 + theta/delta = 2/delta = 4.82` more odd steps than its even
+  neighbour. Heuristically the mean of `2 (Ev_R - O_R)/L` over the windows at one height is
+  therefore `(4/delta) rho(R) = 9.64 rho(R)`, where `rho(R)` is the proportion of the
+  starts at that height with `r = R` (smoothed over a few `R`), and the mean of the supply
+  is `3 (S + 1 - R) rho(R)`. The mean of the signed three-count is then
+  `(9.64 - 3 (S + 1 - R)) rho(R)`: positive for `S <= R + 2`, negative from `S = R + 3` on.
+  This is measured below and not proved: the central limit theorem of Corollary 34 has an
+  error `o(1)`, and the difference is of order `rho ~ 1/sqrt(h)`. If it holds, then at
+  `S = R + 2` (the least value the handoff's budget rule `R_{i+1} >= R_i + 2` allows) the
+  average over all windows of the shortfall is at least `0.64 rho(R)`, which near the
+  median budget is of order `1/sqrt(i)` without a logarithm. The band average of the
+  handoff counts only the windows whose hit fraction lies in a band, so this is not a
+  statement about `E_i` itself; for `E_i` the measurement is that of §3 of
+  `notes/findings.md`.
+* *Two sets at infinite budgets.* By (b), with true fates the positive parts for a set
+  and for its complement add up to `2 |Ev - O|/L`: a window contributes exactly when it is
+  divided unevenly between its even and its odd members. A window all of whose members
+  share their fate contributes nothing, and so does a window divided into two runs of
+  consecutive members (up to `2/L`). Also by (b), `|Delta_G|/L` is at most four times the
+  larger of the proportions of the complement in `2D` and in `3D`. So at infinite budgets
+  the missing estimate for the tree of 1 follows from density one with the rate
+  `(sqrt(i) (ln i)^2)^{-1}`, and by the handoff's own Steps 5 and 6 it implies density
+  one. Corollary 50 puts no bound on it.
+* *Two trees inside the same map.* The orbits through 7 form a set `G = P(7)` of density
+  `0.19`, and the rest of the tree of 1 has density `0.81` (if the conjecture holds). Both
+  are invariant above the root (Theorem 32 and its remark), every statement of this note
+  holds for both, and all fates are known. So the three-count with true fates can be
+  measured for two real trees of the map `3n + 1`, with no need for the mirror map. The
+  result (below): for windows of length 64 at `K` binary digits the mean of
+  `[Delta_G]_+/L` is `0.56/sqrt(K)`, and the same for the other sign, with no further
+  decay up to `K = 65536`. The inequality that the handoff asks for the tree of 1 is
+  therefore false for the tree of 7 of the same map. A proof of it for the tree of 1 has
+  to use something that the tree of 7 does not have, and the only such thing in sight is
+  that the complement of the tree of 1 is small, which is the conclusion.
+
+*Measured.* (`src/three_counts.py`; windows at random heights of 20 to 160 binary digits,
+six windows per row, budgets from 40 below to 40 above the median count and
+`S - R = 0, 2, 8, 30`.) The largest and the mean value of `|left side - right side|/L` in
+Proposition 49:
+
+    digits   l = 6             l = 8             l = 10            l = 12
+             largest  mean     largest  mean     largest  mean     largest  mean
+    20       0.2344   0.0599    0.1055   0.0270    0.0449   0.0155    0.0225   0.0053
+    40       0.2031   0.0465    0.0703   0.0236    0.0449   0.0122    0.0186   0.0054
+    80       0.1875   0.0432    0.0742   0.0229    0.0527   0.0115    0.0151   0.0050
+    160      0.1406   0.0296    0.1211   0.0370    0.0547   0.0153    0.0164   0.0059
+    2^{-l/2}:        0.125             0.0625            0.0312            0.0156
+
+The error does not depend on the height. Its largest value is between 1.0 and 1.9 times
+`2^{-l/2}` and its mean between 0.24 and 0.48 times; the proposition proves `C_A l^{-A}`.
+
+The mean of the signed three-count over `2 * 10^6` random 60-digit `n`
+(`bin/three_mean 60 2000000`; mean count `142.4`), divided by the proportion `rho(R)` of
+`r(n) = R`, both averaged over nine consecutive budgets:
+
+    R      rho(R)      S = R - 1    S = R    S = R + 2    S = R + 3
+    82     0.003420      7.39        4.79     -0.81        -3.79
+    94     0.005682      7.88        5.13     -0.59        -3.55
+    106    0.007856      8.42        5.56     -0.26        -3.24
+    118    0.009459      8.88        5.91      0.02        -2.95
+    130    0.010140      9.35        6.32      0.36        -2.60
+    142    0.009801      9.87        6.75      0.72        -2.29
+    154    0.008775     10.30        7.12      1.02        -2.02
+    166    0.007334     10.60        7.39      1.28        -1.76
+    178    0.005711     11.05        7.80      1.66        -1.40
+    190    0.004187     11.61        8.32      2.15        -0.93
+    202    0.002957     12.04        8.69      2.45        -0.66
+
+At the mean count the four columns are `9.87, 6.75, 0.72, -2.29`; the heuristic values are
+`9.64, 6.64, 0.64, -2.36`. Away from the mean the ratio changes linearly, by the slope of
+the density of the count.
+
+Two trees of the map `3n + 1` with true fates: `G` = the integers whose orbit passes
+through the root, windows `D = [x, x + L)` with `x` uniform among the `K`-digit integers
+(`bin/win 1 K L windows 11 file root`, then `src/tree_gap_big.py file`; for `K <= 110`
+also `bin/tree_gap`, which does not use the big-integer engine and agrees with it):
+
+    root   L      K       windows   mean [Delta]+/L   mean [-Delta]+/L   sqrt(K) mean |Delta|/L   divided   mean error/L
+    7      64     256     100000    0.027012          0.027439           0.8712                   0.4439    0.022974
+    7      64     1024    100000    0.015802          0.015790           1.0109                   0.2583    0.013248
+    7      64     4096    100000    0.008093          0.008472           1.0602                   0.1374    0.006981
+    7      64     16384   25000     0.004278          0.004389           1.1094                   0.0702    0.003648
+    7      64     65536   25000     0.002152          0.002224           1.1202                   0.0350    0.001683
+    7      256    256     25000     0.021634          0.021967           0.6976                   0.4997    0.011586
+    7      256    1024    25000     0.012881          0.012626           0.8162                   0.2964    0.006638
+    7      256    4096    25000     0.006693          0.006865           0.8678                   0.1618    0.003481
+    7      256    16384   6250      0.003516          0.003286           0.8706                   0.0787    0.001726
+    7      256    65536   6250      0.001910          0.001922           0.9810                   0.0434    0.000937
+    7      1024   256     6250      0.017295          0.019744           0.5926                   0.5438    0.005694
+    7      1024   1024    6250      0.012064          0.011292           0.7474                   0.3386    0.003397
+    7      1024   4096    6250      0.005770          0.006440           0.7814                   0.1822    0.001716
+    7      1024   16384   1562      0.003118          0.002268           0.6893                   0.0890    0.000813
+    7      1024   65536   1562      0.001611          0.001490           0.7940                   0.0467    0.000466
+    5      64     256     100000    0.010666          0.010346           0.3362                   0.1747    0.008956
+    5      64     1024    100000    0.005966          0.005982           0.3823                   0.0987    0.005048
+    5      64     4096    100000    0.003241          0.003337           0.4210                   0.0525    0.002711
+    5      64     16384   25000     0.001561          0.001548           0.3980                   0.0256    0.001433
+    5      64     65536   25000     0.000687          0.000789           0.3779                   0.0124    0.000607
+    5      256    256     25000     0.008544          0.008624           0.2747                   0.2033    0.004616
+    5      256    1024    25000     0.004822          0.004812           0.3083                   0.1112    0.002518
+    5      256    4096    25000     0.002563          0.002721           0.3382                   0.0605    0.001341
+    5      256    16384   6250      0.001440          0.001051           0.3188                   0.0310    0.000736
+    5      256    65536   6250      0.000646          0.000787           0.3667                   0.0163    0.000376
+    5      1024   256     6250      0.007582          0.007144           0.2356                   0.2301    0.002389
+    5      1024   1024    6250      0.003859          0.004282           0.2605                   0.1235    0.001310
+    5      1024   4096    6250      0.001956          0.002029           0.2551                   0.0627    0.000608
+    5      1024   16384   1562      0.001512          0.000916           0.3107                   0.0301    0.000268
+    5      1024   65536   1562      0.000824          0.000543           0.3499                   0.0205    0.000218
+
+For `L = 64`, where the samples are largest, `sqrt(K)` times the mean of `|Delta_G|/L`
+stays between 1.06 and 1.12 from `K = 4096` to `65536` for the root 7, and between 0.38
+and 0.42 for the root 5; the ratio of the two, 0.36, is close to the ratio 0.38 of the
+values of `d (1 - d)`. The rows with fewer windows scatter by up to 15%. `sqrt(K)` times
+the proportion of divided windows is also steady (`9.0` for root 7 and `L = 64`). The
+last column is the mean error of Corollary 50 (b); it halves when `L` is multiplied by 4,
+as in the first table of this section, and at `L = 64` it is not small against
+`|Delta_G|`.
+
 ## What this does and does not give
 
 * Theorem 22 and its corollaries up to Corollary 29 say nothing about reaching 1. They
@@ -2101,8 +2345,16 @@ It falls like `5 * 2^{-Lambda/2}`. The lemma proves `C_A Lambda^{-A}`.
   `Lambda` outside a set of small measure, not for every block, and with no rate.
 * Theorem 46 ties the reciprocal sums of the levels to the density, for every tree. It
   does not bound the density from below: with the density unknown, the limit of `W_j(1)`
-  is unknown too. The measured `W_j(1)` is within `10^{-4}` of `(1/2) ln(4/3)` for
-  `j` from 130 to 150, which is what density one predicts and proves nothing.
+  is unknown too. The mean of the measured `W_j(1)` over the levels 130 to 150 is within
+  `10^{-5}` of `(1/2) ln(4/3)`, and the single levels are within `3 * 10^{-4}` (their
+  sampling error is `10^{-4}`); that is what density one predicts, and it proves nothing.
+* Proposition 49 moves the three counts of the handoff into one window and costs less
+  than the target of the missing estimate. It does not bound the shortfall. Corollary 50
+  shows that with true fates the shortfall is the imbalance between the even and the odd
+  members of a window. Measured for the orbits through 7 and through 5, its mean is
+  `1.1/sqrt(K)` and `0.4/sqrt(K)` at `K` binary digits, roughly in proportion to
+  `d (1 - d)` for the density `d`, with no further decay up to `K = 65536`. So the
+  missing estimate is not a consequence of anything that holds for every tree.
 * Corollary 34 turns the handoff's hit fraction on a dyadic block into `d_1 Phi(w)` up to
   `o(1)`. It does not say that `d_1 = 1`, or even that `d_1 > 0`. Theorem 32 reduces
   `d_1 >= 1 - eps` to a finite verification, but with constants that are not computed, and
@@ -2310,7 +2562,28 @@ It falls like `5 * 2^{-Lambda/2}`. The lemma proves `C_A Lambda^{-A}`.
   arithmetic; an orbit that would leave it is counted as lost, and none was). The
   measured limits for the roots 5 and 7 agree with `(1/2) ln(4/3)` times the densities
   found independently by `bin/inv_density` to `10^{-4}` and `3 * 10^{-4}` of the density.
+* `src/check_handoff.py`, check N22, for the section "The three counts of the handoff
+  inside one window": the exact part of Proposition 49 on 300 small windows of arbitrary
+  length (the count in `2D` by parity, the count in `3D` by the power of two, the bound on
+  `n_k`, the number of `k`, the algebra); the counts used in the proof of Lemma 48; the
+  middle step `C_S(3D) = 3 O_{S+1}` on 24 real windows of length 256 and 300 at 24 to 34
+  binary digits (largest error `0.08 L`); the left side of Lemma 48 on windows that do not
+  start at a power of two; Corollary 50 (b) for the orbits through 7 and through 5.
+  Changes that it detects: the odd members taken as `2n + 3`; `J_k` with `k` for `k - 1`;
+  `|n_k - 3L/2^k| <= 0.4`; the number of `k` bounded by `log2(x + L) + 2`; the middle step
+  with `O_S`, with `O_{S+2}`, with the even members, with the factor 2.5; Lemma 48 with the
+  level not lowered or with `2 * 2^{-k} I`; Corollary 50 with the factor 1 or 3 for 2, or
+  with the even and odd members exchanged.
+* `src/three_counts.py`, `src/three_mean.c`, `src/tree_gap.c`, `src/tree_gap_big.py` and
+  `bin/win` with a root: the tables of that section. `bin/tree_gap` (128-bit arithmetic,
+  its own fate table) and `bin/win` (the big-integer engine, with a label added for the
+  orbits through the root) agree at 40 binary digits (`0.0454, 0.0448, 0.0398` against
+  `0.0462, 0.0443, 0.0394` for the two means and the error, from different random
+  windows). The label is also tested end to end: `src/check_win.py` regenerates the
+  window positions and compares every key of `bin/win` with a direct big-integer
+  computation, for the roots 7, 5 and 27 at 40 to 2000 binary digits.
 * Not reviewed by anyone but me: the comparison of the residue-class statements with the
   literature in the remarks after Corollary 39 (the reviewers could not read that
-  preprint), the checks N20 and N21, and the whole section "The levels of a tree"
-  (Lemma 45, Theorems 46 and 47).
+  preprint), the checks N20, N21 and N22, and the whole sections "The levels of a tree"
+  (Lemma 45, Theorems 46 and 47) and "The three counts of the handoff inside one window"
+  (Lemma 48, Proposition 49, Corollary 50).

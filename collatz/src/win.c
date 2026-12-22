@@ -1,6 +1,6 @@
 /* win.c -- exact odd-step counts for the three windows D, 2D, 3D at random huge positions.
  *
- * usage: win world K L nwin seed outfile
+ * usage: win world K L nwin seed outfile [root]
  *   world  +1 (3n+1 on positive integers) or -1 (3n-1 on positive integers = 3n+1 on negatives)
  *   K      number of bits of the left endpoint x (x uniform in [2^(K-1), 2^K))
  *   L      window length
@@ -10,7 +10,8 @@
  * One output line per window:
  *   <key:count ...> | <key:count ...> | <key:count ...>
  * for D, 2D, 3D, where key = r (odd steps before the first visit to the target) in world +1
- * and key = 1000000*cycle + r in world -1.
+ * and key = 1000000*cycle + r in world -1.  With the optional argument root (world +1 only),
+ * key = 1000000 + r for the members whose orbit passes through the odd number root < 2^22.
  */
 #include "big.h"
 #include <omp.h>
@@ -18,11 +19,12 @@
 static int cmp_int(const void *a, const void *b) { int x = *(const int *)a, y = *(const int *)b; return (x > y) - (x < y); }
 
 int main(int argc, char **argv) {
-    if (argc < 7) { fprintf(stderr, "usage: win world K L nwin seed outfile\n"); return 1; }
+    if (argc < 7) { fprintf(stderr, "usage: win world K L nwin seed outfile [root]\n"); return 1; }
     int world = atoi(argv[1]), K = atoi(argv[2]), L = atoi(argv[3]); long nwin = atol(argv[4]);
     uint64_t seed = strtoull(argv[5], 0, 10); const char *outname = argv[6];
     if (K < 24) { fprintf(stderr, "K too small\n"); return 1; }
     core_init(); big_init_tabs();
+    if (argc > 7 && world > 0) core_set_root((uint32_t)strtoul(argv[7], 0, 10));
     int direct = K <= 120;
     int nlimb = (K + 63) / 64, hlen = direct ? 0 : nlimb - 1;
     if (!direct) big_init_pow3((int)(0.72 * (64.0 * hlen + 66)) + 300);
