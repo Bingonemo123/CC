@@ -119,8 +119,9 @@ Further consequences are in the later sections.
   density 1" (Corollary 69). Up to the verification bound, the pairs of the tree of 1 that
   meet at height `z` or above have the pair density
   `sum_{p >= z > Syr(p)} d(P(p))^2 - sum_{1 < a < z <= Syr(a)} d(P(a))^2`. Measured, that is
-  about `11/z` from `z = 2^17` to `2^25`, and the mean number of common points in an octave
-  grows because pairs meet below it and their common orbit climbs into it.
+  about `11/z` from `z = 2^17` to `2^26`. At the measured heights most of the mean number of
+  common points in an octave comes from pairs that meet below it and whose common orbit
+  climbs into it.
 * An invariant set has the same density in every residue class modulo `3^k`, up to
   `C_A D_0^k (log x)^{-A}` for every `A` (Theorem 38). That the shares are equal is known
   for all moduli, with the rate `(log x)^{-1/2}` (Petojević and Tamura); the rate is what
@@ -181,8 +182,20 @@ algebra of the remark. It found three over-claims in remarks:
 It also found six points of wording and measurement, among them the Monte Carlo value at
 `n = 40`. All are applied. After that review the remark was rewritten with exact values up
 to `n = 1000` (`src/chi_pow2.py`), which show exponential decay at a rate close to the
-large-deviation constant `I(log2 3)`. That part, and Lemma 68 and Corollary 69, are checked by
-me only.
+large-deviation constant `I(log2 3)`. That part is checked by me only. The section "Where two
+independent orbits meet" (Lemma 68, Corollary 69 and the remarks) has had a fourteenth review.
+It found no error and no gap, and verified the finite forms of the identities by brute force
+on all pairs of odd starts below `2^11`. It reproduced every measurement. It found thirteen
+minor points, all applied:
+* the remark on what would be needed over-claimed and contradicted the measurement of
+  first passages;
+* a claim about pairs of invariant sets needed them to be disjoint;
+* the exclusion of `z^{-1+eps}` depended on the estimator;
+* the octave table hid that its total is not monotone;
+* the heuristic for the constant missed the residue classes, which account for the whole
+  gap.
+
+The note on the plateau handoff, `notes/plateau.md`, is checked by me only.
 Everything rests on
 Proposition 7.3 of the paper, which neither I nor the reviewers re-proved.
 
@@ -4147,8 +4160,10 @@ Notation. For odd `x` let `O(x)` be the set of the odd points of its orbit (`x`,
 For odd `x, y` let `c(x, y)` be the first point of the orbit of `y` that lies in `O(x)`, and
 infinity if there is none. If `c = c(x, y)` is finite, then `O(x) ∩ O(y) = O(c)`. A common
 point lies on the orbit of `y` at or after `c`, so it is in `O(c)`; and `O(c)` is in both
-orbits. For a set `Q` of pairs of odd numbers, its *pair density* is the limit of
-`#(Q ∩ [1, x]^2)/(x/2)^2` when it exists. For sets `A`, `B` with natural densities, `A × B`
+orbits. When `c` lies on a cycle of length greater than 1, `c(x, y)` and `c(y, x)` can differ;
+nothing below depends on that. For a set `W` of pairs of odd numbers, its *pair density* is the
+limit of `#(W ∩ [1, x]^2)/(x/2)^2` when it exists, and its lower and upper pair densities are
+the lower and upper limits. For sets `A`, `B` with natural densities, `A × B`
 has the pair density `d(A) d(B)`. For odd `a`, `Pred(a)` is the set of the odd `p` with
 `Syr(p) = a`. It is empty for `a = 0 mod 3`, and otherwise it is
 `{(2^j a - 1)/3 : j >= 1, 2^j a = 1 mod 3}`.
@@ -4170,8 +4185,9 @@ The same holds for `a = 1` with the predecessor 1 left out of `Pred(1)`.
 So `P(a)` minus `{a}` is the disjoint union of the sets `P(p)`, `p in Pred(a)`: an orbit
 through `a` that does not start there enters it from exactly one odd point. Each of these
 sets has a natural density (Theorem 32 with the remark on sets invariant above a
-threshold). Hence, for every `Q`,
-`d(P(a)) = sum_{p <= Q} d(P(p)) + d(R_Q)`, where `R_Q` is the union of the `P(p)` with `p > Q`.
+threshold). Let `R_Q` be the union of the `P(p)` with `p > Q`. It is `P(a)` minus `{a}` and
+minus finitely many disjoint sets with densities, so it has a density, and by finite
+additivity `d(P(a)) = sum_{p <= Q} d(P(p)) + d(R_Q)` for every `Q`.
 
 Let `z_Q` be the least `m(p)` over the `p in Pred(a)` with `p > Q`. An odd `b` lies in `P(p)`
 for at most one `p in Pred(a)`. So for every `B` at most `B` of the `p` have `m(p) <= B`, and
@@ -4191,14 +4207,19 @@ for at most one `p in Pred(a)`. So for every `B` at most `B` of the `p` have `m(
     would be on a cycle.
 * If they enter `a` from the same `p`, then `p` is a common point before `a`.
 
-So, up to a set of pair density 0, `{c = a}` is `P(a)^2` minus the disjoint union of the
-`P(p)^2`. The pairs of the `P(p)^2` with `p > Q` lie in `R_Q^2`, whose upper pair density is
-at most `d(R_Q)^2`, which tends to 0 by (a). The finite part has the pair density
-`sum_{p <= Q} d(P(p))^2`.
+And `c(x, y) = a` forces `x` and `y` into `P(a)`. So, up to a set of pair density 0, `{c = a}`
+is `P(a)^2` minus the disjoint union of the `P(p)^2`. The pairs of the `P(p)^2` with `p > Q`
+lie in `R_Q^2`, whose pair density is `d(R_Q)^2`. So the lower pair density of `{c = a}` is at
+least `d(P(a))^2 - sum_{p <= Q} d(P(p))^2 - d(R_Q)^2`, and its upper pair density is at most
+`d(P(a))^2 - sum_{p <= Q} d(P(p))^2`. Let `Q -> infinity`; `d(R_Q) -> 0` by (a). (In fact the
+identity `1[c(x, y) = a] = 1_{P(a)}(x) 1_{P(a)}(y) - sum_p 1_{P(p)}(x) 1_{P(p)}(y)` holds for
+every pair, `x = a` or `y = a` included.)
 
 (c) `#(O(x) ∩ O(y) ∩ I)` is the finite sum over `a` in `I` of `1_{P(a)}(x) 1_{P(a)}(y)`.
 
-For `a = 1` the same arguments apply to the first visit to 1. ∎
+For `a = 1` the same arguments apply to the first visit to 1. The point before the first
+visit is never 1. In (b), a common point `w` after the first visit of the orbit of `x` to 1
+would be 1 itself, and it cannot come before the first visit of the orbit of `y` to 1. ∎
 
 **Corollary 69 (the conjecture as a statement about pairs).**
 
@@ -4228,10 +4249,12 @@ invariance), so `y` would be in `G`.
 (c) The pairs that meet below `z` meet at a point of `P(1)`, so they lie in `P(1)^2`, and
 `{c < z}` is the disjoint union of the finitely many sets `{c = a}`, `a < z`.
 
-1. By Lemma 68 (b), its pair density is
+1. Every `a < z` other than 1 is on no cycle, since its orbit reaches 1. So Lemma 68 (b)
+   applies, and the pair density is
    `sum_{a < z} d(P(a))^2 - sum_{p != 1, Syr(p) < z} d(P(p))^2`, where multiples of 3 have
    density 0.
-2. The second sum converges by Lemma 68 (b).
+2. The second sum converges, since `sum_{p in Pred(a)} d(P(p))^2 <= d(P(a))` by
+   Lemma 68 (a).
 3. Its terms with `p < z` cancel the terms with `1 < a < z` and `Syr(a) < z` of the first sum.
 4. What remains is `d(P(1))^2 - F(z)`. ∎
 
@@ -4241,38 +4264,62 @@ Remarks.
   branch point of the tree. The remark after Corollary 67 says that densities are not
   countably additive in general. Here Theorem 64 supplies the analytic input, through the
   least ancestors of the predecessors. Corollary 69 (b) restates the conjecture and proves
-  nothing about it. Its content is that the two-tree picture is a statement about one
-  quantity, the pair density of `{c = infinity}`: every pair of invariant sets `G`, `G'` of
-  positive density contributes at least `2 d(G) d(G')` to it.
-* *What would be needed.* A bound `F(z) = O(1/z)`, for all `z` and not only up to `2^71`, for
-  the pairs of all random starts. That is the coalescence statement that
-  `notes/first-passage.md` identifies as the missing input for a power rate in the descent
-  theorem; it is stated there for first passages of the map `T`. Theorem 64 does not give it.
-  A pair can meet above `z` after both orbits have been below `z`, and the rise back above `z`
-  is the same obstacle as in Theorem 58.
+  nothing about it. Its content is that the two-tree picture of the handoff (the tree of 1
+  and the tree of an exception) is a statement about one quantity, the lower pair density of
+  `{c = infinity}`. Every pair of disjoint invariant sets `G`, `G'` of positive density
+  contributes at least `2 d(G) d(G')` to it. Lemma 68 (b), in the form
+  `P(c = a) = sum_{p != p'} d(P(p)) d(P(p'))`, is the Syracuse and density form of the merge
+  identity of Lemma 14 of `notes/first-passage.md`: pairs that first meet at a point come in
+  through two different predecessors.
+* *What would suffice.* `P(c >= z) -> 0` as `z -> infinity`, for all pairs, with
+  `c = infinity` counted as `c >= z`, is equivalent to pair density 1 for the meeting pairs,
+  hence, given Mazur, to the conjecture. The data suggest `O(1/z)`. This is related to, but
+  not the same as, the coalescence statement of `notes/first-passage.md`: that one concerns the
+  same first passage below `Y`, uniformly in the height of the starts (see the measurement
+  below). Theorem 64 gives neither, for two reasons. Even for meetings before the first
+  passage below `z` it bounds `sum_p d(G_z(p))^2` only by `C_A (log z)^{-A}`. And a pair can
+  meet above `z` after both orbits have been below `z`; the rise back above `z` is the same
+  obstacle as in Theorem 58.
 * *Measured* (`src/meet_pairs.c`, `src/pred_split.c`; random starts of 61 binary digits,
   `6.45 * 10^8` pairs for the meeting points and the tail, `4 * 10^7` for the octave table).
 
-  The meeting point is 5 for 44.6% of the pairs, 1 for 11.9% and 11 for 10.5%; then come
-  91 (3.2%), 29, 911, 47, 23, 17 and 13. Lemma 68 (b), evaluated with densities sampled from
-  `2 * 10^7` single orbits, gives the same values to within `2 * 10^{-4}`:
+  The meeting point is 5 for 44.5% of the pairs, 1 for 11.9% and 11 for 10.5%; then come
+  91 (3.2%), 29, 911, 47, 23, 35, 17 and 13. (`src/meet_pairs.c` tracks a fixed list of
+  points that leaves out 35; its share, 1.475%, is from a full histogram of `10^7` pairs in the
+  review.) Lemma 68 (b), evaluated with densities sampled from `2 * 10^7` single orbits, gives
+  the same values to within `10^{-4}`:
 
   | `a` | measured | from Lemma 68 (b) |
   |---|---:|---:|
-  | 5 | 0.44550 | 0.44555 |
-  | 1 | 0.11855 | 0.11845 |
-  | 11 | 0.10474 | 0.10478 |
-  | 91 | 0.03218 | 0.03219 |
-  | 911 | 0.01876 | 0.01879 |
+  | 5 | 0.44547 | 0.44555 |
+  | 1 | 0.11854 | 0.11845 |
+  | 11 | 0.10476 | 0.10478 |
+  | 91 | 0.03224 | 0.03219 |
+  | 911 | 0.01878 | 0.01879 |
 
-  The tail is close to `C/z`. Averaged over `log2 z` in an octave of the scale, `z P(c >= z)` is
-  `9.8` for `z` from `2^11` to `2^14`, then `10.4`, `11.0`, `10.8` and `11.0` in the next blocks of
-  three octaves up to `2^25`, where 215 pairs remain. Within a block it oscillates by about 5%
-  (9.6 at `2^13`, 10.7 at `2^15`, 11.4 at `2^18`). Starts of 91 binary digits give the same
-  values to within the sampling error (`2.5 * 10^7` pairs each). So two random orbits meet at
-  height `z` or above with probability about `11/z`, from `2^17` on, as far as the data go. A
-  power `z^{-1+eps}` with `eps` above about 0.02 would have shown over the eight octaves from
-  `2^17` to `2^25`.
+  The agreement is automatic in part. Lemma 68 (b) integrates an identity that holds pair by
+  pair, so it holds exactly for uniform starts in any finite block. The table checks the two
+  programs and the sampling, not the passage to densities, which is where Theorem 64 enters.
+  The values are proportions at 61 binary digits, not densities. At 91 digits
+  `P(c = 1) = 0.11876 ± 0.00003`, and the formula follows the shift (0.11874), the slow ripple
+  of raw proportions of the section on invariant sets.
+
+  The tail is close to `C/z`. The mean of `z P(c >= z)` over `z = 2^{i/16}` in the blocks
+  `[2^11, 2^14)`, `[2^14, 2^17)`, ..., `[2^23, 2^26)` is 9.8, 10.4, 11.0, 10.8 and 11.0; 215 pairs
+  remain at `2^25` and 100 at `2^26`. An independent seed with `1.5 * 10^8` pairs gives 9.80,
+  10.40, 10.95, 10.49 and 10.40, which shows the noise in the top blocks. Within a block the
+  value oscillates by about 5% (9.6 at `2^13`, 10.6 at `2^15`, 11.4 at `2^18`). Four runs of
+  `2.5 * 10^7` pairs at 91 binary digits give 9.82 ± 0.02, 10.40 ± 0.06 and 11.13 ± 0.18 in the
+  first three blocks; above `2^20` they have too few pairs to test anything. So two random
+  orbits meet at height `z` or above with probability about `11/z` from `2^17` on, as far as
+  the data go. How well that excludes a power `z^{-1+eps}` depends on the estimator:
+  * the ratio of the block means at `2^23` and `2^17` gives `eps = 0.00 ± 0.012`;
+  * a pure power fitted to `[2^17, 2^25]` gives `0.037 ± 0.004`, because of a bump at
+    `2^18`-`2^19` (11.35 and 11.43, against 10.54 at `2^17` and 10.73 at `2^20`).
+
+  So the data do not fix `eps` to better than a few hundredths. A drift of that size from
+  `2^11` to `2^17` is visible and is presumably pre-asymptotic, and slowly varying factors such
+  as `(log z)^{0.2}` are not excluded.
 
   Where the constant comes from, heuristically. By Lemma 68,
   `P(c = a) = sum_{p != p'} d(P(p)) d(P(p'))` over pairs of distinct predecessors of `a`. Make
@@ -4285,10 +4332,19 @@ Remarks.
   Then `a^2 P(c = a)` has the mean
   `phi_odd^2 ((sum_j 3/2^j)^2 - sum_j 9/4^j)`. That is `1.6 phi_odd^2` and `0.4 phi_odd^2` in the
   two classes, `phi_odd^2` on average over the units. Summed over the units above `z` this gives
-  `phi_odd^2/(3z) = 16.1/z`. The measured `11/z` corresponds to a correlation factor of about
-  0.68 between the trees of two predecessors of the same point. `notes/first-passage.md`
-  measures this negative dependence, factor 0.58 to 0.81, for the two feeds of a branch point of
-  the map `T`, and explains it modulo 9.
+  `phi_odd^2/(3z) = 16.1/z`, against the measured `11/z`.
+
+  The model ignores the residues of the predecessors. Since `p_{j+2} = 4 p_j + 1`, along the
+  admissible `j` the residues modulo 3 run through 0, 1, 2 periodically: every third
+  predecessor is a multiple of 3, whose tree has density 0, and the octave law gives the class
+  2 mod 3 twice the mean of the class 1 mod 3. The review replaced the single mean by the octave
+  law's class means `mu rho_k(p mod 3^k)`, `mu = 3/ln(4/3)`, with the `phi` otherwise
+  independent (`src/constant_heuristic.py`). The constant becomes 11.51 for `k = 1`, 11.15 for
+  `k = 2` and 11.22 to 11.27 for `k = 3` to 5. That is the measured 11 with no free factor. So
+  the factor 0.68 between the naive model and the data is the 3-adic class structure that the
+  octave law already contains; what is left is a factor of about 0.98. This fits the
+  explanation modulo 9 that `notes/first-passage.md` gives for the negative dependence, factor
+  0.58 to 0.81, between the two feeds of a branch point of the map `T`.
 
   A related quantity is the probability that the two orbits have the same first odd point
   below `z` (`src/first_passage_pairs.c`, `2 * 10^8` pairs). By Theorem 64 it is at most
@@ -4310,14 +4366,27 @@ Remarks.
   | `c` in `[y, 2y)` | 12 | 17 | 14 | 19 | 19 | 22 | 12 |
   | `c < y` | 25 | 78 | 83 | 87 | 118 | 101 | 138 |
 
-  At `2^20` the total agrees with the 148 of the measurement after Corollary 67. The first
-  row of parts is about 12. That is close to `1/delta` times the probability, about `5.5/y`,
-  that `c >= 2y`: the octave law for one orbit that starts above the octave. The growth that Corollary 67 proves comes from the last row: pairs that
-  meet below the octave and whose common orbit then climbs into it. If `c` lies in `[u, 2u)`
-  with probability about `5/u`, and an orbit climbs from `u` to `y` with probability of the
-  order `u/y` (the rate `2^{-theta t}`, `theta = 1`, of the visit shares in the last section), then every octave
-  below `y` contributes `O(1/y)`, and `y sum d(P(a))^2` grows like `log y`. That is the order
-  of the lower bound of Corollary 67 (`<rho_k^2>_k` grows linearly in `k`).
+  Only the even octaves are shown. The odd ones give the totals 81, 125, 97, 114, 139 and 160
+  at `2^13`, `2^15`, ..., `2^23`, so the total is not monotone (125 at `2^15`, 109 at `2^16`, 97
+  at `2^17`); the hub octaves `2^10` and `2^11` give 454 and 938. From the spread of four seeds,
+  the totals are uncertain by about ±5, ±8 and ±14 at `2^20`, `2^22` and `2^24`. At `2^20` the
+  total agrees with the 148 of the measurement after Corollary 67.
+
+  The row `c >= 2y` is about 12. That is somewhat below 13.3, the product of `1/delta` and the
+  probability, about `5.5/y`, that `c >= 2y`; the octave law's `1/delta` is for an orbit that
+  starts far above the octave. At these heights most of the sum, and its increase, are in the
+  last row: pairs that meet below the octave and whose common orbit then climbs into it. If
+  `P(c >= z) = O(1/z)` and the upper half of the octave law hold (neither is proved), the first
+  two rows stay bounded, and the divergence of Corollary 67 must come from the last row.
+
+  Heuristically: suppose `c` lies in `[u, 2u)` with probability about `5/u`, and an orbit
+  climbs from `u` to `y` with probability of the order `u/y` (the rate `2^{-theta t}`,
+  `theta = 1`, of the visit shares in the last section). Then every octave below `y` contributes
+  `O(1/y)`, and `y sum d(P(a))^2` grows like `log y`. This assumes that where `c` lies and
+  whether its orbit climbs are independent, which is doubtful: meeting points concentrate on
+  hubs. With `k` tied to `log3 y`, which Corollary 67 does not do, its lower bound has the same
+  order; by Proposition D of `notes/predecessor-constant.md`, `<rho_k^2>_k` grows at least
+  linearly.
 
 ## What this does and does not give
 

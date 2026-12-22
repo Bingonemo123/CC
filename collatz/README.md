@@ -191,24 +191,28 @@ and `notes/literature-2026.md`.** In short:
     `2.2 y^{-1/2}` and `2.7 y^{-1/2}`, on the orbits of path records, as the random-walk model of Lagarias and
     Weiss predicts; the law of `m(a) d(P(a))` given `a/m(a)` does not depend on the height,
     and in the mean over each class it is the octave law.
-  * where two independent orbits meet (Lemma 68 and Corollary 69; checked by me only). The
+  * where two independent orbits meet (Lemma 68 and Corollary 69; reviewed: no error). The
     orbits of two random starts meet at `a`, not on a cycle, with the pair density
     `d(P(a))^2 - sum_{Syr(p) = a} d(P(p))^2`. The proof uses `d(P(a)) = sum_p d(P(p))`, which
     Theorem 64 supplies. Given Mazur's theorem, the conjecture is equivalent to "two random
     orbits meet with pair density 1". Up to the verification bound, the pairs of the tree of 1
     that meet at height `z` or above have the pair density
     `sum_{p >= z > Syr(p)} d(P(p))^2 - sum_{1 < a < z <= Syr(a)} d(P(a))^2`, the net flux of
-    squared tree densities down across `z`. Measured on `6.45 * 10^8` pairs
-    (`src/meet_pairs.c`, `src/pred_split.c`):
-    * 45% of the pairs meet at 5, 12% at 1 and 10% at 11;
-    * the probability of meeting at height `z` or above is about `11/z` from `2^17` to `2^25`;
-    * the probability of the same first passage below `z` is about `6/z` from `2^6` to `2^22`;
-      `notes/first-passage.md` names a bound of this kind as the input for a power rate;
-    * the excess of `y sum d(P(a))^2` comes from pairs that meet below the octave and whose
-      common orbit then climbs into it.
+    squared tree densities down across `z`. Measured (`src/meet_pairs.c`, `src/pred_split.c`,
+    `src/first_passage_pairs.c`):
+    * 45% of the pairs meet at 5, 12% at 1 and 10% at 11 (`6.45 * 10^8` pairs);
+    * the probability of meeting at height `z` or above is about `11/z` from `2^17` to `2^26`
+      (same pairs); a heuristic with the octave law's residue classes modulo `3^k` predicts
+      11.2 to 11.5 (`src/constant_heuristic.py`);
+    * the probability of the same first passage below `z` is about `6/z` from `2^6` to `2^22`
+      (`2 * 10^8` pairs); `notes/first-passage.md` names a bound of this kind, uniform in the
+      height of the starts, as an input that would give a power rate;
+    * at the measured heights, most of the mean number of common points in an octave,
+      `y sum d(P(a))^2`, comes from pairs that meet below the octave and whose common orbit
+      then climbs into it (`4 * 10^7` pairs).
 
-    A proof of `O(1/z)` for all `z` is the coalescence statement that `notes/first-passage.md`
-    names as the missing input for a power rate; Theorem 64 does not give it.
+    `P(c >= z) -> 0` for all pairs would be the conjecture, given Mazur; Theorem 64 gives
+    neither that nor the measured `O(1/z)`.
   * how fast Tao's mixing is (`src/chi_pow2.py`, `src/syrac_fourier.py`). A dynamic program
     over the level and the sum of the valuations computes a Fourier coefficient of
     `Syrac(Z/3^n)` exactly in `O(n^2)` operations.
@@ -304,6 +308,7 @@ Nothing here proves or disproves the Collatz conjecture.
 | `src/branch_corr.py` | dependence between the two feeds of a branch point, by residue mod 9 |
 | `src/funnel.py` | where the starts of a short window land (Corollary 13) |
 | `src/coalesce.py` | distinct values of a window at each depth of descent, and the probability of a common value |
+| `src/constant_heuristic.py` | the heuristic for the constant of the meeting tail, with the octave law's residue classes (from the fourteenth review) |
 | `src/check_plateau.py` | the plateau handoff's worked examples, constants, parity-count range and stopping-time sieve |
 | `src/first_passage_pairs.c` | how often two random starts have the same first odd point below `z` |
 | `src/subwindow.py` | how often two members of a sub-window reach its floor synchronously (Proposition 16) |

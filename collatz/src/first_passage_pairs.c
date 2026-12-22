@@ -16,7 +16,7 @@ static uint64_t s[2];
 static inline uint64_t rotl(uint64_t x, int k) { return (x << k) | (x >> (64 - k)); }
 static inline uint64_t rnd(void) { uint64_t s0 = s[0], s1 = s[1], r = s0 + s1; s1 ^= s0;
   s[0] = rotl(s0, 24) ^ s1 ^ (s1 << 16); s[1] = rotl(s1, 37); return r; }
-static inline u128 syr(u128 n) { n = 3 * n + 1; while (!(n & 1)) n >>= 1; return n; }
+static inline u128 syr(u128 n) { if (n >> 125) { fprintf(stderr, "overflow\n"); exit(2); } n = 3 * n + 1; while (!(n & 1)) n >>= 1; return n; }
 #define TMAX 40
 int main(int argc, char **argv) {
   int L = atoi(argv[1]); long long P = atoll(argv[2]);

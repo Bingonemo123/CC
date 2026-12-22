@@ -78,6 +78,24 @@ count of starts that reach 1 within `R` odd steps must grow when `R` is raised.
     * The same count with the power `theta` in place of the square root gives
       `min_theta log2(1 + 3^theta)/(1 + theta) = 0.9654`, at `theta = 0.40`.
 
+## Where the two kinds of bound meet
+
+Suppose a least counterexample `n` exists, and every integer below `n` reaches 1. Two
+statements then bound the set `E` of starts that never reach 1.
+
+* From below, Mazur's Theorem 1.1 (`notes/literature-2026.md`): `E` contains the predecessors
+  of `n`, so it has lower density at least `c_n > 0`. In the handoff's language, every long
+  enough block has a share of at least about `c_n` of permanently missing starts.
+* From above, Theorem 22 with `X = 0` and `2^B = n/2`, or Corollary 65 for the tree of `n`:
+  the share of `E` in `[1, 2^h)` is at most `C_A (log2 n - 1)^{-A}`.
+
+The two are compatible as soon as `c_n <= C_A (log2 n - 1)^{-A}`. Nothing known prevents
+that. The density of a typical tree at `a` is about `7/a` (Corollary 69 and the measurements
+before it in `notes/window-mixing.md`), far below any power of `1/log a`. A contradiction
+along this line would need a lower bound for the density of the tree of the least
+counterexample of order `(log n)^{-A}`. That is a statement about one tree, and it fails for
+typical trees.
+
 ## What would be new
 
 The new element is §5's use of the positions of the missing starts. While the missing starts

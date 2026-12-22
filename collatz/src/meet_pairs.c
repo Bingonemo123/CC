@@ -17,7 +17,7 @@
 
    Build:  gcc -O2 -Wall -o meet_pairs meet_pairs.c -lm
    The note's numbers: L = 60, seeds 51..54 with 1.5e8 pairs each, plus 31..33 with 1.5e7
-   (tail and list), and 21..24 with 1e7 (octave table); L = 90 for the check of the start
+   (the tail uses all seven seeds; the table of the list uses 31..33), and 21..24 with 1e7 (octave table); L = 90 for the check of the start
    height. */
 #include <stdio.h>
 #include <stdlib.h>
@@ -31,7 +31,7 @@ static inline uint64_t rnd(void) { uint64_t s0 = s[0], s1 = s[1], r = s0 + s1; s
 #define HS 4096
 static u128 tab[HS]; static int used[HS], stamp = 0;
 static inline unsigned h(u128 x) { uint64_t v = (uint64_t)x ^ (uint64_t)(x >> 64); v *= 0x9E3779B97F4A7C15ULL; return v >> 52; }
-static inline u128 syr(u128 n) { n = 3 * n + 1; while (!(n & 1)) n >>= 1; return n; }
+static inline u128 syr(u128 n) { if (n >> 125) { fprintf(stderr, "overflow\n"); exit(2); } n = 3 * n + 1; while (!(n & 1)) n >>= 1; return n; }
 static inline int lg(u128 n) { int t = -1; while (n) { n >>= 1; t++; } return t; }
 static const long LIST[] = {1, 5, 11, 13, 17, 23, 29, 47, 91, 911, 4255, 77671};
 #define NL (sizeof LIST / sizeof LIST[0])
