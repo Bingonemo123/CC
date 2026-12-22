@@ -323,11 +323,20 @@ the `xi = 2^j` is
 
 (exact up to `n = 17`, then Monte Carlo with a noise of about `1.5 * 10^{-4}`). So at the
 accessible `n` the decay is close to `n^{-2}`, with a local exponent that rises slowly, from
-about 2.1 near `n = 15` to 2.6 between `n = 20` and `n = 40`. That is consistent with Tao's
-decay faster than every power, and far from exponential: there is no `theta < 1` with
-`|chi_n| <= C theta^n` in sight. For the statements here it means that the error terms
-`C_A (log x)^{-A}` are, at every height that can be computed, of the size of a small power of
-`1/log x`, which is consistent with the slow convergence seen in the measurements (for
+about 2.1 near `n = 15` to 2.6 between `n = 20` and `n = 40`. The data cannot tell the shape:
+`n^{-1.64} e^{-0.0325 n}` fits best (root-mean-square error of the logarithm 0.014), then
+`exp(-0.39 (ln n)^2)` (0.023), a pure power `n^{-2.35}` worse (0.064) and a pure exponential
+badly (0.14). The decay may be exponential, but then with a rate of about `e^{-0.03}` per
+step, invisible at these `n`. All of this is consistent with Tao's decay faster than every
+power. The mechanism: for `xi = 2^j` the terms of `xi Y_n/3^n = sum_i 2^{j - T_i}/3^i`
+(`T_i = a_i + ... + a_n`, the letters indexed so that `Y_n = sum_i 3^{n-i} 2^{-T_i}`) with
+`T_i <= j` are small phases, and those with `T_i > j` add up to `2^d Y'_m/3^m` for a Syracuse
+variable `Y'_m` of the first `m` letters, `m` about `n - j/2`, and a small `d`; so
+`chi_n(2^j)` is an average of coefficients at the small frequencies `2^d` at a random level
+`m`. These decay fast (`|chi_n(1)|` is 0.086, 0.0017 and 0.0001 at `n = 5, 10, 15`), and the
+slow decay of the maximum comes from the fluctuations of `m`. For the statements here it
+means that the error terms `C_A (log x)^{-A}` are, at every height that can be computed, of
+the size of a small power of `1/log x`, which is consistent with the slow convergence seen in the measurements (for
 instance the deficit `2.4094 - 2.3927` of the octave sum at `2^20`, `2.4094 - 2.4074` at
 `2^28`); the measurements do not show that it is the cause.
 

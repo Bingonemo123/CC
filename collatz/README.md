@@ -188,8 +188,9 @@ and `notes/literature-2026.md`.** In short:
   * how fast Tao's mixing is (`src/syrac_fourier.py`, `src/chi_mc.c`): the largest primitive
     Fourier coefficient of `Syrac(Z/3^n)` is about `3.6 n^{-2}` for `n` from 10 to 20 and
     `2.35 n^{-2}` at `n = 40`, at frequencies `+-2^j`; consistent with Tao's decay faster than
-    every power and far from exponential, so every error term `C_A (log x)^{-A}` here is, at
-    computable heights, of the size of a small power of `1/log x`.
+    every power, and with an exponential decay only at a rate of about `e^{-0.03}` per step
+    (the best fit is `n^{-1.64} e^{-0.0325 n}`). So every error term `C_A (log x)^{-A}` here is,
+    at computable heights, of the size of a small power of `1/log x`.
   * The raw proportion converges slowly. Below `2^28` the proportion of the integers whose
     orbit passes through 5 is 0.938 with a ripple of `1.3 * 10^{-4}` that falls by 3% between
     `2^20` and `2^27`; the frequencies and decay rates of its three strongest components are
