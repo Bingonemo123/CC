@@ -146,29 +146,47 @@ it to windows. Given those three statements it proves:
   density, as Mazur's preprint announces, `d(D) = 0` holds exactly when no orbit is
   unbounded. Measured: real orbits return from a
   factor `2^beta` below with frequency `0.6 * 2^{-beta}` to `0.7 * 2^{-beta}` (`src/returns.py`).
-- **Every invariant set has its share of every octave, if neighbouring orbits meet**
-  (Proposition 60, Lemma 61, Theorem 62, Corollary 63; conditional). Assume the pair
-  estimate of the handoff's Step 1 in the form: for most starts, two starts at a small
-  distance have orbits that meet. Then for every set `G` that is invariant above a
-  threshold the mean of `1_G(N) min(g_y(N), M)` lies, in the limit, between
-  `d(G) (2 rho(r)/delta - eps(M))` and `d(G) 2 rho(r)/delta + M d(G cap D)`. So the cut-off
-  octave law holds on every set of bounded orbits with the factor `d(G)`, the mean count
-  per member is the same for every such set in every residue class modulo a power of 3,
-  and the excess of the previous item sits on the unbounded orbits alone. The exact step
+- **Every invariant set of bounded orbits has, in the limit, its share of every octave**
+  (Proposition 60, Lemma 61, Theorem 62, Corollary 63; eleventh review: no error, one gap
+  between the results and their summaries, repaired). It uses the pair estimate of the
+  handoff's Step 1 in the form: for most starts, two starts at a small distance have
+  orbits that meet; this is proved in `notes/pair-chain.md`. For every set `G` of odd
+  integers such that every odd `N >= N_0` is in `G` exactly when `Syr(N)` is, the mean of
+  `1_G(N) min(g_y(N), M)` lies, in the limit, between `d(G) (2 rho(r)/delta - eps(M))` and
+  `d(G) 2 rho(r)/delta + M d(G cap D)`, and if `d(G cap D) = 0` it is `d(G)` times a number
+  that does not depend on `G`, up to `o(1)`. So the cut-off octave law holds on every set
+  of bounded orbits with the factor `d(G)`, in each residue class modulo a power of 3 the
+  mean count per member is, in the limit, the same for all such sets of positive
+  density, and the excess of the previous item sits on the unbounded orbits alone. The exact step
   is Proposition 60: on a block of `2^beta` integers an invariant set is independent of the
   first `sigma` parities up to the proportion of the pairs at distance below `2^sigma` that
-  have not met within `beta` ticks. The proof is not effective (it needs `log2 y` above
-  about 9000). Measured at `2^30` and `2^45` on `10^6` orbits each (`src/octave_share.py`):
-  the tree of 5, 7, 17 or 85 and the cut-off count are uncorrelated within 2.1 standard
-  errors. This uses both trees at once, and the outcome is negative for this kind of
-  statistic: it cannot tell one tree from another.
+  have not met within `beta` ticks. The proof is not effective (its parameters exist only
+  for `log2 y` above about 9000, and its bound is below 1 only far above that). Measured
+  at `2^30` and `2^45` on `10^6` orbits each (`src/octave_share.py`): the tree of 5, 7, 17
+  or 85 and the cut-off count are uncorrelated within 2.1 standard errors. This uses both
+  trees at once, and in the limit the outcome is negative for this kind of statistic: it
+  cannot tell one tree of positive density from another.
+- **The pair estimate, and what it gives for two trees in a window** (`notes/pair-chain.md`).
+  The handoff's Step 1 is proved there in full, with the rate
+  `f_t(c) <= C sqrt( (1 + log2(2 + |c|))/t )` (Theorem 3; statement and mechanism from
+  Petojević and Tamura, Theorem 13.19; `C` not computed), and in the handoff's form on
+  progressions (Corollary 5). The part without a rate has had an independent review (no
+  error); the rate and the corollaries are checked by me only. Corollary 4: two sets
+  closed under the map are almost never both present in a window of `W` consecutive
+  integers at the height `x` if `W sqrt(log W) << sqrt(log x)`. Corollary 6: a closed set of
+  positive density has runs of that length, and if every run of a bounded number of
+  consecutive integers contains a start that reaches 1, almost every integer reaches 1.
+  With Mazur's reported theorem on predecessor sets (not verified), bounded gaps between
+  the starts that reach 1 would give the conjecture. The handoff's Section 3 gives one
+  such start in every `[A, 4A/3)`. All of this holds for every closed set, and for
+  `3n - 1` too, so it says how two trees would lie, not that there is one.
 
 None of this bounds `d_1` from below. The proofs have been reviewed independently, part by
-part; the status of each review is at the end of that note (all items have been reviewed
-except the last one, the share of an invariant set, which is the newest and has been
-checked by me only so far; the one before it, the upper half of the octave law, in a tenth
-review that found no error and no gap, and nine points of wording, which are applied). The pair estimate of the
-handoff's Step 1 is proved in the Petojević and Tamura preprint (`notes/pair-chain.md`).
+part; the status of each review is at the end of that note (all items have been reviewed;
+the last one, the share of an invariant set, in an eleventh review that found no error
+and one gap between the results and their summaries, which is repaired). The pair
+estimate of the handoff's Step 1 is proved in `notes/pair-chain.md`, following the
+Petojević and Tamura preprint; its part without a rate has been reviewed.
 
 Everything below is marked as **exact** (proved or brute-force checked), **measured**
 (Monte Carlo with exact arithmetic), or **heuristic**.

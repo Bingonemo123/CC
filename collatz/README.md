@@ -125,32 +125,54 @@ and `notes/literature-2026.md`.** In short:
     is unbounded at all. None of this shows that any orbit is bounded, and none of it
     distinguishes the tree of 1.
   * how the points in an octave are divided between invariant sets (Proposition 60,
-    Lemma 61, Theorem 62, Corollary 63; newest, checked by me only so far, and
-    conditional). Assume the pair estimate: two starts at a small distance have orbits
-    that meet, for most starts (proved in the Petojević and Tamura preprint, which is not
-    refereed; `notes/pair-chain.md` has the chain and an outline, not a proof). Then for
-    every set `G` that is invariant above a threshold, the mean of `1_G(N) min(g_y(N), M)`
-    is in the limit between `d(G) (2 rho(r)/delta - eps(M))` and
-    `d(G) 2 rho(r)/delta + M d(G cap D)`. So on every set of bounded orbits the octave law
-    for cut-off counts holds with the factor `d(G)`; per member, every such set has the
-    same mean count in every residue class; and the excess over the octave law is
-    carried by the unbounded orbits alone. The part that does not need the pair estimate
-    is an exact inequality (Proposition 60): on a block, an invariant set is independent
-    of the first `sigma` parities of the orbit, up to the proportion of the pairs at
-    distance below `2^sigma` that have not met. The proof says nothing at reachable
-    heights (it needs `log2 y` above about 9000). Measured there anyway, on `10^6` orbits
+    Lemma 61, Theorem 62, Corollary 63; eleventh review: no error, one gap between the
+    results and their summaries, repaired). It uses the pair estimate (two starts at a
+    small distance have orbits that meet, for most starts), which is proved in
+    `notes/pair-chain.md`. For every set `G` of odd integers such that every odd
+    `N >= N_0` is in `G` exactly when `Syr(N)` is, the mean of `1_G(N) min(g_y(N), M)` is in
+    the limit between `d(G) (2 rho(r)/delta - eps(M))` and `d(G) 2 rho(r)/delta + M d(G cap D)`,
+    and if `d(G cap D) = 0` it is `d(G)` times a number that does not depend on `G`, up to
+    `o(1)`. So on every set of bounded orbits the octave law for cut-off counts holds with
+    the factor `d(G)`; in each residue class the mean count per member is, in the limit,
+    the same for all such sets of positive density; and the excess over the octave law
+    is carried by the unbounded orbits alone. The part that does not need the pair
+    estimate is an exact inequality (Proposition 60): on a block, an invariant set is
+    independent of the first `sigma` parities of the orbit, up to the proportion of the
+    pairs at distance below `2^sigma` that have not met. The proof says nothing at
+    reachable heights (it needs `log2 y` above about 9000 for its parameters to exist,
+    and far more for its bound to be below 1). Measured there anyway, on `10^6` orbits
     per octave: the tree of 5, 7, 17 or 85 and the cut-off count are uncorrelated to
-    within 2.1 standard errors, at a resolution of `0.001`. This is a negative result for
-    one kind of approach: no count of visits to an octave in residue classes modulo a
-    power of 3 can tell the tree of 1 from another tree.
+    within 2.1 standard errors, at a resolution of `0.001`. In the limit, then, no count
+    of visits to an octave in residue classes modulo a power of 3 can tell the tree of 1
+    from another tree of positive density.
   * The raw proportion converges slowly. Below `2^28` the proportion of the integers whose
     orbit passes through 5 is 0.938 with a ripple of `1.3 * 10^{-4}` that falls by 3% between
     `2^20` and `2^27`; the frequencies and decay rates of its three strongest components are
     those of the roots of `e^{s log2 3} = 2 e^s - 1`, to three digits. The weighted average
     of Theorem 32 removes these oscillations: it stays between 0.93772 and 0.93778
     (`bin/inv_density`).
-* The pair estimate of the handoff's Step 1 is proved in a preprint of November 2026
-  (Petojević and Tamura, read for this repository; `notes/pair-chain.md`).
+* **The pair estimate of the handoff's Step 1 is proved** (`notes/pair-chain.md`): for a
+  shift `c`, the proportion `f_t(c)` of the starts `n` for which `n` and `n + c` have not
+  met within `t` ticks is at most `C sqrt( (1 + log2(2 + |c|))/t )` (Theorem 3), and the
+  handoff's form of it on progressions of odd difference follows (Corollary 5). The
+  statement and the mechanism of the proof are those of a preprint of November 2026
+  (Petojević and Tamura, Theorem 13.19); the proof is written out in the coordinates of
+  that note and checked step by step (N28, N29). The part without a rate (Theorem 2) has
+  had an independent review: no error, one case missing in an older lemma, now added. The
+  rate (Lemmas 8 and 9, Theorem 3) and its corollaries are checked by me only. `C` is not
+  computed.
+* **What it gives for two trees** (`notes/pair-chain.md`, Corollaries 4 and 6; checked by
+  me only). Any two sets closed under the map, such as the tree of 1 and a second tree,
+  are almost never both present in a window of `W` consecutive integers at the height
+  `x` when `W sqrt(log W) << sqrt(log x)`; a closed set of positive density contains runs
+  of that length; and if every run of a bounded number of consecutive integers (or one
+  growing more slowly than `sqrt(log x/log log x)`) contains a start that reaches 1, then
+  almost every integer reaches 1. With the reported theorem of Mazur that predecessor
+  sets have positive lower density (not verified here), the conjecture would follow from
+  such bounded gaps. The handoff's Section 3 has a start that reaches 1 in every
+  interval `[A, 4A/3)`; nothing here closes the distance between `x/3` and `sqrt(log x)`.
+  These statements hold for every closed set, also for the map `3n - 1`, which has three
+  known cycles, so they say how two trees would have to lie, not that there is only one.
 * **The descent theorem for full blocks is not new.** A search in December 2026 found it in a 2026 preprint with the
   same exponent, together with stronger claims (natural density for any threshold; positive
   lower density of the tree of 1; sharp coalescence of pairs). `notes/literature-2026.md`
@@ -169,7 +191,7 @@ Nothing here proves or disproves the Collatz conjecture.
 | `notes/findings.md` | results, with each statement marked exact, measured or heuristic |
 | `notes/window-mixing.md` | descent in every window, the normal law of the step count, densities of invariant sets, residue classes; from the 3-adic mixing of Tao's paper |
 | `notes/first-passage.md` | pointwise landing bound and descent to polylogarithmic height, with proofs |
-| `notes/pair-chain.md` | independent derivation of the pair estimate and its floor |
+| `notes/pair-chain.md` | the pair estimate: its floor, a full proof (following Petojević and Tamura) with and without a rate, and what it gives for windows, runs and two trees |
 | `notes/literature-2026.md` | the 2026 preprints: what was read, what is known from summaries only, and what follows |
 | `results/*.tsv` | tables produced by `src/summarize.py` |
 | `src/check_handoff.py` | brute-force checks of the handoff's finite claims and of the new identities |
@@ -199,7 +221,7 @@ Nothing here proves or disproves the Collatz conjecture.
 | `src/tree_band.py` | the same three-count by window length, over all windows and inside a band, from `bin/win ... root` |
 | `src/octave.py` | visits of real orbits to an octave by residue class modulo 9, against the Syracuse law (Theorem 54) |
 | `src/returns.py` | how often a real orbit comes back to an octave from a factor `2^beta` below it, and how often it climbs by a factor `2^beta` (Theorem 58, Corollary 59) |
-| `src/octave_share.py` | the visits to an octave against the tree of the orbit (roots 5, 7, 17, 85): the mean of `1_G min(g, M)` against the proportion of `G` times the mean of `min(g, M)` (Theorem 62) |
+| `src/octave_share.py` | the visits to an octave against the tree of the orbit (roots 5, 7, 17, 85): the mean of `1_G min(g, M)` against the proportion of `G` times the mean of `min(g, M)` (Theorem 62 (d)) |
 | `src/levels_profile.py` | the proportion of a block with exactly `j` steps, sampled directly (`bin/levels profile`), against the main term of Theorem 47; the centre of a level |
 | `src/neg_descent.py` | mirror-map windows relabelled by descent |
 | `src/analyze_win.py`, `src/analyze_neg.py`, `src/flux_law.py` | band averages from window files |

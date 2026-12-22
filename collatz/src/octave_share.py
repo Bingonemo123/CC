@@ -1,13 +1,14 @@
 #!/usr/bin/env python3
-"""octave_share.py - visits to an octave [y, 2y) and the tree of the orbit (Theorem 61 of
+"""octave_share.py - visits to an octave [y, 2y) and the tree of the orbit (Theorem 62 of
 notes/window-mixing.md).
 
 Random odd starts are followed to 1.  G is the set of the starts whose orbit passes through a
 given odd root (5, 7, 17, 85); g is the number of points of the orbit of n -> n/2, (3n+1)/2 in
 the octave.  For each root and each cut-off M it prints the mean of 1[N in G] min(g, M), the
 product of the proportion of G and the mean of min(g, M), and the difference in units of its
-standard error.  The theorem says that the two agree in the limit (for orbits that end in a
-cycle); it also prints the same for the number of odd points.
+standard error.  By Theorem 62 (d), which uses the pair estimate proved in notes/pair-chain.md,
+the two agree in the limit if the unbounded orbits have density 0 (otherwise they differ by at
+most M times that density); it also prints the same for the number of odd points.
 
 usage: octave_share.py [starts, default 100000] [seed, default 11]"""
 import math, random, sys

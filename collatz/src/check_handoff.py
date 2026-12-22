@@ -2217,4 +2217,535 @@ print("   visits of the walk to a unit interval: %.3f (2/p_1 = %.2f); covariance
       % (_mv27, 2 / 0.286, ", ".join("%+.1f" % z for z in _z27)))
 check("N27 Proposition 60, Lemma 61 and Theorem 62: pairs that have met, the block inequality, the first valuations modulo 2^sigma, the count as a step function of the position, the window of the walk, the tail of the sum, summation by parts, real orbits", bad27 == 0)
 
+# ---------------------------------------------------------------------------------------------
+# N28. The finite ingredients of the proof that pairs meet (notes/pair-chain.md: (Q), Lemmas 5 to 7,
+# Proposition 6, Theorem 2).  MUT28 = 1..9 puts in a deliberate error; each must make the check fail.
+import math, random
+from fractions import Fraction as Fr
+from collections import deque
+MUT28 = 0
+random.seed(2828)
+
+def _T28(n):
+    return n // 2 if n % 2 == 0 else (3 * n + 1) // 2
+
+def _v2(n):
+    if n == 0:
+        return 10 ** 9
+    v = 0
+    while n % 2 == 0:
+        n //= 2; v += 1
+    return v
+
+def _step28(J, g, ub):
+    """one tick of the chain; ub is the parity of u.  Returns (J', g', swapped, nominal multiplier)"""
+    if g % 2 == 0:
+        if ub == 0:
+            return J, g // 2, False, Fr(1, 2)
+        if MUT28 == 7:
+            return J, (3 * g + 1) // 2, False, Fr(3, 2)
+        return J, (3 * g + 1 - 3 ** J) // 2, False, Fr(3, 2)
+    if ub == 0:
+        return J + 1, (3 * g + 1) // 2, False, Fr(1, 2)
+    if J >= 1:
+        return J - 1, (g - 3 ** (J - 1)) // 2, False, Fr(5, 4) if MUT28 == 4 else Fr(3, 2)
+    return 1, (1 - 3 * g) // 2, True, Fr(3, 2)      # the multiplier depends on the bit only, as in the note
+
+def _q28(J, g):
+    return Fr(abs(g), 3 ** J)
+
+# (1) the chain against the two orbits; "met" is the state (0, 0); the unmet residues are counted by the chain
+bad = 0
+cases = 0
+for t, c in ((10, 1), (10, 2), (11, 3), (11, -5), (12, 27), (10, 1001), (12, -1), (9, 96)):
+    base = 2 ** t * (3 + abs(c))
+    unmet = 0
+    for n in range(base, base + 2 ** t):
+        u, v, J, g = n, n + c, 0, c
+        a, b = n, n + c
+        oa = ob = 0
+        met_direct = (a == b)
+        for _ in range(t):
+            ub = u % 2
+            J, g, sw, _m = _step28(J, g, ub)
+            u, v = _T28(u), _T28(v)
+            if sw:
+                u, v = v, u
+            if v != 3 ** J * u + g:
+                bad += 1
+            oa += a % 2; ob += b % 2
+            a, b = _T28(a), _T28(b)
+            if a == b and oa == ob:
+                met_direct = True
+        if ((J, g) == (0, 0)) != met_direct:
+            bad += 1
+        unmet += (not met_direct)
+        cases += 1
+    # exact law of the chain after t fair bits
+    dist = {(0, c): 1}
+    for _ in range(t):
+        nd = {}
+        for (J, g), w in dist.items():
+            for ub in (0, 1):
+                J2, g2, _s, _m = _step28(J, g, ub)
+                nd[(J2, g2)] = nd.get((J2, g2), 0) + w
+        dist = nd
+    chain_unmet = sum(w for (J, g), w in dist.items() if (J, g) != (0, 0))
+    if chain_unmet != unmet:
+        bad += 1
+ok1 = bad == 0
+
+# (2) one tick: q' <= a q + 1/2 with the nominal multiplier a
+bad = 0
+dmax = Fr(0)
+for _ in range(40000):
+    J = random.randrange(0, 9)
+    g = random.choice((random.randrange(-40, 41), random.randrange(-10 ** 6, 10 ** 6), random.randrange(-3 ** J * 5, 3 ** J * 5 + 1)))
+    if (J, g) == (0, 0):
+        continue
+    for ub in (0, 1):
+        J2, g2, _s, a = _step28(J, g, ub)
+        d = _q28(J2, g2) - a * _q28(J, g)
+        dmax = max(dmax, d)
+        if d > (Fr(1, 4) if MUT28 == 1 else Fr(1, 2)):
+            bad += 1
+ok2 = bad == 0
+
+# (3) along a path: q_n <= Pi_{0,n} q_0 + (1/2) sum_j Pi_{j,n}
+bad = 0
+for _ in range(300):
+    J = random.randrange(0, 6); g = random.randrange(-5000, 5000)
+    if (J, g) == (0, 0):
+        continue
+    q0 = _q28(J, g)
+    mults = []
+    for n in range(1, 60):
+        J, g, _s, a = _step28(J, g, random.randrange(2))
+        mults.append(a)
+        rhs = q0
+        for a_ in mults:
+            rhs *= a_
+        tail = Fr(1)
+        acc = Fr(0)
+        for a_ in reversed(mults):
+            acc += tail
+            tail *= a_
+        rhs += acc / 2
+        if _q28(J, g) > rhs:
+            bad += 1
+        if (J, g) == (0, 0):
+            break
+ok3 = bad == 0
+
+# (4) the wait for the next change of J
+def _t28(J):
+    return _v2(3 ** J - 1)
+
+bad = 0
+gaps = 0
+for J in range(1, 13):
+    tJ = _t28(J) - (1 if MUT28 == 2 else 0)
+    for g in [0] + [random.randrange(-10 ** 5, 10 ** 5) * 2 ** random.randrange(0, 9) for _ in range(14)] + [(3 ** J - 1) * 2, 3 ** J - 1, (3 ** J - 1) // 2]:
+        v = _v2(g)
+        depth = min(v, tJ) + 9 if v < 10 ** 8 else tJ + 9
+        depth = min(depth, 17)
+        counts = {}
+        stack = [(J, g, 0)]
+        while stack:
+            J1, g1, n = stack.pop()
+            if g1 % 2 == 1:
+                counts[n + 1] = counts.get(n + 1, 0) + 2 ** (depth - n)   # the change happens at the next tick
+                continue
+            if n == depth:
+                continue
+            for ub in (0, 1):
+                J2, g2, _s, _m = _step28(J1, g1, ub)
+                stack.append((J2, g2, n + 1))
+        gaps += 1
+        if v < tJ:
+            if counts != {v + 1: 2 ** depth}:
+                bad += 1
+        else:
+            for m in range(1, depth - tJ + 1):
+                if counts.get(tJ + m, 0) * 2 ** m != 2 ** depth:
+                    bad += 1
+            if any(n <= tJ for n in counts):
+                bad += 1
+for g in [2, 4, 6, 40, -24, 96, 2 ** 11, -3 * 2 ** 7]:      # J = 0: exactly v_2(g) + 1 ticks, whatever the bits
+    for _ in range(40):
+        J1, g1, n = 0, g, 0
+        while g1 % 2 == 0 and J1 == 0:
+            J1, g1, _s, _m = _step28(J1, g1, random.randrange(2)); n += 1
+        if J1 != 0 or n != _v2(g):
+            bad += 1
+ok4 = bad == 0
+
+# (5) t_J = v_2(3^J - 1), and its sum
+bad = 0
+S = 0
+worst = 0.0
+for k in range(1, 4001):
+    tk = _t28(k)
+    want = 1 if k % 2 == 1 else (1 if MUT28 == 6 else 2) + _v2(k)
+    if tk != want:
+        bad += 1
+for H in range(3, 5001):
+    S += _t28(H - 1) + 2 if H - 1 >= 2 else 0
+    lim = (Fr(44, 10) if MUT28 == 8 else Fr(45, 10)) * H
+    worst = max(worst, S / H)
+    if S > lim:
+        bad += 1
+ok5 = bad == 0
+
+# (6) the two numerical inequalities, with rational bounds for the square roots
+lo2, hi2 = Fr(70710, 100000), Fr(70711, 100000)          # 2^{-1/2}
+lo15, hi15 = Fr(122474, 100000), Fr(122475, 100000)      # 1.5^{1/2}
+ok6 = lo2 ** 2 < Fr(1, 2) < hi2 ** 2 and lo15 ** 2 < Fr(3, 2) < hi15 ** 2
+phi_hi = (hi2 + hi15) / 2
+phi_lo = (lo2 + lo15) / 2
+r28 = Fr(85, 100) if MUT28 == 3 else Fr(9, 10)
+ok6 = ok6 and phi_hi < Fr(96594, 100000) and (hi2 * r28 + hi15 / r28) / 2 <= 1 and phi_hi ** 11 < lo2
+
+# (7) the constant of Lemma 7
+Cstar = Fr(1)
+for k in range(2, 1500):
+    Cstar += 2 * (k - 1) * r28 ** (k - 1) * (_t28(k) + 2)
+tail = float(sum(2 * (k - 1) * float(r28) ** (k - 1) * (4 + math.log2(k)) for k in range(1500, 4000)))
+Cstar_f = float(Cstar)
+ok7 = tail < 1e-40 and 800 < Cstar_f < 801
+
+# (8) the expected number of visits of the walk, killed at 1 and at H
+def _green28(H):
+    # exact solution of G(a, k) = 1[a = k] + (G(a-1, k) + G(a+1, k))/2 on 2..H-1, G(1, .) = G(H, .) = 0
+    n = H - 2
+    out = {}
+    for k in range(2, H):
+        A = [[Fr(0)] * (n + 1) for _ in range(n)]
+        for i in range(n):
+            a = i + 2
+            A[i][i] = Fr(1)
+            if a - 1 >= 2: A[i][i - 1] = Fr(-1, 2)
+            if a + 1 <= H - 1: A[i][i + 1] = Fr(-1, 2)
+            A[i][n] = Fr(1 if a == k else 0)
+        for i in range(n):
+            p = next(j for j in range(i, n) if A[j][i] != 0)
+            A[i], A[p] = A[p], A[i]
+            piv = A[i][i]
+            A[i] = [x / piv for x in A[i]]
+            for j in range(n):
+                if j != i and A[j][i] != 0:
+                    f = A[j][i]
+                    A[j] = [x - f * y for x, y in zip(A[j], A[i])]
+        for i in range(n):
+            out[(i + 2, k)] = A[i][n]
+    return out
+bad = 0
+for H in (4, 7, 12):
+    G = _green28(H)
+    for (a, k), val in G.items():
+        if val != Fr(2 * (min(a, k) - 1) * (H - max(a, k)), H - 1):
+            bad += 1
+        if val > (1 if MUT28 == 5 else 2) * (a - 1):
+            bad += 1
+ok8 = bad == 0
+
+# (9) the drift of q^{1/2}: one tick, and the exact law after s ticks
+phi_f = float(phi_hi) if MUT28 != 9 else 0.9
+bad = 0
+for _ in range(20000):
+    J = random.randrange(0, 8)
+    g = random.choice((random.randrange(-60, 61), random.randrange(-10 ** 7, 10 ** 7)))
+    if (J, g) == (0, 0):
+        continue
+    q = float(_q28(J, g))
+    e = 0.0
+    for ub in (0, 1):
+        J2, g2, _s, _m = _step28(J, g, ub)
+        e += 0.5 * math.sqrt(float(_q28(J2, g2)))
+    if e > phi_f * math.sqrt(q) + 1 + 1e-12:
+        bad += 1
+rows9 = []
+for c in (1, 7, 1000, 10 ** 6):
+    dist = {(0, c): Fr(1)}
+    for s in range(1, 15):
+        nd = {}
+        for (J, g), w in dist.items():
+            for ub in (0, 1):
+                J2, g2, _s, _m = _step28(J, g, ub)
+                nd[(J2, g2)] = nd.get((J2, g2), 0) + w / 2
+        dist = nd
+        m = sum(float(w) * math.sqrt(float(_q28(J, g))) for (J, g), w in dist.items())
+        if m > phi_f ** s * math.sqrt(c) + 1 / (1 - phi_f) + 1e-9:
+            bad += 1
+    rows9.append("%d: %.2f" % (c, m))
+ok9 = bad == 0
+
+# (10) steering: from every state with J <= 1 and |g| <= 400 some word of parities leads to (0, 0)
+bad = 0
+longest = 0
+for J0 in (0, 1):
+    for g0 in range(-400, 401):
+        if (J0, g0) == (0, 0):
+            continue
+        seen = {(J0, g0)}
+        dq = deque([(J0, g0, 0)])
+        found = None
+        while dq and found is None:
+            J, g, n = dq.popleft()
+            for ub in (0, 1):
+                J2, g2, _s, _m = _step28(J, g, ub)
+                if (J2, g2) == (0, 0):
+                    found = n + 1; break
+                if J2 <= 4 and abs(g2) <= 20000 and (J2, g2) not in seen:
+                    seen.add((J2, g2)); dq.append((J2, g2, n + 1))
+        if found is None:
+            bad += 1
+        else:
+            longest = max(longest, found)
+ok10 = bad == 0
+
+# (11) the conclusion on the chain itself: the proportion not met after t ticks, for |c| up to 10^12
+def _sim28(c, tmax, ns):
+    marks = [tmax // 16, tmax // 4, tmax]
+    res = [0, 0, 0]
+    for _ in range(ns):
+        J, g = 0, c
+        n = 0
+        for i, tm in enumerate(marks):
+            while n < tm and (J, g) != (0, 0):
+                J, g, _s, _m = _step28(J, g, random.getrandbits(1)); n += 1
+            if (J, g) != (0, 0):
+                res[i] += 1
+    return [x / ns for x in res]
+rows11 = []
+bad = 0
+for c in (1, 10 ** 3, 10 ** 6, 10 ** 12):
+    f28 = _sim28(c, 1600, 500)
+    rows11.append("%d: %.2f %.2f %.2f" % (c, f28[0], f28[1], f28[2]))
+    if not (f28[0] >= f28[1] >= f28[2]) or f28[2] > f28[0] - 0.15:
+        bad += 1
+ok11 = bad == 0
+
+_res28 = [ok1, ok2, ok3, ok4, ok5, ok6, ok7, ok8, ok9, ok10, ok11]
+print("   the chain on %d pairs; largest q' - a q: %s; waits tested: %d; sum of (t_k + 2) over 2 <= k < H, divided by H, at most %.4f" % (cases, dmax, gaps, worst))
+# (12) the arithmetic at the end of the proofs of Theorem 2 and Corollary 3, in exact rationals
+#      (log2(2 + |c|) enters only through s_1 = ceil(11 log2(2 + |c|)), so s_1 runs through integers >= 12)
+bad = 0
+n2_ = 7
+for eps in (Fr(1, 10 ** 6), Fr(1, 1000), Fr(1, 50), Fr(1, 7), Fr(1, 3), Fr(1, 2), Fr(9, 10), Fr(999, 1000)):
+    for s1 in (12, 13, 18, 23, 40, 111, 1000, 10 ** 5, 10 ** 9):
+        Js = math.isqrt((5 * s1 * eps.denominator) // eps.numerator)
+        while Fr(Js * Js) < 5 * s1 / eps:
+            Js += 1                                  # J^* = ceil( (5 s_1/eps)^{1/2} )
+        Hh = -((-10 * Js * eps.denominator) // eps.numerator) + 1
+        T1 = -((-90 * Js * Hh * eps.denominator) // eps.numerator)
+        lim_T = Fr(10 ** 5 * (s1 + 1)) / eps ** 3
+        if MUT28 == 10:
+            lim_T = Fr(10 ** 3 * (s1 + 1)) / eps ** 3
+        if not (Js * Js <= 10 * s1 / eps + 2 and Hh <= 12 * Js / eps and T1 <= lim_T):
+            bad += 1
+        # with L = 11 (1 + 10^5/eps^3), t_* = 1 + 2 * 10^5/eps^3 + n_2 and s_1 <= 11 log2(2 + |c|) + 1:
+        # s_1 + T_1 + n_2 <= L (s_1 - 1)/11 + t_*   (the right side is at most L log2(2 + |c|) + t_*)
+        L_ = 11 * (1 + Fr(10 ** 5) / eps ** 3)
+        ts_ = 1 + Fr(2 * 10 ** 5) / eps ** 3 + n2_
+        if s1 + T1 + n2_ > L_ * Fr(s1 - 1, 11) + ts_:
+            bad += 1
+        # Corollary 3: kappa = 1/(2L); for t >= 4L + 2 t_* and |c| <= 2^{kappa t}: L (kappa t + 2) + t_* <= t
+        for t_ in (4 * L_ + 2 * ts_, 5 * L_ + 3 * ts_ + 1):
+            if L_ * (t_ / (2 * L_) + 2) + ts_ > t_:
+                bad += 1
+ok12 = bad == 0
+_res28.append(ok12)
+print("   phi < %.5f; C_* = %.1f; E q_14^{1/2} from (0, c): %s; longest shortest meeting word for J <= 1, |g| <= 400 (searched within J <= 4, |g| <= 20000): %d" % (float(phi_hi), Cstar_f, "; ".join(rows9), longest))
+print("   not met after 100, 400, 1600 ticks (500 runs of the chain): " + "; ".join(rows11))
+check("N28 pairs meet (notes/pair-chain.md, Lemmas 5 to 7, Proposition 6, Theorem 2): the chain against the orbits, one tick of q, the wait for a change, t_J and its sum, the two inequalities, C_*, the visits of the walk, the drift, steering, the conclusion on the chain, the closing arithmetic", all(_res28))
+
+# ---------------------------------------------------------------------------------------------
+# N29. The rate of meeting (notes/pair-chain.md, Lemmas 8 and 9, Theorem 3).  The proofs are by expectation
+# over long random times, so apart from the constants this block is a simulation of the chain.
+# MUT29 = 1..8 puts in a deliberate error; each must make the check fail.
+MUT29 = 0
+random.seed(2929)
+
+def _step29(J, g, ub):
+    if g % 2 == 0:
+        return (J, g // 2) if ub == 0 else (J, (3 * g + 1 - 3 ** J) // 2)
+    if ub == 0: return J + 1, (3 * g + 1) // 2
+    if J >= 1: return J - 1, (g - 3 ** (J - 1)) // 2
+    return 1, (1 - 3 * g) // 2
+
+# (1) the constants, with rational bounds for the two square roots
+hi2, hi15 = Fr(70711, 100000), Fr(122475, 100000)
+lo2, lo15 = Fr(70710, 100000), Fr(122474, 100000)
+r29 = Fr(9, 10)
+phi_hi = (hi2 + hi15) / 2
+low1 = (hi15 + r29 * hi2) / 2                     # the factor of a change at level 1
+ok1 = hi2 ** 2 > Fr(1, 2) and hi15 ** 2 > Fr(3, 2) and low1 < Fr(931, 1000) and low1 < phi_hi < Fr(96594, 100000)
+if MUT29 == 1:
+    ok1 = ok1 and (hi15 + hi2 / r29) / 2 < 1       # the same factor with the weight of level 2 inverted
+Cstar = 801
+Ce = (1 + 0.9 + Cstar) / 2
+phi = float(phi_hi)
+Me = 2 * Ce / (1 - phi)
+rho2 = (1 + phi) / 2
+c_sum = 7 * (math.pi / math.sqrt(6)) / (Me * (1 - rho2) ** 2)
+ok1 = ok1 and c_sum < 1.4
+
+# (2) Lemma 8: the way back from level j to level 1, P(tau > T29) <= 9 (j - 1)/sqrt(T29)
+def _tau29(j, cap):
+    J, g = j, random.randrange(-10 ** 6, 10 ** 6)
+    n = 0
+    while J != 1 and n < cap:
+        J, g = _step29(J, g, random.getrandbits(1)); n += 1
+    return n if J == 1 else cap + 1
+rows2 = []
+bad = 0
+for j, runs in ((2, 4000), (4, 2500), (12, 1200)):
+    Ts = (64, 400, 2500)
+    ts = [_tau29(j, Ts[-1]) for _ in range(runs)]
+    for T29 in Ts:
+        p = sum(1 for x in ts if x > T29) / runs
+        c = p * math.sqrt(T29) / (j - 1)
+        rows2.append("%d,%d: %.2f" % (j, T29, c))
+        lim = 1.0 if MUT29 == 2 else 9.0
+        if c > lim: bad += 1
+ok2 = bad == 0
+
+# (3) the low times: from a low state the next low time, the factor of q^{1/2} and the wait
+def _next_low29(J, g, cap=20000):
+    q0 = abs(g) / 3 ** J
+    J, g = _step29(J, g, random.getrandbits(1)); n = 1
+    while J > 1 and n < cap:
+        J, g = _step29(J, g, random.getrandbits(1)); n += 1
+    return J, g, n
+bad = 0
+rows3 = []
+for (J0, g0) in ((1, 10 ** 9 + 1), (1, 10 ** 9), (0, 10 ** 9 + 1), (0, 2 * 10 ** 9), (1, 3 * 10 ** 12 + 1)):
+    V0 = math.sqrt(abs(g0) / 3 ** J0)
+    acc = 0.0; long_ = 0; runs = 3000; done = 0
+    for _ in range(runs):
+        J, g, n = _next_low29(J0, g0)
+        if J <= 1:
+            acc += math.sqrt(abs(g) / 3 ** J); done += 1
+        if n > 400: long_ += 1
+    ratio = acc / done / V0
+    rows3.append("(%d,%.0e): %.3f, %.3f" % (J0, g0, ratio, long_ / runs * 20))
+    lim = 0.90 if MUT29 == 3 else phi + 0.02
+    if ratio > lim: bad += 1                      # the mean factor is at most phi, up to the sampling error
+    if long_ / runs > 7 / 20: bad += 1            # P(wait > 400) <= 7/sqrt(400)
+ok3 = bad == 0
+
+# (4) Theorem 3 on the chain: sqrt(t) f_t(c) / sqrt(1 + log2(2 + |c|)) stays bounded
+def _unmet29(c, t, ns):
+    k = 0
+    for _ in range(ns):
+        J, g = 0, c; n = 0
+        while n < t and (J, g) != (0, 0):
+            J, g = _step29(J, g, random.getrandbits(1)); n += 1
+        k += (J, g) != (0, 0)
+    return k / ns
+rows4 = []
+bad = 0
+for c in (1, 3, 10 ** 4, 10 ** 9, 10 ** 18, -(10 ** 30)):
+    for t in (300, 3000):
+        f29 = _unmet29(c, t, 300)
+        z = f29 * math.sqrt(t) / math.sqrt(1 + math.log2(2 + abs(c)))
+        rows4.append("%.0e,%d: %.1f" % (c, t, z))
+        if z > (2.0 if MUT29 == 4 else 12.0): bad += 1
+ok4 = bad == 0
+# (5) Corollary 4, exactly, on blocks of real orbits: sum over the windows of 4^L p (1 - p) against the sum over
+#     i < j of the number of unmet pairs, and r(n) != r(n + c) only for unmet pairs
+def _T29(n):
+    return n // 2 if n % 2 == 0 else (3 * n + 1) // 2
+_memo29 = {}
+def _through29(n, root):
+    path = []
+    m = n
+    while m != 1 and m != root and (m, root) not in _memo29:
+        path.append(m); m = _T29(m)
+    val = _memo29.get((m, root), m == root)
+    for q_ in path:
+        _memo29[(q_, root)] = val
+    return val
+def _unmet_pair29(n, c, t):
+    a, b, oa, ob = n, n + c, 0, 0
+    for _ in range(t):
+        oa += a % 2; ob += b % 2
+        a, b = _T29(a), _T29(b)
+        if a == b and oa == ob:
+            return 0
+    return 1
+def _r29(n):
+    k = 0
+    while n != 1:
+        k += n % 2; n = _T29(n)
+    return k
+bad = 0
+rows5 = []
+for t, L, root, X in ((10, 3, 5, 2 ** 14), (11, 4, 7, 2 ** 15 + 12345), (10, 4, 17, 3 * 2 ** 13 + 1)):
+    W = 2 ** L
+    ft = {c: sum(_unmet_pair29(n, c, t) for n in range(X, X + 2 ** t)) for c in range(1, W)}
+    lhs = 0
+    for n in range(X, X + 2 ** t):
+        k = sum(_through29(n + i, root) for i in range(W))
+        lhs += k * (W - k)
+    rhs = sum((W - c) * ft[c] for c in range(1, W))
+    if MUT29 == 5:
+        rhs = sum(ft[c] for c in range(1, W))
+    rows5.append("%.3f <= %.3f" % (lhs / W ** 2 / 2 ** t, rhs / W ** 2 / 2 ** t))
+    if lhs > rhs:
+        bad += 1
+    for c in (1, 2, 5):
+        d = sum(1 for n in range(X, X + 2 ** t) if _r29(n) != _r29(n + c))
+        if d > (ft[c] // 2 if MUT29 == 6 else ft[c]):
+            bad += 1
+ok5 = bad == 0
+print("   blocks of real orbits, mean of p (1 - p) against the bound: " + "; ".join(rows5))
+# (6) Corollary 5 (the estimate of the handoff's Step 1), exactly: N consecutive terms of a progression with an
+#     odd difference, the number of j with r(a_j + h) != r(a_j) against N f_t(h) + 3 sqrt(N), t = floor(log2(N)/2)
+bad = 0
+rows6 = []
+for N29n, a0, d, h in ((4096, 1, 1, 1), (4096, 1, 1, 6), (5000, 7, 3, 1), (3000, 2, 5, 10), (4096, 1, 7, 3), (6000, 999, 1, 2)):
+    t = 0
+    while 4 ** (t + 1) <= N29n:
+        t += 1
+    ft_ = sum(_unmet_pair29(n, h, t) for n in range(2 ** t + 1, 2 ** (t + 1) + 1)) / 2 ** t
+    cnt = sum(1 for j in range(N29n) if _r29(a0 + d * j) != _r29(a0 + d * j + h))
+    bound = N29n * ft_ + 3 * math.sqrt(N29n)
+    if MUT29 == 7:
+        bound = N29n * ft_ / 2
+    rows6.append("%d <= %.0f" % (cnt, bound))
+    if cnt > bound:
+        bad += 1
+ok6 = bad == 0
+print("   progressions with an odd difference, the number of j with r(a_j + h) != r(a_j) against the bound: " + "; ".join(rows6))
+# (7) Corollary 6 (a), exactly: the number of n in B with n, ..., n + W - 1 all in G is at least
+#     #(G cap B) - (W - 1)(2^t Phi_W + 1/2); for the orbits through a root (N_0 = root + 1, block from 2^t N_0 on)
+#     and for their complements
+bad = 0
+rows7 = []
+for t, root, X in ((10, 5, 2 ** 10 * 6), (11, 7, 2 ** 11 * 8 + 777), (10, 17, 2 ** 10 * 18), (11, 5, 2 ** 14 + 1)):
+    ftc = {c: sum(_unmet_pair29(n, c, t) for n in range(X, X + 2 ** t)) for c in range(1, 8)}
+    mem = [_through29(n, root) for n in range(X, X + 2 ** t + 8)]
+    for W in (2, 3, 5, 8):
+        phiW = max(ftc[c] for c in range(1, W))                      # 2^t Phi_W
+        for kind in (True, False):
+            size = sum(1 for i in range(2 ** t) if mem[i] == kind)
+            runs = sum(1 for i in range(2 ** t) if all(mem[i + k] == kind for k in range(W)))
+            bound = size - (W - 1) * (phiW + 0.5)
+            if MUT29 == 8:
+                bound = size - 0.2 * (W - 1) * phiW
+            if runs < bound:
+                bad += 1
+            if W == 5 and kind:
+                rows7.append("%d >= %.0f (of %d)" % (runs, bound, size))
+ok7 = bad == 0
+print("   runs of 5 consecutive members of a tree in a block against the bound: " + "; ".join(rows7))
+_res29 = [ok1, ok2, ok3, ok4, ok5, ok6, ok7]
+print("   factor of a change at level 1 < %.4f; M_e = %.0f; rho_2 = %.5f; constant of the sum %.2f" % (float(low1), Me, rho2, c_sum))
+print("   way back, sqrt(T) P(tau > T)/(j - 1) for j,T: " + "; ".join(rows2))
+print("   low times, mean factor of q^{1/2} and sqrt(400) P(wait > 400): " + "; ".join(rows3))
+print("   sqrt(t) f_t(c)/sqrt(1 + log2(2 + |c|)) for c,t: " + "; ".join(rows4))
+check("N29 the rate of meeting (notes/pair-chain.md, Lemmas 8 and 9, Theorem 3, Corollaries 4 to 6): the constants, the way back to level 1, the low times, the rate on the chain, windows, progressions and runs of real orbits", all(_res29))
+
 sys.exit(0 if ok else 1)

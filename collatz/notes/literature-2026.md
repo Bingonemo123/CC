@@ -47,8 +47,9 @@ lemmas were not rechecked.
   application of `T`.
 - *Upper bound (their Theorem 13.19, which includes the `3n + 1` case).*
   `f_n(c) <= min{1, C sqrt( (1 + log(2 + |c|)) / (n + 1) )}` with an effectively computable
-  `C` for which no value is given. A direct but weaker bound, linear in `log |c|`, is their
-  Proposition 12.13. This is the pair estimate of the handoff, and the paper does prove it.
+  `C` for which no value is given. A direct but weaker bound, linear in `log |c|` and
+  of the order `1/sqrt(n)`, is their Proposition 12.13; the bound without a rate,
+  `f_n(c) <= eps` for `n >= L(eps) log(2 + |c|) + n_0(eps)`, is their Proposition 12.1. This is the pair estimate of the handoff, and the paper does prove it.
   The paper attributes the `3n + 1` case to a preprint of D. Leen (Zenodo, October 2026),
   which could not be read.
 - *Method.* A Markov chain on pairs: `T^n(beta + c) = 3^{k_n} T^n(beta) + B_n`; the level `k`
@@ -88,9 +89,11 @@ lemmas were not rechecked.
   steps, and nothing about the Syracuse law modulo powers of 3 beyond `n^{-1/2}`; an
   exponential rate is posed as an open problem.
 
-  *Relation to this repository.* (1) The handoff's pair estimate is their Theorem 13.19;
-  Proposition 5 of `notes/pair-chain.md`, which was only an outline, can be replaced by a
-  reference to it. Theorem 1 there (the floor `n^{-1/2}`) is their Proposition 12.3.
+  *Relation to this repository.* (1) The handoff's pair estimate is their Theorem 13.19.
+  Proposition 5 of `notes/pair-chain.md` was only an outline; that note now has a full
+  proof by their mechanism, in its own coordinates: without a rate (Theorem 2, which is
+  their Proposition 12.1 in a weaker form; reviewed independently) and with the rate
+  (Theorem 3, their Theorem 13.19; not reviewed). Theorem 1 there (the floor `n^{-1/2}`) is their Proposition 12.3.
   (2) Theorem 32 of `notes/window-mixing.md` (invariant sets have a natural density) is the
   statement they quote from Leen (his Theorem 2, also for sets invariant above a
   threshold); the proof there is by another route. (3) Theorem 22 of that note for a full
@@ -233,7 +236,7 @@ predecessor bound with exponent 0.90 (ProofAtlas).
 
 | handoff item | status in this repository | claimed elsewhere in 2026 |
 |---|---|---|
-| pair estimate `Pr(r(n+h) != r(n)) <= C sqrt((1 + ln h)/ln N)` | floor proved; upper bound outlined | proved, with an effective constant that is not computed: Petojević and Tamura, Theorem 13.19 (read) |
+| pair estimate `Pr(r(n+h) != r(n)) <= C sqrt((1 + ln h)/ln N)` | floor proved; upper bound proved by their mechanism in `notes/pair-chain.md` (Theorem 3, Corollary 5; the part without a rate reviewed independently) | proved, with an effective constant that is not computed: Petojević and Tamura, Theorem 13.19 (read) |
 | missing estimate of Section 4 | not proved and not provable from the handoff's listed tools (they hold for `3n - 1`, where it fails); along an admissible budget sequence it holds only where all but a `(ln i)^{-2}` part of the level is already found, which is density one with a rate; in descent form it follows from Corollary 9 | the descent form is Shaik's theorem |
 | descent to bounded height | in every window, with rate `(log Z)^{-A}`: Theorem 22 of `notes/window-mixing.md`, from the 3-adic mixing of Tao's paper | for a full block: Petojević and Tamura, Corollary 12.27 (read; from Tao's theorem by coalescence); Allikvere; Mazur; Luo, Kolpakov, al-Jammas (summaries) |
 | law of the count `r` | normal, with total mass the density of the tree of 1: Corollaries 26, 27, 34 of `notes/window-mixing.md` | not found |

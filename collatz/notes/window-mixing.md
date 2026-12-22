@@ -13,7 +13,8 @@ The proof is not self-contained. It uses three statements of
 
 as they are stated there (T1, T2, T3 below). T3 is the hardest step of that paper, its
 Proposition 7.3. I read the paper for this (version 5 of the arXiv text). Everything else is
-proved here. Lemma 18 is a version of Corollary 6.3 of the paper with explicit constants.
+proved here, except the pair estimate (PE) used in the section "The share of an invariant
+set in an octave", which is proved in `notes/pair-chain.md`. Lemma 18 is a version of Corollary 6.3 of the paper with explicit constants.
 Lemma 19 and Theorem 20 are a small change in Sections 6 and 7 of the paper, of the kind
 that its Remark 1.16 calls "plausibly attainable from the methods in this paper". Lemma 21
 and Theorem 22 are the argument that turns it into a statement about windows.
@@ -83,15 +84,17 @@ Further consequences are in the later sections.
   implies that almost no orbit is unbounded (Corollary 59); whether `d(D) = 0` is open. Bounded orbits return to an octave from a
   factor `2^{sqrt(log2 y)/2}` below it with a density that tends to 0, and almost every
   orbit is unbounded or stays below `N^{1+o(1)}`.
-* How the points in an octave are divided between invariant sets. If two starts at a
-  small distance have orbits that meet, for most starts (the pair estimate (PE), which
-  is proved in a preprint that is not refereed and is not proved here), then for every
-  set `G` that is invariant above a threshold the mean of `1_G(N) min(g_y(N), M)` is in the
-  limit between `d(G) (2 rho(r)/delta - eps_1(M))` and `d(G) 2 rho(r)/delta + M d(G cap D)`
+* How the points in an octave are divided between invariant sets. Two starts at a small
+  distance have orbits that meet, for most starts (the pair estimate (PE), proved in
+  `notes/pair-chain.md` following a preprint of Petojević and Tamura). From it: for every
+  set `G` of odd integers such that every odd `N >= N_0` is in `G` exactly when `Syr(N)` is,
+  the mean of `1_G(N) min(g_y(N), M)` is in the limit between
+  `d(G) (2 rho(r)/delta - eps_1(M))` and `d(G) 2 rho(r)/delta + M d(G cap D)`, and, if
+  `d(G cap D) = 0`, equal to `d(G)` times a number that does not depend on `G`, up to `o(1)`
   (Theorem 62). So on a set of bounded orbits the octave law for cut-off counts holds
-  with the factor `d(G)`, each member of each such set has the same mean count in every
-  residue class, and the excess of Theorem 58 is carried by the unbounded orbits alone
-  (Corollary 63). The step that does not use (PE) is an exact inequality: on a block,
+  with the factor `d(G)`; in each residue class the mean count per member is, in the
+  limit, the same for all such sets of positive density; and the excess of Theorem 58 is
+  carried by the unbounded orbits alone (Corollary 63). The step that does not use (PE) is an exact inequality: on a block,
   an invariant set is independent of the first `sigma` parities up to the proportion of
   the pairs at distance below `2^sigma` that have not met (Proposition 60).
 * An invariant set has the same density in every residue class modulo `3^k`, up to
@@ -129,9 +132,15 @@ of the orbit before `Syr(N)` are at least `Syr(N)`, which the start `N` need not
 conclusion drawn from it holds), the summary said "the octave law holds up to a term
 between `d(D)` and `M d(D)`" where the lower bound is proved only for the count of all
 points and with an error `eps_3(M)`, and three digits of the renewal sum in the checking
-log were partial sums. All are corrected. The section "The share of an invariant set in
-an octave" (Proposition 60, Lemma 61, Theorem 62, Corollary 63) is the newest and has so
-far been checked by me only; its main results are conditional on the pair estimate (PE).
+log were partial sums. All are corrected. An eleventh review read the section "The share
+of an invariant set in an octave" (Proposition 60, Lemma 61, Theorem 62, Corollary 63) and
+found no error. It found one gap between the results and what the remarks and summaries
+said they give (the bounds (a), (b) of Theorem 62 have the slack `eps_1(M)`, which at the
+measured cut-offs exceeds the value itself, so "the same count per member" did not
+follow); the reviewer gave the repair, now Theorem 62 (d), (e). It found eleven points of
+wording, all applied. The pair estimate (PE) that the section uses is proved in
+`notes/pair-chain.md`, whose proof has had a review of its own (no error; one case
+missing in an older lemma, now added).
 Everything rests on
 Proposition 7.3 of the paper, which neither I nor the reviewers re-proved.
 
@@ -3291,8 +3300,9 @@ others. The answer is: in proportion to the densities, for the counts cut off at
 for a set of bounded orbits the octave law for cut-off counts holds with the factor
 `d(G)`, whatever is true of the unbounded orbits elsewhere.
 
-The proof needs one statement that this note does not prove: two starts at a small
-distance have orbits that meet, for most starts. It is stated below as (PE). Everything
+The proof needs one more statement: two starts at a small distance have orbits that meet,
+for most starts. It is stated below as (PE). It is proved in `notes/pair-chain.md`
+(Corollary 3 there), by the mechanism of a preprint of Petojević and Tamura. Everything
 else is proved here from the results above.
 
 **Pairs that meet.** For integers `n >= 0`, `c != 0` (`n + c >= 0`) and `t >= 0` say that `n`
@@ -3311,26 +3321,29 @@ progression with an odd difference, it runs through all residues modulo `2^t`, s
     (PE)    For every eps > 0 there are kappa > 0 and t_0 such that
             f_t(c) <= eps    for all t >= t_0 and all c with 0 < |c| <= 2^{kappa t}.
 
-`f_t(c)` is the quantity `f_n(c)` of Petojević and Tamura (arXiv:2611.39424v1), who call the
-event balanced coalescence. (PE) follows from their Proposition 12.1 (`f_n(c) <= eps` for
-`n >= L(eps) log(2 + |c|) + n_0(eps)`; take `kappa = 1/(2 L(eps) ln 2)`), and from their
-stronger Theorem 13.19, `f_n(c) <= C sqrt( (1 + log(2 + |c|))/(n + 1) )`. That preprint is not
-refereed, and I have read these two proofs but not verified them line by line.
-`notes/pair-chain.md` has the chain of the pair, a lower bound `f_t(c) >= 1/(2 sqrt(t/2))`
-for odd `c`, two lemmas towards the upper bound and an outline of it, not a complete
-proof. So the results of this section that use (PE) are conditional on it, and they say
-so.
+(PE) is true: it is Corollary 3 of `notes/pair-chain.md`, which follows from Theorem 2
+there (`f_t(c) <= eps` for `t >= L(eps) log2(2 + |c|) + t_*(eps)`; `kappa = 1/(2 L)`). That proof
+is written out in full in the coordinates of that note and follows the mechanism of
+Petojević and Tamura (arXiv:2611.39424v1), for whom `f_t(c)` is the quantity `f_n(c)` and
+the event is called balanced coalescence; (PE) is also a consequence of their
+Proposition 12.1 and of their Theorem 13.19, `f_n(c) <= C sqrt( (1 + log(2 + |c|))/(n + 1) )`.
+The proof in `notes/pair-chain.md` has had one independent review, which found no error
+(one case missing from an older lemma that it uses, now added). Where this section says
+"assume (PE)" the hypothesis is therefore met; it is kept in the statements to show
+where it enters.
 
 **Proposition 60 (an invariant set and the first parities; exact form).** Let `N_0 >= 1`
 and let `G` be a set of odd positive integers such that every odd `N >= N_0` is in `G`
-exactly when `Syr(N)` is. Let `1 <= sigma < beta` be integers, let `X` be a multiple of
-`2^beta` with `X >= 2^beta N_0`, and `B = [X, X + 2^beta)`. Let `psi` be a function on the odd
+exactly when `Syr(N)` is (with no condition on `Syr(N)`; this is more than the hypothesis of
+Lemma 53, and it is needed). Let `1 <= sigma < beta` be integers, let `X` be an integer with
+`X >= 2^beta N_0`, and `B = [X, X + 2^beta)`. Let `psi` be a function on the odd
 integers with the period `2^sigma` and with values in `[0, 1]`, and `psi^-` its mean over the
 odd residues modulo `2^sigma`. Then
 
     | sum_{N in B, N odd} 1_G(N) psi(N)  -  psi^- #(G cap B) |  <=  2^{beta-1} Phi  +  2^sigma,        Phi = max_{c even, 0 < c < 2^sigma} f_{beta-1}(3c/2).
 
-This does not use (PE). With (PE) the right side is small against the number `2^{beta-1}`
+For `sigma = 1` the maximum is over the empty set and `Phi = 0`. This does not use (PE).
+With (PE) the right side is small against the number `2^{beta-1}`
 of the odd integers of `B` as soon as `beta` is large and `sigma/beta` is small: on such a
 block, membership in `G` is nearly independent of the first `sigma` parities of the orbit.
 
@@ -3349,8 +3362,9 @@ and `1_G(N) = 1_G(e)`; in the same way `1_G(N + c) = 1_G(e)`.
 `beta` ticks.* `N` and `N + c` are odd, so `T(N + c) = T(N) + 3c/2`, both orbits have made
 one odd step after the first tick, and their points differ there. So `N` and `N + c` have
 met within `beta` ticks exactly when `n = T(N)` and `n + 3c/2` have met within `beta - 1`
-ticks. With `N = X + 1 + 2 nu`, `0 <= nu < 2^{beta-1}`, `n = (3X + 4)/2 + 3 nu` runs through
-`2^{beta-1}` consecutive terms of a progression with the difference 3.
+ticks. The odd `N` of `B` are `2^{beta-1}` consecutive odd numbers `N_1 + 2 nu`,
+`0 <= nu < 2^{beta-1}`, so `n = T(N_1) + 3 nu` runs through `2^{beta-1}` consecutive terms of a
+progression with the difference 3.
 
 *(iii)* Put `S_c = sum_{N in B, N odd} 1_G(N + c) psi(N)` for even `c` with `0 <= c < 2^sigma`.
 By (i), (ii) and `0 <= psi <= 1`, `|S_c - S_0| <= 2^{beta-1} Phi`. So `S_0` differs from the
@@ -3452,10 +3466,11 @@ uniformly in `h`.
 `g_j - d(G) 2^{beta-1} = S(x_{j+1}) - S(x_j)`, summation by parts over the upper blocks
 `j_0 <= j <= j_1` gives
 
-    | sum_j Psi_j ( g_j - d(G) 2^{beta-1} ) |  <=  ( Psi_{j_0} + Psi_{j_1} + sum_{j > j_0} |Psi_j - Psi_{j-1}| ) max_j |S(x_j)|  <=  ( 2M + C_eta ) H eps_G(eta H):
+    | sum_j Psi_j ( g_j - d(G) 2^{beta-1} ) |  <=  ( Psi_{j_0} + Psi_{j_1} + sum_{j > j_0} |Psi_j - Psi_{j-1}| ) max_{j_0 <= j <= j_1 + 1} |S(x_j)|  <=  ( 2M + C_eta ) H eps_G(eta H)
 
-`|Psi_j - Psi_{j-1}|` is at most `sum_{|a| < sigma} 2^{-|a|}` times the number of the jump
-points in `(x_{j-1}, x_j]`, and these intervals lie in `[eta H, H)`, so (2) applies.
+(with `x_{j_1 + 1} = H`): `|Psi_j - Psi_{j-1}|` is at most `sum_{|a| < sigma} 2^{-|a|}` times the
+number of the jump points in `(x_{j-1}, x_j]`, and these intervals lie in `[eta H, H)`, so (2)
+applies.
 
 *Together.* Write `Sigma'` for the sum over the odd `N` of the upper blocks. By (1) and
 (3), `Sigma' |phi - psi_j| <= M (H/2) 0.61^{n_0} + 2^{beta-1} C_eta =: e_1`. So
@@ -3490,6 +3505,20 @@ For `c*` the proof is the same with `Pi(a)` the set of all pairs with `k >= 1`. 
 with the `eps_1`, `eps_3` of Theorems 54 and 58, and with `D` the set of the unbounded
 orbits. (b) holds for `G*_i` with `2/delta` in the place of `2 rho(r)/delta`.
 
+Moreover, let `m_M(y) = sum_{i <= M} d(G_i(y))`, the mean of `min(g_y, M)` over all odd
+integers, and `m~_M(y) = int_0^{b/2} E^{H(B-x)}[ min(c, M) ] pi(dx)`, its model value. Neither
+depends on `G`. Then, as `y -> infinity`,
+
+    (d)    -M d(G) d(D) - o(1)  <=  sum_{i <= M} d( G cap G_i(y) )  -  d(G) m_M(y)   <=  M d(G cap D) + o(1),
+
+    (e)              -o(1)  <=  sum_{i <= M} d( G cap G_i(y) )  -  d(G) m~_M(y)  <=  M d(G cap D) + o(1).
+
+So for a set with `d(G cap D) = 0` the mean count is `d(G)` times a number that does not
+depend on `G`, up to an error that tends to 0 for every fixed `M` (not only up to
+`eps_1(M)`); by (e) this does not need `d(D) = 0`, by (d) it is `d(G)` times the mean over
+all starts if also `d(D) = 0`. (For `G*_i` I have not written the corresponding statement:
+there the upper and the lower bound of the proof of Theorem 58 use different counts.)
+
 *Proof.* `G cap D` is invariant above `N_0`, so it has a natural density. For an odd `N`
 with `N >= 2y >= N_0` and `Syr(N) >= 2y`, `N` is in `G` exactly when `Syr(N)` is, and
 `g_y(N) = g_y(Syr(N))`, `g*_y(N) = g*_y(Syr(N))` (Step 1 of the proof of Theorem 54). So for
@@ -3505,8 +3534,8 @@ and the right side tends to 0. So it is enough to bound `E_h[ 1_G min(g_y, M) ]`
 `y -> infinity`, uniformly in these `h`.
 
 (a) By Step 3 of the proof of Theorem 54, `min(g_y, M) >= min(c, M) - M 1[R]` and
-`E_h f >= (1 - 2^{2-h/4}) E^H f` for `f >= 0`; `P_h(R)` tends to 0. With Lemma 61 and Steps 5
-to 7 of that proof,
+`E_h f >= (1 - 2^{2-h/4}) E^H f` for `f >= 0`; by its Step 4 with (F1), `P_h(R)` tends to 0.
+With Lemma 61 and Steps 5 to 7 of that proof,
 
     E_h[ 1_G min(g_y, M) ]  >=  E^H[ 1_G min(c, M) ] - o(1)  =  d(G) E^H[ min(c, M) ] - o(1)  >=  d(G) ( 2 rho(r)/delta - eps_1(M) ) - o(1).
 
@@ -3526,8 +3555,18 @@ tends to `d(G cap D)`. By (F1), Lemma 61, (F2), (F3) and Step 3 of that proof,
 
 The first two terms are treated as in (a). `Syr^{n_0}(N) >= y` has a probability that tends
 to 0. `1[c* >= M] = min(c*, M) - min(c*, M - 1)`, so by (F1) and Lemma 61 for `c*`,
-`E_h[ 1_G 1[c* >= M] ] = d(G) P^H( c* >= M ) + o(1) <= d(G) (1 - p_1/2)^{M-1} + o(1)`. (For
-`M = 1`, where `M_2 = 0`, see the proof of Theorem 58 (b).) ∎
+`E_h[ 1_G 1[c* >= M] ] = d(G) P^H( c* >= M ) + o(1)`, and `P^H(c* >= M) <= (1 - p_1/2)^{M-1} + o(1)` by
+(F2), (F3) and Step 6, as in the proof of Theorem 58 (b). (For `M = 1`, where `M_2 = 0`, see
+the proof of Theorem 58 (b).)
+
+(d), (e) The first steps of (a) and of (b), before Lemma 61 is used, give
+
+    E^H[ 1_G min(c, M) ] - o(1)  <=  E_h[ 1_G min(g_y, M) ]  <=  E^H[ 1_G min(c, M) ] + M P_h(G cap D) + o(1),
+
+and the same for the set of all odd integers in the place of `G`, with `P_h(D)`. By Lemma 61,
+`E^H[ 1_G min(c, M) ] = d(G) E^H[ min(c, M) ] + o(1)`. This gives (e) after integration against
+`pi` as above; for (d) subtract `d(G)` times the inequalities for all odd integers. In both,
+`P_h(G cap D)` and `P_h(D)` tend to `d(G cap D)` and `d(D)`, uniformly in `h`. ∎
 
 **Corollary 63.** Assume (PE).
 
@@ -3542,7 +3581,8 @@ which `d(G) = 1 - d(D)`.
 
 (b) *The same per member.* If moreover `d(G) > 0`, the mean of `min(g_y(N), M)` over the
 members `N` of `G` is, in the limit, between `2 rho(r)/delta - eps_1(M)` and
-`2 rho(r)/delta`. These bounds do not depend on `G`.
+`2 rho(r)/delta`. These bounds do not depend on `G`. More precisely, by Theorem 62 (e),
+it is `m~_M(y) + o(1)` for every fixed `M`, where `m~_M(y)` does not depend on `G`.
 
 (c) *The roots of `G` in an octave.* Let `G` be invariant (`N_0 = 1`). Then the mean of
 `1_G g_y^odd` over the odd integers is the sum of `d(P(e))` over the odd `e` in `E(y) cap G`, and
@@ -3553,31 +3593,36 @@ members `N` of `G` is, in the limit, between `2 rho(r)/delta - eps_1(M)` and
 `sum_{i <= M} d(G cap G*_i(y))` is at most `d(G) 2/delta` for every `M` if and only if
 `d(G cap D) = 0`.
 
-*Proof.* (a) Theorem 62 (a) and (b); the three sets are invariant above a threshold, and
-the first and the third are disjoint from `D` (an orbit is bounded exactly when it ends
-in a cycle). (b) Divide by `d(G)`: the mean over the members of `G` below `x` is the mean
+*Proof.* (a) Theorem 62 (a) and (b). The three sets satisfy the hypothesis of
+Theorem 62 (every odd `N >= N_0` is in the set exactly when `Syr(N)` is, with `N_0 = 1`,
+`a + 1` and 1), and all three are disjoint from `D`: the first and the third because an
+orbit is bounded exactly when it ends in a cycle, the second because its members reach
+`a`, whose orbit is bounded. (b) Divide by `d(G)`: the mean over the members of `G` below `x` is the mean
 of `1_G min(g_y, M)` over the odd integers below `x`, divided by the proportion of `G`.
 (c) For an invariant `G` and an odd `e`, `1_G(N) 1[e on the orbit of N] = 1_G(e) 1[N in P(e)]`.
 The inequality is Theorem 62 (a) for the odd points: in the proofs of Theorem 54 and of
 Lemma 61 read every sum over `m` as the term `m = 0` only, and let `M -> infinity` at the
-end as in Theorem 54. (d) Theorem 62 (b) for `G*_i`, and (c) with `M -> infinity`. ∎
+end as in Theorem 54. (d) Theorem 62 (b) for `G*_i`, and Theorem 62 (c) with
+`M -> infinity`. ∎
 
 Remarks.
 
 * *What it says about two trees.* If there were a second cycle, the set `G_1` of the
   starts that reach 1 and the set `G_2` of the starts that end in the other cycle would
-  both be covered by (a) and (b): each member of either set has, in the mean and for
-  counts cut off at `M`, the same number of points in `[y, 2y)` in each residue class
-  modulo `3^{k_0}`, up to `eps_1(M)`. The same holds for the orbits through 5, which
-  exist, and, up to the unbounded orbits, for the orbits not through 5. So these counts
-  do not distinguish one tree from another, and they cannot show that a tree is small
-  or that it is large. In the language of Corollary 55 (a): the trees whose roots are
+  both be covered by (a) and (b), and if both had positive density, then by (b) and by
+  Theorem 62 (e) the mean count per member, cut off at `M` and in a residue class modulo
+  `3^{k_0}`, would be `m~_M(y) + o(1)` for both: the same number. The same holds for the
+  orbits through 5, which exist, if their density is positive (which is not proved), and,
+  up to the unbounded orbits, for the orbits not through 5. So these counts do not
+  distinguish one tree from another, and they cannot show that a tree is small or that
+  it is large. In the language of Corollary 55 (a): the trees whose roots are
   the odd members of the tree of 1 in `[y, 2y)` have densities that add up, in the lower
   limit, to at least `d_1/delta = 2.409 d_1`, by (c). In the other direction (a) bounds only
   the counts that are cut off at `M`.
 * *What it adds to Corollary 59.* There the octave law for cut-off counts was equivalent
   to `d(D) = 0`. By (a) and (d) the excess is carried by the unbounded orbits alone, set
-  by set: on the bounded orbits the law holds, with the factor `1 - d(D)`.
+  by set: on the bounded orbits the law holds, up to `eps_1(M)`, with the factor
+  `1 - d(D)`.
 * *Relation to the literature.* The idea of the proof of Proposition 60, to compare `N`
   with `N + c` and to average over the shift `c`, is that of Lemma 12.39 of Petojević and
   Tamura (arXiv:2611.39424v1), who use it to show that a `T`-invariant set has equal
@@ -3588,18 +3633,22 @@ Remarks.
   division of the octave law between invariant sets (Theorem 62, Corollary 63), which I
   did not find in that preprint or in Pratiher's. I have not searched beyond the papers
   listed in `notes/literature-2026.md`.
-* *What (PE) is used for.* Only for step (4) of Lemma 61. Without it, Proposition 60 still
-  holds, with a right side that is not known to be small. For a fixed `sigma`,
+* *What (PE) is used for.* Only for step (4) of Lemma 61. It is proved in
+  `notes/pair-chain.md` (Corollary 3), with no rate; Theorem 3 there adds the rate
+  `f_t(c) <= C_3 sqrt( (1 + log2(2 + |c|))/t )` with `C_3` not computed. For a fixed `sigma`,
   Corollary 39 already says that an invariant set has the density `d(G)` in every residue
   class modulo `2^sigma`. But the error term behind it (Theorem 38) is small only for
   moduli `3^k` with `k` of the order `log log x`, and Lemma 61 needs `sigma` of the order
   `sqrt(log x)`, because the first `6 sqrt(lambda)` steps of the orbit are those that bring
   it down to the octave.
-* *Not effective.* Lemma 61 needs `sigma = 4 n_0 < beta = ceil(h/4)`, which fails for
-  `lambda` below about 9000, and it needs `f_{beta-1}(c)` small for `c < 2^{sigma+1}`, while already
-  `f_t(1) sqrt(t)` is about 11 for `t` between 4096 and 65536 (`notes/pair-chain.md`). So at
-  every height that can be reached by computation the proof says nothing. The
-  measurement below is at such heights.
+* *Not effective.* Lemma 61 needs `sigma = 4 n_0 < beta = ceil(h/4)`, which fails for every
+  `h` of the range when `lambda < 9041` (and holds for every `h` from about `lambda = 9137`),
+  and it needs `f_{beta-1}(c)` small for `c < 2^{sigma+1}`, while already `f_t(1) sqrt(t)` is
+  about 11 for `t` between 4096 and 65536 (`notes/pair-chain.md`). With the rate of
+  Theorem 3 there and a constant of that size, the bound for `Phi` is about
+  `90 lambda^{-1/4}` (a reviewer's estimate), below 1 only for `lambda` above about
+  `6 * 10^7`. So at every height that can be reached by computation the proof says
+  nothing. The measurement below is at such heights.
 * *Measured* (`src/octave_share.py`, `10^6` random starts of 130 binary digits, `y = 2^45`,
   the count of all points). For the orbits through 5, 7, 17 and 85, which are a
   proportion `0.9376`, `0.1912`, `0.4607` and `0.0237` of the starts, the mean of
@@ -3616,8 +3665,10 @@ Remarks.
   `2^45` and the counts of all points and of the odd points (72 comparisons, not
   independent; for the count of all points cut off at 1 the two sides are equal, because
   every one of these orbits has a point in the octave), the largest difference is 2.1
-  standard errors. So no dependence between
-  the tree and the count is visible at these heights, at a resolution of about `0.001`.
+  standard errors. So no dependence between the tree and the count is visible at these
+  heights, at a resolution of about `0.001`. This is what Theorem 62 (d) predicts if
+  `d(D) = 0`; the bounds (a), (b) alone, with the slack `eps_1(M)`, which is above
+  `2/delta` for every `M <= 24`, would not predict it at these cut-offs.
 
 ## What this does and does not give
 
@@ -3669,12 +3720,16 @@ Remarks.
   the others. The opposite inequality is, for the counts cut off at `M`, the statement
   that the unbounded orbits have density zero (Corollary 59), and nothing here proves
   that.
-* Theorem 62 and Corollary 63 are conditional on the pair estimate (PE), and they are
-  not effective: the proof says nothing at any height that can be reached. They do not
-  bound any density. What they say is negative for one kind of approach: the mean
-  number of points in an octave, in any residue class modulo a power of 3 and cut off at
-  any `M`, is the same per member for every invariant set of bounded orbits, so no
-  statistic of this kind can tell the tree of 1 from another tree.
+* Theorem 62 and Corollary 63 use the pair estimate (PE), which is proved in
+  `notes/pair-chain.md`; they are not effective: the proof says nothing at any height
+  that can be reached. They do not bound any density. What they say is negative for one
+  kind of approach: in the limit, the mean number of points in an octave, in a residue
+  class modulo a power of 3 and cut off at any `M`, is the same per member for every
+  invariant set of bounded orbits that has positive density (Theorem 62 (e)), so no
+  statistic of this kind can tell the tree of 1 from another tree. `notes/pair-chain.md`
+  (Corollaries 4 and 6) has the same conclusion for windows of consecutive integers, and
+  the one positive form of it: density one would follow from a start that reaches 1 in
+  every run of a bounded number of consecutive integers.
 * Theorem 58 does not show that any orbit is bounded. It says that two open statements
   are one: the octave law for cut-off counts, and `d(D) = 0`. Corollary 59 (c) and (d)
   are about the orbits that are bounded, for almost all `N`, with rates that are not
@@ -4071,8 +4126,9 @@ Remarks.
   (blocks of `2^10` integers, all even `c < 16`); Proposition 60 as a statement on
   integers for the orbits through 5, 7 and 17 on 72 blocks and functions `psi` (the two
   sides are in a ratio of at most 0.10), with every pair that has met having the same
-  membership, and 111 pairs in a block at 0 that have met and differ, where the
-  hypothesis `X >= 2^beta N_0` fails; that the first `n_0` valuations with a sum below
+  membership, and 111 pairs in a block at 0 that have met within 400 ticks and differ
+  (18 that have met within `beta = 10` ticks), where the hypothesis `X >= 2^beta N_0`
+  fails; that the first `n_0` valuations with a sum below
   `sigma` are a function of `N` modulo `2^sigma` and each tuple takes `2^{sigma-|a|-1}` odd
   residues; `c(N) = c(a; N)` against the orbit, also with `y` on the orbit, the jump
   points, `Theta_k` and its bound, in exact arithmetic; that a pair with a jump point in
@@ -4085,9 +4141,31 @@ Remarks.
   without the offset `F_k`; `Theta_k <= 2^{s_{k-1}}/6`; the window without its lowest unit;
   `0.5^n` for the tail; `1/p_1` for `2/p_1`; a set made from the count in the place of the
   tree.
+  N27 does not test the assembly of Lemma 61 or the steps of Theorem 62 beyond a
+  covariance, and it takes `p_1 = 0.286` as a constant; the eleventh review tested the
+  assembly with a program of its own.
 * `src/octave_share.py`: the table of the remark "Measured" of that section.
-* Not reviewed by anyone but me: the whole section "The share of an invariant set in an
-  octave" with N27 (and, as said there, (PE) itself is not proved here), the comparison of the residue-class statements with the
+* N28 and N29 (in `src/check_handoff.py`) test the proof of (PE) and of its rate in
+  `notes/pair-chain.md`; they are described there.
+* An eleventh review (an independent reader) of the section "The share of an invariant
+  set in an octave": no error. It re-derived Proposition 60, Lemma 61 (every step and
+  every factor of 2 of the final display), Theorem 62 and Corollary 63, and tested them
+  with programs of its own: Proposition 60 on 650 blocks of real orbits with the left side
+  maximised over all `psi` (largest ratio of the two sides 0.096) and on the basins of the
+  three cycles of `3n - 1`; the whole assembly of Lemma 61 in exact arithmetic on 13
+  parameter sets; `p_1 = 0.2868`; the measured table from its own sample and by running
+  `src/octave_share.py` unchanged (digit for digit). It found a set that satisfies only the
+  weaker hypothesis of Lemma 53 and for which step (i) of Proposition 60 fails, so the
+  stronger hypothesis is needed. One gap (the remarks and summaries said more than
+  Theorem 62 stated; repaired by its (d) and (e), which the reviewer derived) and eleven
+  points of wording, all applied: the hypothesis named in the summaries, the
+  over-strong summaries, the stale citation "Theorem 61" in `src/octave_share.py`, the
+  opening status, the case `sigma = 1`, `X` need not be a multiple of `2^beta`, the
+  cross-references in the proof of Theorem 62, `x_{j_1+1} = H` in (5) of Lemma 61, the
+  effective threshold, the N27 entry, and stale sentences of the report.
+* Not reviewed by anyone but me: Theorem 62 (d), (e) in the form written here (the
+  reviewer proposed them; for `G*_i` they are not claimed), the proof of the rate in
+  `notes/pair-chain.md` (Lemmas 8 and 9, Theorem 3, Corollaries 4 to 6) and N29, the comparison of the residue-class statements with the
   literature in the remarks after Corollary 39 (the reviewers could not read that
   preprint), the checks N20 to N26, the measured profile and the first-moment remark
   added to "The levels of a tree" after its review, what was changed in the three
