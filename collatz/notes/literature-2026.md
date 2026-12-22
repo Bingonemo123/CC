@@ -138,7 +138,10 @@ d'irrationalité*, Progress in Math. 71 (1987), 155–164) in the form
 `|u_1 log 2 + u_2 log 3| >= H^{-13.3}`, `H = max(|u_1|, |u_2|)`. This is the measure of
 irrationality of `log2 3` used in Theorem 41 of `notes/window-mixing.md`. Rhin's paper
 itself was not read. A search summary says that the exponent 7.616 holds for all large
-`H`; that was not verified and is not used.
+`H`; another (December 2026) that arXiv:2607.14503 cites the linear independence measure
+`nu(1, log 2, log 3) <= 4.116201` as Theorem 1 of a 2018 paper abbreviated BLS18, with
+`mu(log 3) <= 5.116201` as a corollary. Neither was verified (arXiv is not reachable from
+here); they are used only in conditional remarks (`notes/window-mixing.md`, after D(13.3)).
 
 ## Claims of 2026 (summaries only, except where marked)
 

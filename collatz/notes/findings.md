@@ -540,8 +540,12 @@ For odd `k` prime to 3, `x -> x/2` or `(3x + 1)/2` on the positive rationals wit
 quoted from memory, studies its cycles). The `n`-step offset of `T_k` is `k` times that of
 `T`, so Tao's mixing modulo powers of 3 holds for `T_k` as it stands, and the density
 statements of `notes/window-mixing.md` should hold with the same proofs, since `+1` enters
-them only through the offset (not checked line by line); the pair chain and Mazur's
-theorems were not checked for `T_k`. Census of all `n <= 5 * 10^6` prime to `k`
+them only through the offset (not checked line by line). In the pair chain the `+1`
+enters the rules of Lemma 1 of `notes/pair-chain.md`: for `T_k` they hold with the terms
+of the new values of `g` that do not contain `g` multiplied by `k` (tested on `7 * 10^5`
+transitions for `k = -1, 1, 5, 7, 11, 13` by `src/check_pair_chain_k.py`), and the meeting state is `g = k` with `J = 1`; whether the
+estimates of that note carry over, with constants depending on `k`, and whether Mazur's
+theorems do, was not checked. Census of all `n <= 5 * 10^6` prime to `k`
 (`src/basins_3npk.c`), shares of the basins by the least member of their cycle:
 
 | `k` | cycles | shares | least `n` outside the basin of 1 |
@@ -559,8 +563,9 @@ basin of 1 is below `3k`. So on the positive
 half-line, with the same mixing, several trees of positive density are the common case; the
 integers (`k = 1`) differ from these maps only in the archimedean term `+1` against `+k`,
 that is, in what happens at heights of order `k`. An argument that is insensitive to the
-value of `k` (all of `notes/window-mixing.md`, Corollaries 4, 7 and 8 of
-`notes/pair-chain.md` read with `T_k`) cannot show that there is only one tree. What it can
+value of `k` (the arguments of `notes/window-mixing.md`, and those of
+`notes/pair-chain.md` if they carry over as the form of the chain suggests) cannot show that
+there is only one tree. What it can
 still aim at is the part of the conjecture that is expected for every `k`: that no orbit is
 unbounded, which by Corollary 59 of `notes/window-mixing.md` is the octave law, given
 Mazur's theorem. The rest, that there is no second cycle, is a Diophantine statement about

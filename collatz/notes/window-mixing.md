@@ -1475,6 +1475,20 @@ estimate should hold only for `H >= H_0`, D(13.3) still holds with some `c_0 > 0
 `j <= 2 * 10^6` by direct computation (check N19), so `c_0 = 2.1^{-13.3}` stands if
 `H_0 <= 3 * 10^6`.
 
+*Smaller `nu` from the literature (not verified, used only in remarks).* The exponents below
+depend on `nu` alone; `c_0` only has to exist, and a bound valid for large `j` with an
+ineffective threshold gives one, because `||j theta|| > 0` for every `j`. The linear
+independence measure `nu(1, log 2, log 3)` is the least number such that for every
+`nu' > nu(1, log 2, log 3)`, `|a + b log 2 + c log 3| >= H^{-nu'}` for all integer triples
+`(a, b, c) != 0` with `H = max(|a|, |b|, |c|)` large. The case `a = 0`, with `H <= 2.1 j` as
+above, gives D(nu') for every `nu' > nu(1, log 2, log 3)`. Search summaries give
+`nu(1, log 2, log 3) <= 7.616` (from Rhin's paper above) and `<= 4.116201` (cited as Theorem 1
+of a 2018 paper, abbreviated BLS18, in arXiv:2607.14503 of 2026); I read neither source.
+If the second bound holds, Theorem 41 holds with every `eta < 1/(2 * 4.116201 + 2) = 0.0977`
+and Theorem 43 with every `eta < 1/(2 * 4.116201) = 0.1214`, against `0.0349` and `0.0375`
+from D(13.3); with `7.616` they would be `0.0580` and `0.0656`. The statements and proofs
+below use D(13.3) only.
+
 **Lemma 40 (the density varies slowly with the scale).** Let `G` be an invariant set and
 `f(L) = d_G([0, 2^L))` for real `L`. There is an absolute `L_0` such that for `L >= L_0`
 
