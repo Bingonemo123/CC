@@ -300,7 +300,7 @@ Nothing here proves or disproves the Collatz conjecture.
 | `notes/findings.md` | results, with each statement marked exact, measured or heuristic |
 | `notes/window-mixing.md` | descent in every window, the normal law of the step count, densities of invariant sets, residue classes; from the 3-adic mixing of Tao's paper |
 | `notes/first-passage.md` | pointwise landing bound and descent to polylogarithmic height, with proofs |
-| `notes/plateau.md` | the plateau handoff (frozen blocks and budgets) compared with this repository; its examples and Section 6 rechecked |
+| `notes/plateau.md` | the plateau handoff (frozen blocks and budgets) compared with this repository; its examples and Section 6 rechecked; a backward sieve, and the visit exponent 0.9500 |
 | `notes/pair-chain.md` | the pair estimate: its floor, a full proof (following Petojević and Tamura) with and without a rate, and what it gives for windows, runs and two trees |
 | `notes/literature-2026.md` | the 2026 preprints: what was read, what is known from summaries only, and what follows |
 | `results/*.tsv` | tables produced by `src/summarize.py` |
@@ -317,7 +317,7 @@ Nothing here proves or disproves the Collatz conjecture.
 | `src/funnel.py` | where the starts of a short window land (Corollary 13) |
 | `src/coalesce.py` | distinct values of a window at each depth of descent, and the probability of a common value |
 | `src/constant_heuristic.py` | the heuristic for the constant of the meeting tail, with the octave law's residue classes (from the fourteenth review) |
-| `src/check_plateau.py` | the plateau handoff's worked examples, constants, parity-count range and stopping-time sieve |
+| `src/check_plateau.py` | the plateau handoff's worked examples, constants, parity-count range, stopping-time sieve, and the backward sieve on a least counterexample |
 | `src/first_passage_pairs.c` | how often two random starts have the same first odd point below `z` |
 | `src/subwindow.py` | how often two members of a sub-window reach its floor synchronously (Proposition 16) |
 | `src/floor.c` | the same for single windows up to `2^34` starts: common pair, common value, largest share |
