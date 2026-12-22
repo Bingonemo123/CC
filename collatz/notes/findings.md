@@ -192,14 +192,16 @@ in or near that range. Tables: `results/*.tsv`; scripts: `src/summarize.py`, `sr
 | `K` | band [0.49, 0.51] | band [0.4, 0.6] | band [0.25, 0.75] | P(window pure) |
 |---|---|---|---|---|
 | 64 | 0.023 | 0.306 | 0.745 | 0.003 |
-| 256 | 0.028 | 0.350 | — | 0.088 |
-| 1024 | 0.030 | 0.397 | — | 0.354 |
+| 256 | 0.028 | 0.350 | 0.873 | 0.088 |
+| 1024 | 0.030 | 0.397 | 0.993 | 0.354 |
 | 4096 | 0.034 | 0.425 | 1.053 | 0.628 |
 | 16384 | 0.033 | 0.462 | 1.137 | 0.806 |
+| 65536 | 0.034 | 0.465 | 1.169 | 0.902 |
 
-The product `sqrt(i) * E` does not decrease; it creeps upward. If the missing estimate held at
-these budgets, the column would fall like `1/(ln i)^2`, by a factor 4.6 between the first and
-last row.
+The product `sqrt(i) * E` does not decrease; it rises slowly and levels off. If the missing
+estimate held at these budgets, each column would fall like `1/(ln i)^2`, by a factor 5.9
+between the first and last row. For `L` = 16 and 256 the last entries of the middle column are
+0.497 and 0.406.
 
 The supremum over all budgets is within a few percent of the median value.
 
@@ -214,17 +216,20 @@ average halves; `Delta_star` the `S - R` at which it falls below `E(R, R+2) / (l
 | 1024 | 169 | 3.9 | 15.2 |
 | 4096 | 338 | 4.4 | 15.5 |
 | 16384 | 678 | 4.7 | 15.9 |
+| 65536 | 1353 | 4.8 | 22.4 |
+
+(`S - R` was sampled at powers of two, so the last column is interpolated coarsely.)
 
 Raising the new budget by any bounded amount changes nothing (`E(R, R+4)/E(R, R) > 0.99` from
-`K` = 4096 on). The shortfall disappears only when `S - R` exceeds about `16 sqrt(K)`, three
-standard deviations of `r`.
+`K` = 4096 on). The shortfall disappears only when `S - R` exceeds 16 to 22 times `sqrt(K)`,
+three to four standard deviations of `r`.
 
 The reason is visible window by window. A window in the band is split between two lineages
 (groups of members that have met) with odd-step counts `r_low < r_high`; it is in the band
 exactly for `R` in `[r_low, r_high)`, and the demand is met exactly when `S >= r_high - 1`. For
 two trajectories that have not met, `v ~ 3^J u`, and the one ahead by `J` odd steps needs about
 `4.82 |J|` more of them, so `r_high - r_low ~ 4.82 |J|` with `|J|` of order `sqrt(ticks)`. The
-measured mean gap is `8.9 sqrt(K)` at `K` = 16384.
+measured mean gap is `8.9 sqrt(K)` at `K` = 16384 and `9.1 sqrt(K)` at `K` = 65536.
 
 ### 3.3 Dependence on the budget: the band average is the density of `r`
 
@@ -237,6 +242,9 @@ from the mean):
 | `E / rho` | 4.5 | 4.3 | 4.4 | 4.3 | 4.2 | 3.7 | 4.0 |
 | late fraction `P(r > R)` | 0.989 | 0.894 | 0.597 | 0.400 | 0.106 | 0.013 | 0.0007 |
 | `sqrt(i) * E` | 0.039 | 0.211 | 0.449 | 0.440 | 0.203 | 0.034 | 0.0028 |
+
+At `K` = 65536 the ratio is between 4.0 and 4.6 for `|z| < 2.5` (fewer windows, noisier
+tails). For the thin band [0.49, 0.51] it is about 0.3.
 
 **Measured law.** `E_i(R, R+2) ~ kappa * P(r = R)` with `kappa ~ 4.3` across six standard
 deviations, hence `sum over R of E_i(R, R+2) ~ kappa`: summed over all budgets the band average
@@ -265,6 +273,7 @@ infinite. `sqrt(i) * E` for the basin of 1 (`E+`) and for its complement (`E-`),
 | 1024 | 0.227 | 0.214 | 0.533 |
 | 4096 | 0.230 | 0.212 | 0.748 |
 | 16384 | 0.233 | 0.234 | 0.871 |
+| 65536 | 0.239 | 0.263 | 0.934 |
 
 Both signs sit at `0.23 / sqrt(i)` and do not decay. The pair chain, the identities of
 Sections 1 and 5 (with `3n + 2` replaced by `3n + 1`, and so on) and the rotation by `log2 3`
@@ -272,12 +281,20 @@ have exact analogues there, and every tree has positive density (measured). Amon
 the route the missing estimate is the one that visibly fails, and one must fail, because the
 conclusion does.
 
+The failure belongs to the tree, not to the map. Relabel the same mirror windows by descent: a
+start is a hit at budget `R` when it has reached *some* cycle within `R` odd steps
+(`src/neg_descent.py`). Then `sqrt(i) * E(R, R+2)` at the median budget is 0.408 at `K` = 1024
+and 0.427 at `K` = 4096, against 0.397 and 0.425 for `3n + 1`; it falls with the budget
+quantile and vanishes for large response exactly as in §3.2 and §3.3. With descent labels the
+two half-lines cannot be told apart; with tree labels the mirror map has a permanent band
+average.
+
 ---
 
 ## 4. Reading of the measurements
 
-**4.1 The estimate is a statement about where the budget sits.** By §3.3 the inequality
-`E_i <= M / (sqrt(i) (ln i)^2)` holds along a budget sequence exactly when
+**4.1 The estimate is a statement about where the budget sits.** If the law of §3.3 persists,
+the inequality `E_i <= M / (sqrt(i) (ln i)^2)` holds along a budget sequence exactly when
 `P(r = R_i) <~ 1 / (sqrt(i) (ln i)^2)`. The density of `r` peaks at `0.107 / sqrt(i)`, so `R_i`
 must lie about `2 sqrt(ln ln i)` standard deviations from the median. Below the median this
 leaves a hit fraction of order `(ln i)^-2`, which the seed requirement `1/sqrt(ln(i+16))`
@@ -300,9 +317,16 @@ both half-lines, and the pair chain of §2.2 does not see the sign of `u` at all
 becomes `-h`). So a proof of the estimate that used only the pair estimate, the identities, the
 choice of windows and bands, and equidistribution of parities would apply verbatim to the
 negative half-line with true fates, where the estimate is false (§3.5). The half-lines differ
-only in what the small numbers do (one cycle through 1 against three through −1, −5, −17), and
-that information can enter an argument only through a base case that is then carried upward
-through every scale.
+only in what the small numbers do (one cycle through 1 against three through −1, −5, −17).
+
+The scope of this test should be stated carefully. It rules out any proof that would work for
+an arbitrary union of trees with a seed, and the route as described in the handoff is of that
+kind: the seed requirement is met by the tree of 1 in the mirror map (density 0.326), and
+nothing else in Sections 4 to 6 refers to small numbers. It does not rule out a proof that
+uses the one fact the mirror tree lacks: on the positive side **every** start below the
+verified bound is a hit. With that fact "hit" means "the trajectory has come down below the
+bound", "late" becomes a statement about descent times, and both half-lines behave alike. That
+is the setting of Terras, Korec and Tao, and its obstacle is the one in §5.
 
 **4.4 Why the gap is exactly `(ln i)^2`.** Write a start as `n = 2^t a + b`. The first `t`
 ticks depend on `b` alone and send the class of `b` affinely onto a class modulo `3^o`:
