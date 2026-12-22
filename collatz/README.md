@@ -172,7 +172,11 @@ and `notes/literature-2026.md`.** In short:
   positive lower density (read here; its elementary part checked, its analytic input
   from an earlier paper of his, read, not every estimate checked), the conjecture would follow from such bounded
   gaps. The handoff's Section 3 has a start that reaches 1 in every
-  interval `[A, 4A/3)`; nothing here closes the distance between `x/3` and `sqrt(log x)`.
+  interval `[A, 4A/3)`. With Mazur's positive density of the tree of 1 and the rate of
+  Theorem 43 of `notes/window-mixing.md`, every interval `[X, X + X (log X)^{-0.0375})`
+  contains one for large `X`, and if some integer does not reach 1, also one that does not
+  (`notes/pair-chain.md`, Corollary 8). Nothing here closes the distance between
+  `x (log x)^{-0.0375}` and `sqrt(log x)`.
   These statements hold for every closed set, also for the map `3n - 1`, which has three
   known cycles, so they say how two trees would have to lie, not that there is only one.
 * **The descent theorem for full blocks is not new.** A search in December 2026 found it in a 2026 preprint with the

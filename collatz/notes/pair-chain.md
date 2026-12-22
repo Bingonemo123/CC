@@ -633,6 +633,7 @@ Remarks.
   The windows in which both are present in proportions above `eps` are a proportion
   `O( sqrt(log W/log x)/eps )` of all windows (by the statement of Corollary 4 for `G` and
   its complement, since `p' <= 1 - p`; the statement for two sets alone gives `eps^{-2}`).
+  With `W = x^{eps'}` the same bound is about `C_3 sqrt(eps')/eps` (Corollary 8, second remark).
 * *What a block plan needs.* The handoff's Section 3 has a start that reaches 1 in every
   interval `[A, 4A/3)`. By (d), what would be enough for density one is such a start in
   every block of `W` consecutive integers, with `W` bounded or `W = o( sqrt(log x/log log x) )`
@@ -712,6 +713,66 @@ Remarks.
   share 2/3 of the other two basins; the proportion of the `n` for which `n` and `n + 1` lie
   in different basins is 0.33, 0.22, 0.13, 0.08. So the second case is not absurd in
   itself, and an argument that holds for both maps cannot exclude it.
+
+## Corollary 8 (both trees in every window of relative length `(log x)^{-0.0375}`)
+
+Assume the Diophantine condition D(nu) of `notes/window-mixing.md` (by Rhin's estimate, as
+quoted there, it holds with `nu = 13.3`), and let `0 < eta < 1/(2 nu)` (`1/(2 nu) = 0.0375...`).
+
+(a) Let `G` be an invariant set of odd integers (`N` in `G` exactly when `Syr(N)` is) with
+`d(G) > 0`. Then there is `X_0` such that for every real `X >= X_0` the interval
+`[X, X + X (log X)^{-eta})` contains a member of `G`.
+
+(b) Given Mazur's theorem on convergence in logarithmic time (the starts that reach 1 have
+positive lower density), every interval `[X, X + X (log X)^{-eta})` with `X >= X_0` contains
+an odd start that reaches 1.
+
+(c) Given also Mazur's theorem on predecessor sets: either every positive integer reaches 1,
+or for every `X >= X_0` the interval `[X, X + X (log X)^{-eta})` contains an odd start that
+reaches 1 and an odd start that does not.
+
+*Proof.* (a) Choose `eta'` with `eta < eta' < 1/(2 nu)`. By Theorem 43 of
+`notes/window-mixing.md`, `|d_G([0, 2^B)) - d(G)| <= C B^{-eta'}` for real `B >= B_0`; with
+`x = 2^B` and the number of odd integers in `[0, x)` between `(x - 1)/2` and `(x + 1)/2`, this
+gives `|#(G ∩ [0, x)) - d(G) x/2| <= C' x (log x)^{-eta'}` for large `x`. Let `H = X (log X)^{-eta}`.
+Then `#(G ∩ [X, X + H)) >= d(G) H/2 - 2 C' (X + H) (log X)^{-eta'}`, which is positive for
+large `X` because `eta < eta'` and `H <= X`. (b) The odd starts that reach 1 form an invariant
+set `G_1`. A start `2^j m` with `m` odd reaches 1 exactly when `m` does, so the density of
+all starts that reach 1 is `d(G_1) (1/2)(1 + 1/2 + 1/4 + ...) = d(G_1)`, and it is positive
+by Mazur's theorem. Apply (a). (c) If some integer does not reach 1, the odd integers that
+do not reach 1 form an invariant set, and it has positive lower density by Mazur's
+predecessor theorem (its orbit has a point `e` prime to 3, and every start that reaches `e`
+is in it; see Corollary 7). Apply (a) to `G_1` and to that set. ∎
+
+Remarks.
+
+* *Against the handoff.* The handoff's Section 3 has a start that reaches 1 in every
+  `[A, 4A/3)`, for every `A`, by an explicit construction. (b) replaces the relative length
+  `1/3` by `(log X)^{-0.0375}`, for large `X` only and with a threshold that is not computed.
+  What Corollary 6 (d) needs is a start that reaches 1 in every window of length
+  `o( sqrt(log X/log log X) )`. Between `X (log X)^{-0.0375}` and `sqrt(log X)` nothing is
+  proved here.
+* *What a second tree would look like.* If a positive integer does not reach 1, then at
+  every large height `x` the starts that reach 1 and those that do not are both present in
+  every window of length `x (log x)^{-0.0375}` ((c)); outside a proportion
+  `O( sqrt(eps')/eps )` of the windows of length `x^{eps'}`, each of the two kinds fills more
+  than `1 - eps` of the window (Corollary 4 with `W = x^{eps'}`: `max_{c < W} f_t(c)` is at most
+  `C_3 sqrt( (1 + log2(1 + W))/t )`, about `C_3 sqrt(eps')` for a block of `2^t` integers at the
+  height `x = 2^{t+1}`); and each forms runs of `c sqrt(log x/log log x)` consecutive integers
+  starting at a positive proportion of the integers (Corollary 7). So the two would
+  alternate in stretches of length between about `x^{eps'}` and `x (log x)^{-0.0375}`. For
+  `3n - 1` this is what the three basins do, as far as can be measured; nothing here shows
+  that it cannot happen for `3n + 1`.
+* *The exponent.* `1/(2 nu)` is the limit of the argument of Theorem 43 (remark after
+  Theorem 41 of `notes/window-mixing.md`); if `log2 3` has every irrationality exponent
+  above 2, the exponent becomes every number below `1/2`, and `(log x)^{-1/2}` is the limit
+  of such arguments. An exponent above that would need a bound for the density of `G` in
+  windows that is not derived from the density of `G` in `[0, x)`.
+* *Literature.* The question of Petojević and Tamura (their Problem 14.6) on
+  `sup_{1/Lambda <= lambda <= Lambda} |F(lambda x)/(lambda x) - F(x)/x|` is of this kind;
+  Theorem 43 bounds it by `O( (log x)^{-eta} )` for fixed `Lambda`, which is a bound, not the
+  sharp one they ask for. I have not found (a) to (c) stated in the papers of
+  `notes/literature-2026.md`.
 
 ## What the simulation adds
 

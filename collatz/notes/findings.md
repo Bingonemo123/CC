@@ -182,7 +182,10 @@ it to windows. Given those three statements it proves:
   analytic input from an earlier paper, also read, with its counting steps and arithmetic
   checked but not every estimate), bounded gaps between
   the starts that reach 1 would give the conjecture. The handoff's Section 3 gives one
-  such start in every `[A, 4A/3)`. All of this holds for every closed set, and for
+  such start in every `[A, 4A/3)`; with Mazur's positive density of the tree of 1 and the
+  rate of Theorem 43 of `notes/window-mixing.md` there is one in every
+  `[X, X + X (log X)^{-0.0375})` for large `X`, and if some integer does not reach 1, also one
+  that does not (Corollary 8 of `notes/pair-chain.md`). All of this holds for every closed set, and for
   `3n - 1` too, so it says how two trees would lie, not that there is one.
 
 None of this bounds `d_1` from below. (Mazur's preprint on convergence in logarithmic time, read
