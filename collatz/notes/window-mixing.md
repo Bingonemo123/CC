@@ -4272,6 +4272,16 @@ Remarks.
   power `z^{-1+eps}` with `eps` above about 0.02 would have shown over the eight octaves from
   `2^17` to `2^25`.
 
+  A related quantity is the probability that the two orbits have the same first odd point
+  below `z` (`src/first_passage_pairs.c`, `2 * 10^8` pairs). By Theorem 64 it is at most
+  `C_A (log z)^{-A}`. Measured, `z` times it is 5.6 to 6.1 for `z` from `2^6` to `2^17`, and 6.0
+  to 6.4 from `2^17` to `2^22`, where 306 pairs remain. This is the Syracuse form of the second
+  moment of `notes/first-passage.md`, whose normalized value 3.03 for the map `T` corresponds
+  to `6.06/z`. That note names a bound `O(1/z)` for it as the input that would give its descent
+  theorem a power rate. It differs from `P(c >= z)`:
+  * a pair with the same first passage may meet at that point, below `z`;
+  * a pair may meet above `z` after one orbit has been below it.
+
   The mean number of common points in an octave, `y sum_{a in [y, 2y)} d(P(a))^2`, can be
   measured pair by pair through Lemma 68 (c), and split by where `c` lies:
 

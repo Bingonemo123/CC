@@ -202,6 +202,8 @@ and `notes/literature-2026.md`.** In short:
     (`src/meet_pairs.c`, `src/pred_split.c`):
     * 45% of the pairs meet at 5, 12% at 1 and 10% at 11;
     * the probability of meeting at height `z` or above is about `11/z` from `2^17` to `2^25`;
+    * the probability of the same first passage below `z` is about `6/z` from `2^6` to `2^22`;
+      `notes/first-passage.md` names a bound of this kind as the input for a power rate;
     * the excess of `y sum d(P(a))^2` comes from pairs that meet below the octave and whose
       common orbit then climbs into it.
 
