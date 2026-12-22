@@ -2075,7 +2075,7 @@ Remarks.
   reciprocals over a level neither grows nor dies out unless the density is 0: this is
   the reciprocal layer mass that the handoff lists among its secondary quantities, and
   its limit is now tied to the density. If the positive lower density of
-  Mazur's preprint (read here: its elementary part checked, its analytic input taken from an earlier paper of his that was not read; not refereed) holds, then `d(P(e)) > 0` for every `e`
+  Mazur's preprint (read here: its elementary part checked, its analytic input from an earlier paper of his whose proof was read here, with the counting steps and the arithmetic checked but not every estimate; not refereed) holds, then `d(P(e)) > 0` for every `e`
   prime to 3, and every such `W_j(e)` has a positive limit.
 * *No rate without knowing the tree.* The bounds are in terms of `N_j`, the least number
   that needs at least `j` steps. For `a = 1` and the `j` up to several hundred this is
@@ -3262,7 +3262,7 @@ Remarks.
   orbit is unbounded, and let `e` be an odd number on it; `e = Syr(N)` for some `N`, so `e`
   is not divisible by 3. Every orbit through `e` is unbounded, so `D` contains `P(e)`, and
   `d(D) >= d(P(e))`. If the positive lower density of
-  Mazur's preprint (read here: its elementary part checked, its analytic input taken from an earlier paper of his that was not read; not refereed) holds for every `e` prime to 3, then `d(P(e)) > 0`. So under
+  Mazur's preprint (read here: its elementary part checked, its analytic input from an earlier paper of his whose proof was read here, with the counting steps and the arithmetic checked but not every estimate; not refereed) holds for every `e` prime to 3, then `d(P(e)) > 0`. So under
   that result `d(D) = 0` holds exactly when no orbit is unbounded; Corollary 59 (a) then
   says that the octave law for cut-off counts is equivalent to the absence of unbounded
   orbits, and (b) that the conjecture of Pratiher implies it. Without that result the

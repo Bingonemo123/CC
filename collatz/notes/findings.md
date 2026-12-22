@@ -179,14 +179,16 @@ it to windows. Given those three statements it proves:
   positive density has runs of that length, and if every run of a bounded number of
   consecutive integers contains a start that reaches 1, almost every integer reaches 1.
   With Mazur's theorem on predecessor sets (read; its elementary part checked, its
-  analytic input from an earlier paper not read), bounded gaps between
+  analytic input from an earlier paper, also read, with its counting steps and arithmetic
+  checked but not every estimate), bounded gaps between
   the starts that reach 1 would give the conjecture. The handoff's Section 3 gives one
   such start in every `[A, 4A/3)`. All of this holds for every closed set, and for
   `3n - 1` too, so it says how two trees would lie, not that there is one.
 
 None of this bounds `d_1` from below. (Mazur's preprint on convergence in logarithmic time, read
-in part and not checked here, states an explicit positive lower density of the tree of 1;
-with Theorem 32, `d_1` would then exist and be positive. See `notes/literature-2026.md`.) The proofs have been reviewed independently, part by
+here with its counting steps and arithmetic checked but not every estimate, and with a Lean
+formalization that was not compiled here, states an explicit positive lower density of
+the tree of 1; with Theorem 32, `d_1` would then exist and be positive. See `notes/literature-2026.md`.) The proofs have been reviewed independently, part by
 part; the status of each review is at the end of that note (all items have been reviewed;
 the last one, the share of an invariant set, in an eleventh review that found no error
 and one gap between the results and their summaries, which is repaired). The pair

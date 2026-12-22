@@ -212,8 +212,8 @@ itself was not read. A search summary says that the exponent 7.616 holds for all
   `2/3 <= (8/9) 3^m U + 44 R C_*/m^2` and the choice `m = 132 R C_* + 1`, and the constant
   `c_a = 3/(256 R 3^m)`. I found no error. Proposition 3.1 is not proved in this paper
   (its Appendix A says which estimates of the preceding paper give it); that paper is
-  listed next, and its Sections 3 to 7, from which Proposition 3.1 is taken, were not read
-  here. So the theorem rests on them. The constants are not
+  listed next; its Sections 3 to 7, from which Proposition 3.1 is taken, were read, with
+  the checks listed there. So the theorem rests on them. The constants are not
   effective (the seed `R` is existential). The paper states that the main theorem and
   the corollary have a Lean 4 formalization with only the standard axioms, and that the
   exposition and Proposition 3.1 as a combined statement are not themselves formally
@@ -247,8 +247,8 @@ itself was not read. A search summary says that the exponent 7.616 holds for all
   profile whose size is the density of the predecessor set.
 - L. Mazur, *Explicit positive-density Collatz convergence in logarithmic time*, v2.1 of
   6 September 2026 ([ProofAtlas](https://www.proofatlas.ai/formalizations/positive-density-log-time-collatz/);
-  announcement [X](https://x.com/LechMazur/status/2096464472973975782)). **Read in part**
-  (Sections 1, 2 and 8; the construction of Sections 3 to 7 was not read). Theorem 1.1:
+  announcement [X](https://x.com/LechMazur/status/2096464472973975782)). **Read** (all
+  sections; what was checked is listed below). Theorem 1.1:
   with an explicit rational `c > 0` and an explicit integer `X_0`, for every `X >= X_0` at
   least `cX` integers `n < X` reach 1 within `10.46 ln n` steps of `n -> n/2, 3n + 1`. So the
   tree of 1 has positive lower density, and by Theorem 32 of `notes/window-mixing.md` its
@@ -264,8 +264,39 @@ itself was not read. A search summary says that the exponent 7.616 holds for all
   exponent 6409 only, the argument would have to be redone). It does not revive the hope
   of using the verification below `2^71`: the error term of that proof is of order 1 at
   every height that can be verified, whatever the constants (section "Invariant sets"
-  there), and the constant here is astronomically large in addition. I have not checked
-  any of this paper's proofs or its Lean code. A separate item (*Explicit
+  there), and the constant here is astronomically large in addition.
+  *The proof (Sections 2 to 7).* A weighted family of inverse Syracuse histories ending at
+  a seed `M` with `Syr(M) = 1`, built from words that cross a barrier at prescribed scales
+  `b_{j+1} = b_j + floor(b_j/100)`; each history is paired with the mod-`3^k` density `rho_k`
+  at its endpoint. (i) Proposition 3.1: the paired sums `Z_n(M)` change by a summable
+  amount `E_n`, uniformly in `M`; this uses the mixing (2.3) and a bound for how many
+  histories share a residue class (3.9). (ii) Proposition 4.2: the mean of `Z_N` over the
+  units modulo `3^q` is `prod p_j >= p > 0`, so some unit class has `Z_N >= 2p/3`, and
+  `(4^j - 1)/3` runs through every class (lifting the exponent); so one seed has a positive
+  limit. (iii) Propositions 5.2 and 5.3: a last word brings the sources into `[X, 32X)` for
+  every large `X`, and the weight `rho` is removed at the cost of the factor `3^m`, by
+  mixing with the exponent 2 and the permutation `x -> 4^j x + (4^j - 1)/3` of the classes.
+  (iv) Lemma 6.1: a source's orbit meets `M` only once, so each source carries one history,
+  of weight at most `M/x`; hence the number of sources is at least `X U/M`. (v) Section 7:
+  every counted source reaches 1 within `10.46 ln x` steps. *Checked here:* the plan, (ii),
+  (iv), the reduction formula in (iii), Lemma 6.2 and Proposition 6.3 (the assembly), and
+  the exact inequalities (7.2), (7.8) and (7.9) in 60-digit arithmetic ((7.9) holds with
+  the margin `0.0002`). The PDF text loses superscripts: `b_0 >= 32^5` and `b_0 = 512^5`.
+  *Not checked:* the estimates (3.6) to (3.11) in detail, the uniformity in Proposition
+  5.2, and Section 8.1, whose explicit mixing constant is proved only in the Lean
+  development. *What it rests on.* For the qualitative statement (positive lower density
+  with constants that are not computed) the only outside input is Tao's Proposition 1.14,
+  which is published; with that, the qualitative statement rests on Sections 2 to 7.
+  *The Lean development.* The source package (v2.1) has 389 Lean files and Mathlib (with the packages Mathlib uses) as its
+  only dependency besides the standard Lean libraries. Its top-level file defines the
+  ordinary map `n/2`, `3n + 1`, counts the `n < X` with `0 < n` and some `k <= C ln n` with
+  `step^k(n) = 1`, and states `densityConstant * X <= count` for `X >= cutoff`, with
+  `densityConstant > 0` proved: this is Theorem 1.1. The sources contain no `sorry`, no
+  `admit`, no `axiom` declaration and no `native_decide`; compile-time code with effects
+  occurs only in the verification files (one writes a JSON file). The authors' log states
+  that the four public theorems use only `propext`, `Classical.choice` and `Quot.sound`. I
+  have not compiled it; that is the check that would make the statement certain (it
+  needs Mathlib built from source here, a few hours). A separate item (*Explicit
   positive lower density for the Collatz conjecture*,
   [Hexagon 2610.00249](https://hexagonmath.org/2610.00249v1)) is summarized as giving a
   count `floor(N / 2^(2^(2^163)))`.
@@ -299,7 +330,7 @@ predecessor bound with exponent 0.90 (ProofAtlas).
 | existence of the density of the tree of 1 | Theorem 32 of `notes/window-mixing.md` | Leen, as quoted by Petojević and Tamura (not read) |
 | a rate for the convergence to the density of an invariant set | `C (log x)^{-1/28.6}`, uniform in the set: Theorem 41 of `notes/window-mixing.md`; in Theorems 43 and 44 there, the exponent 0.0375, and `C_m (log x)^{-m/2}` for the proportion averaged `m` times over a binary digit | asked for in Problem 14.6 of Petojević and Tamura (read); no rate found in what was read |
 | equal shares of an invariant set in residue classes | modulo `3^k` with the rate `(log x)^{-A}`: Theorem 38 of `notes/window-mixing.md` | all moduli up to `x^kappa`, rate `(log x)^{-1/2}`: Petojević and Tamura, Theorem 12.40 (read); a better rate is their open Problem 14.6 |
-| positive density of the tree of 1 | not reachable here: every bound is void at `2^71` | Mazur, *Explicit positive-density convergence in logarithmic time* (read in part, proofs not checked; explicit tower-size constants, Lean formalization) |
+| positive density of the tree of 1 | not reachable here: every bound is void at `2^71` | Mazur, *Explicit positive-density convergence in logarithmic time* (read; counting steps and arithmetic checked, not every estimate; explicit tower-size constants; Lean formalization, not compiled here) |
 | density one for the tree of 1 | open | by Mazur's corollary it would be equivalent to the conjecture |
 
 Three consequences.
@@ -315,9 +346,9 @@ Three consequences.
    (`src/descent_bound2.py`): the elementary method has content down to about `2^500` for
    1000-bit starts and `2^560` for 10000-bit starts, and never near `2^71`.
 3. **Papers still to read**: Shaik's (to compare its transport lemma with Lemma 7 and
-   Corollary 2 here), Sections 3 to 7 of Mazur's paper with the explicit positive density
-   of the tree of 1 (Proposition 3.1 of his predecessor paper, read above, rests on them),
-   the Lean development, the preprint of Luo, Kolpakov and al-Jammas (its abstract
+   Corollary 2 here), the estimates (3.6) to (3.11) of Mazur's paper with the explicit
+   positive density of the tree of 1 in full detail, a compiled check of its Lean
+   development, the preprint of Luo, Kolpakov and al-Jammas (its abstract
    describes the route of `notes/window-mixing.md`: ternary mixing transferred to
    integers in long intervals), and Leen's two preprints. They are not on arXiv and not
    reachable from this environment; placing the PDFs in the repository would let a later
