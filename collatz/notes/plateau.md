@@ -30,7 +30,8 @@ count of starts that reach 1 within `R` odd steps must grow when `R` is raised.
     enough odd ticks;
   * `2^t <= L <= b`, so that the block holds whole groups of words.
 
-  Together they need `b < m^{log 4 / log 3} = m^{1.262}`, Korec's exponent. Beyond that height
+  Together they need `b < m^{log 4 / log 3} = m^{1.262}`, the reciprocal of Korec's exponent
+  `log 3/log 4`. Beyond that height
   the count gives nothing. For a block made of windows of length `2^h`, Theorem 22 of
   `notes/window-mixing.md`, which rests on Tao's estimate, is the strong form of this count.
   * Take `2^B (1 + b/2^h) <= m`.
@@ -112,12 +113,14 @@ statements then bound the set `E` of starts that never reach 1.
   theorem applies to numbers not divisible by 3, so `E` has lower density at least some
   `c_n > 0`. In the handoff's language, every long
   enough block has a share of at least about `c_n` of permanently missing starts.
-* From above, Theorem 22 with `X = 0` and `2^B = n/2`, or Corollary 65 for the tree of `n`:
-  the share of `E` in `[1, 2^h)` is at most `C_A (log2 n - 1)^{-A}`.
+* From above, Theorem 22 with `X = 0` and `2^B = n/2`: no member of `E` ever goes below `n`, so
+  the share of `E` in `[1, 2^h)` is at most `C_A (log2 n - 1)^{-A}`. Corollary 65 gives a bound
+  of the same kind for the tree of `n` alone.
 
 The two are compatible as soon as `c_n <= C_A (log2 n - 1)^{-A}`. Nothing known prevents
-that. The density of a typical tree at `a` is about `7/a` (Corollary 69 and the measurements
-before it in `notes/window-mixing.md`), far below any power of `1/log a`. A contradiction
+that. On average over the odd `a`, the density of the tree of `a` is about `6.95/a` (the mean
+`phi_odd` in the section "Where two independent orbits meet" of `notes/window-mixing.md`, from
+the octave law), far below any power of `1/log a`. A contradiction
 along this line would need a lower bound for the density of the tree of the least
 counterexample of order `(log n)^{-A}`. That is a statement about one tree, and it fails for
 typical trees.
@@ -126,7 +129,7 @@ typical trees.
 
 The new element is §5's use of the positions of the missing starts. While the missing starts
 are many and known, it is a sharper finite test. For a single missing start it is the
-least-counterexample problem, which carries no information beyond its own orbit. Neither
+least-counterexample problem, where the only information is that start's own orbit. Neither
 Tao's estimate nor any density statement in this repository says anything about one orbit.
 So §5 does not open a route that the density results here could feed.
 
