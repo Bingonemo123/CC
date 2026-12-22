@@ -105,12 +105,22 @@ Further consequences are in the later sections.
   contains `a` (Corollary 65). The points with `d(P(a)) >= c` lie on the orbits of finitely
   many numbers; given Mazur's theorem, `d(P(a))` is small exactly when `m(a)` is large, and
   `d(P(a)) -> 0` is equivalent to the absence of unbounded orbits (Corollary 66). Measured at
-  `2^20`, `2^24` and `2^28`: the largest `d(P(a))` of an octave `[y, 2y)` is about
-  `2.3 y^{-1/2}`, on the orbits of path records, as the model of Lagarias and Weiss predicts,
+  `2^20`, `2^24` and `2^28`: the largest `d(P(a))` of an octave `[y, 2y)` is between
+  `2.2 y^{-1/2}` and `2.7 y^{-1/2}`, on the orbits of path records, as the model of Lagarias and Weiss predicts,
   and in the mean over each class of `a/m(a)` the trees follow the octave law. From below,
   the trees are not flat at the scale of single points: `y sum d(P(a))^2` and
-  `y max d(P(a))` over the odd `a` of `[y, 2y)` tend to infinity (Corollary 67, from Theorem 54
-  and the fact that the limit density of Tao's random variable is not square integrable).
+  `y max d(P(a))` over the odd `a` of `[y, 2y)` tend to infinity (Corollary 67: from Theorem 54,
+  with the class of `-1` for the maximum, and the non-square-integrability of the limit density
+  of Tao's random variable for the sum of squares).
+* Where the orbits of two independent random starts meet: at `a`, not on a cycle, with
+  the pair density `d(P(a))^2 - sum_{Syr(p) = a} d(P(p))^2` (Lemma 68). The proof uses
+  `d(P(a)) = sum_p d(P(p))`, a case of countable additivity that Theorem 64 supplies. Given
+  Mazur's theorem, the conjecture is equivalent to "two random orbits meet with pair
+  density 1" (Corollary 69). Up to the verification bound, the pairs of the tree of 1 that
+  meet at height `z` or above have the pair density
+  `sum_{p >= z > Syr(p)} d(P(p))^2 - sum_{1 < a < z <= Syr(a)} d(P(a))^2`. Measured, that is
+  about `11/z` from `z = 2^17` to `2^25`, and the mean number of common points in an octave
+  grows because pairs meet below it and their common orbit climbs into it.
 * An invariant set has the same density in every residue class modulo `3^k`, up to
   `C_A D_0^k (log x)^{-A}` for every `A` (Theorem 38). That the shares are equal is known
   for all moduli, with the rate `(log x)^{-1/2}` (Petojević and Tamura); the rate is what
@@ -159,8 +169,17 @@ tree" (Theorem 64, Corollaries 65 and 66) has had a twelfth review: no error and
 proof. It found that part of Corollary 66 (that `d(D) = 0` gives `d(P(a)) -> 0`, and the
 exclusion of a trunk) already follows from Theorem 58, so that the section's first sentence
 ("nothing above gives an upper bound for a single tree") was false; and eleven points of
-wording, notation and measurement. All are applied; the section now says what is new. Corollary 67 was added after
-that review and is checked by me only.
+wording, notation and measurement. All are applied; the section now says what is new. Corollary 67, added after that review,
+and the remark on the decay of Tao's coefficients before Theorem 20 have had a thirteenth
+review. It found no error in the proof of Corollary 67 or in the exact values, fits and
+algebra of the remark. It found three over-claims in remarks:
+* that the measured sum of squares grows like `<rho_k^2>_k`;
+* that the scan at the frequencies `2^j` gave the maximum over all frequencies beyond
+  `n = 17`;
+* that the measured decay sizes the error terms at computable heights.
+
+It also found six points of wording and measurement, among them the Monte Carlo value at
+`n = 40`. All are applied. Lemma 68 and Corollary 69 are checked by me only.
 Everything rests on
 Proposition 7.3 of the paper, which neither I nor the reviewers re-proved.
 
@@ -307,38 +326,74 @@ and `p - 1` is even. The first case, for `n - 1` variables, gives
 
 *How fast the decay is, measured* (`src/syrac_fourier.py`, exact for `n <= 17`;
 `src/chi_mc.c`, Monte Carlo at the frequencies `2^j` for `n <= 40`, with `2 * 10^7` to
-`1.2 * 10^8` samples). Tao's bound `C_A n^{-A}` is the source of every rate `(log x)^{-A}` in
-this file, and its constants are not computed. For `n <= 17` the largest primitive
-coefficient `max_{3 ∤ xi} |chi_n(xi)|` is attained at a frequency `xi = +-2^j`, with `2^j` about
-`3^{0.75 n}` to `3^{0.8 n}`. There the first steps of the recursion
+`3.6 * 10^8` samples). Tao's bound `C_A n^{-A}` is the source of every rate `(log x)^{-A}` in
+this file, and its constants are not computed.
+
+For `n <= 17` the largest primitive coefficient `max_{3 ∤ xi} |chi_n(xi)|` is attained at a
+frequency `xi = +-2^j`, with `n log2 3 - j` between 4 and 7 for `n >= 10` (`2^j` about `3^n/50`). The
+best primitive `xi` that is not of this form (with `j <= n log2 3 + 3`) reaches 0.74 of the
+maximum at `n = 10` and 0.68 at `n = 17`. At such `xi` the first steps of the recursion
 `chi_n(xi) = sum_a 2^{-a} e(-u_a/3^n) chi_{n-1}(u_a mod 3^{n-1})`, `u_a = xi 2^{-a} mod 3^n`, give
-no cancellation, because the phases `e(-2^{j-a}/3^n)` are close to 1. The largest value over
-the `xi = 2^j` is
+little cancellation, because the phases `e(-2^{j-a}/3^n)` are close to 1. For `n > 17` only
+the frequencies `2^j` with `j` in a window of about 12 values below `n log2 3` were scanned,
+so those entries are lower bounds for the maximum over all primitive `xi` (up to the
+sampling error). Since 2 is a primitive root modulo `3^n`, every primitive `xi` is some
+`2^j`; the restriction is to `2^j < 3^n`.
 
 | `n` | 5 | 10 | 15 | 17 | 20 | 25 | 30 | 35 | 40 |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| `max` | 0.1293 | 0.03828 | 0.01628 | 0.01251 | 0.00885 | 0.00519 | 0.00336 | 0.00212 | 0.00147 |
-| `n^2 max` | 3.23 | 3.83 | 3.66 | 3.62 | 3.54 | 3.24 | 3.02 | 2.60 | 2.35 |
+| `max` | 0.1293 | 0.03828 | 0.01628 | 0.01251 | 0.00885 | 0.00519 | 0.00336 | 0.00212 | 0.00138 |
+| `n^2 max` | 3.23 | 3.83 | 3.66 | 3.62 | 3.54 | 3.24 | 3.02 | 2.60 | 2.21 |
 | `j/(n log2 3)` | 0.63 | 0.76 | 0.76 | 0.78 | 0.82 | 0.86 | 0.88 | 0.90 | 0.90 |
 
-(exact up to `n = 17`, then Monte Carlo with a noise of about `1.5 * 10^{-4}`). So at the
-accessible `n` the decay is close to `n^{-2}`, with a local exponent that rises slowly, from
-about 2.1 near `n = 15` to 2.6 between `n = 20` and `n = 40`. The data cannot tell the shape:
-`n^{-1.64} e^{-0.0325 n}` fits best (root-mean-square error of the logarithm 0.014), then
-`exp(-0.39 (ln n)^2)` (0.023), a pure power `n^{-2.35}` worse (0.064) and a pure exponential
-badly (0.14). The decay may be exponential, but then with a rate of about `e^{-0.03}` per
-step, invisible at these `n`. All of this is consistent with Tao's decay faster than every
-power. The mechanism: for `xi = 2^j` the terms of `xi Y_n/3^n = sum_i 2^{j - T_i}/3^i`
-(`T_i = a_i + ... + a_n`, the letters indexed so that `Y_n = sum_i 3^{n-i} 2^{-T_i}`) with
-`T_i <= j` are small phases, and those with `T_i > j` add up to `2^d Y'_m/3^m` for a Syracuse
-variable `Y'_m` of the first `m` letters, `m` about `n - j/2`, and a small `d`; so
-`chi_n(2^j)` is an average of coefficients at the small frequencies `2^d` at a random level
-`m`. These decay fast (`|chi_n(1)|` is 0.086, 0.0017 and 0.0001 at `n = 5, 10, 15`), and the
-slow decay of the maximum comes from the fluctuations of `m`. For the statements here it
-means that the error terms `C_A (log x)^{-A}` are, at every height that can be computed, of
-the size of a small power of `1/log x`, which is consistent with the slow convergence seen in the measurements (for
-instance the deficit `2.4094 - 2.3927` of the octave sum at `2^20`, `2.4094 - 2.4074` at
-`2^28`); the measurements do not show that it is the cause.
+The entries up to `n = 17` are exact. From `n = 20` on they are Monte Carlo:
+* the standard error of a single value is `1/sqrt(2S)` for `S` samples, about `6.5 * 10^{-5}`
+  at `S = 1.2 * 10^8`;
+* the maximum over nearly tied `j` is biased upward by 0 to 3% up to `n = 35`, as measured by
+  choosing `j` on one sample and evaluating it on another;
+* the entry at `n = 40` comes from an independent review, with `3.6 * 10^8` samples
+  (`0.00138 +- 0.00004`). My first value, 0.00147, was 2.4 standard errors high.
+
+So at the accessible `n` the decay is close to `n^{-2}`. The local exponent rises: about 2.1
+between `n = 15` and 20, 2.7 between 20 and 40, and 3.2 between 35 and 40.
+
+The data cannot tell the shape. The root-mean-square errors of the logarithm are:
+
+| form | parameters | error |
+|---|---|---:|
+| `n^{-1.53} e^{-0.039 n}` | 3 | 0.020 |
+| `exp(-0.39 (ln n)^2)` | 2 | 0.029 |
+| `n^{-2.37}` | 2 | 0.077 |
+| a pure exponential | 2 | 0.13 |
+
+These differences are of the order of the Monte Carlo noise of the logarithm at `n >= 30`. The
+rate of the exponential factor is poorly determined: about `e^{-0.02}` to `e^{-0.05}` per step.
+Between `n = 10` and 40 that factor accounts for about 0.3; how it splits from the power
+cannot be identified. All of this is consistent with Tao's decay faster than every power.
+
+The mechanism is an exact identity, checked numerically to `10^{-16}` by the review. Index
+the letters so that `Y_n = sum_i 3^{n-i} 2^{-T_i}` with `T_i = a_i + ... + a_n`. For
+`xi = 2^j` let `m` be the largest `i` with `T_i > j`. The terms `i <= m` of
+`xi Y_n/3^n = sum_i 2^{j-T_i}/3^i` add up, modulo 1 and as a phase modulo `3^m`, to
+`2^d Y'_m/3^m` with `0 <= d < a_m`, where `Y'_m` is the Syracuse variable of the first `m`
+letters. By the memorylessness of the geometric law, `2^d Y'_m` is distributed as `Y_m`.
+Hence
+
+    chi_n(2^j)  =  sum_m w_m chi_m(1),      w_m = E[ e(-sum_{i>m} 2^{j-T_i}/3^i) ; T_{m+1} <= j < T_m ],      sum_m |w_m| <= 1.
+
+The phases in `w_m` are small where `2^j/3^n` is small. At the maximizing `j` they cost a
+factor `sum |w_m|` of 0.79 to 0.94; at `n = 15`, `j = 22` (close to `n log2 3`) the factor is
+0.275. The coefficients `|chi_m(1)|` fall fast, from 0.086 at `m = 5` to about `10^{-4}` at
+`m = 14` to 17, irregularly (8.4e-5 at 15, 1.8e-4 at 17). The slow decay of the maximum comes
+from the weights `w_m` at levels `m` below their mean `n - j/2`.
+
+These measurements do not make the error terms here effective. The proofs use Tao's bound
+with `n` of the order `(log x)^{1/8}` (Corollary 31), so at every computable height `n <= 3`.
+There `|chi_n|` is about 0.25 and the bounds are void (remark after Corollary 31). If the
+measured decay persisted, Tao's bound would contribute about `(log x)^{-0.3}`, before the
+other constants, which are not computed. The deficits of the octave sum at `2^20` to `2^28`
+fall like a power of `y`, much faster than that, so they are not a measurement of this error
+term.
 
 ## Theorem 20 (fine-scale mixing jointly with the sums)
 
@@ -3924,25 +3979,32 @@ single points. With `<f>_k` the mean over `Z/3^k` and `rho_k = (2/3) 3^k mu_k` a
     liminf_{y -> infinity}  y max_{a odd, y <= a < 2y} d(P(a))  >=  (2/delta) (3/2)^k.
 
 The right sides tend to infinity with `k` (the first at least linearly, by Proposition D
-there). So `y sum d(P(a))^2 -> infinity`: two independent random starts have, in the mean,
-more than any constant times `1/y` common odd points in `[y, 2y)`; and
-`y max d(P(a)) -> infinity`.
+there). So `y sum d(P(a))^2 -> infinity`: for every constant `C` and all large `y`, two
+independent random starts have, in the mean, more than `C/y` common odd points in `[y, 2y)`
+(trees of equal density on the odd numbers prime to 3 would give `3/(delta^2 y)`, about
+`17.4/y`); and `y max d(P(a)) -> infinity`. The second statement needs only Theorem 54 and the
+class of `-1`; the non-square-integrability is used for the first.
 
 *Proof.* For a class `r` modulo `3^k` let `E_r(y)` be the odd `a` of `[y, 2y)` with
 `a = r mod 3^k`; it has at most `y/(2 * 3^k) + 1` members, and by Theorem 54 the sum of
 `d(P(a))` over it is at least `P_k(r)/delta - o(1)`, where
-`P_k(r) = P(Syrac(Z/3^k Z) = r) = (3/(2 * 3^k)) rho_k(r)`. By Cauchy and Schwarz the sum of
+`P_k(r) = P(Syrac(Z/3^k Z) = r) = (3/(2 * 3^k)) rho_k(r)` is the probability written `rho(r)` in
+Theorem 54 (with `k_0 = k`); `rho_k` here is the density of `predecessor-constant.md`. By Cauchy and Schwarz the sum of
 `d(P(a))^2` over `E_r(y)` is at least the square of that sum divided by the number of
 members, so in the limit `y sum d(P(a))^2 >= 2 * 3^k delta^{-2} sum_r P_k(r)^2
 = (9/(2 delta^2)) <rho_k^2>_k`. The largest `d(P(a))` on `E_r(y)` is at least the mean, so
 `y max d(P(a)) >= 2 * 3^k P_k(r)/delta - o(1)`; for `r = -1`, the fixed point of
 `z -> (3z + 1)/2`, `P_k(-1) >= 2^{-k}` (all valuations equal to 1). ∎
 
-Measured, `y sum d(P(a))^2` is 148, 176 and 242 at `y = 2^20, 2^24, 2^28` (the largest 100
-trees carry 46%, 32% and 32% of it); the right side of the first bound is 84, 95 and 106 at
-`k = 13, 15, 17`, where `3^k` is about `y`. The growth is that of `<rho_k^2>_k`, which is
-`3.23`, `3.65` and `4.07` there: the fact that the limit density of Tao's random variable is
-not square integrable shows up in the trees.
+Measured, `y sum d(P(a))^2` is 148, 176 and 243 at `y = 2^20, 2^24, 2^28` (the largest 100
+trees carry 46%, 32% and 32% of it; an independent review regenerated all three). The
+corollary is a statement for fixed `k` as `y -> infinity`. It gives no bound at a given `y`
+for the `k` with `3^k` about `y`: at `k = 13`, `y = 2^20` most classes modulo `3^13` contain no
+odd point of the octave. For comparison only, the right side is 84, 95 and 106 at
+`k = 13, 15, 17` (`<rho_k^2>_k = 3.23, 3.65, 4.07`), and 63 at `k = 9`, where each unit class has
+about 27 members at `2^20`. The measured values are larger by the factors 1.8, 1.9 and 2.3, and
+they grow faster. The next section measures the same sum pair by pair, up to `2^24`, and says
+where the growth comes from.
 
 Remarks.
 
@@ -4047,6 +4109,164 @@ Remarks.
 * A hub carries much more than the tree of its least ancestor (`d(P(4255))` is about
   `0.00067`, sampled the same way, against `0.0026` for its largest hub): it collects the trees of all the
   points that the orbit of 4255 passes before it.
+
+## Where two independent orbits meet
+
+The last section looks at one tree at a time. Two random starts look at two trees at once:
+their orbits either meet, and coincide from then on, or never meet. This section gives
+exact identities for where they meet, in terms of the densities of the trees, and an
+equivalent form of the conjecture, given Mazur's theorem, as a statement about pairs. It
+also gives measurements.
+
+Notation. For odd `x` let `O(x)` be the set of the odd points of its orbit (`x`, `Syr(x)`, ...).
+For odd `x, y` let `c(x, y)` be the first point of the orbit of `y` that lies in `O(x)`, and
+infinity if there is none. If `c = c(x, y)` is finite, then `O(x) ∩ O(y) = O(c)`. A common
+point lies on the orbit of `y` at or after `c`, so it is in `O(c)`; and `O(c)` is in both
+orbits. For a set `Q` of pairs of odd numbers, its *pair density* is the limit of
+`#(Q ∩ [1, x]^2)/(x/2)^2` when it exists. For sets `A`, `B` with natural densities, `A × B`
+has the pair density `d(A) d(B)`. For odd `a`, `Pred(a)` is the set of the odd `p` with
+`Syr(p) = a`. It is empty for `a = 0 mod 3`, and otherwise it is
+`{(2^j a - 1)/3 : j >= 1, 2^j a = 1 mod 3}`.
+
+**Lemma 68 (where two orbits meet).** Let `a` be odd and not on a cycle.
+
+(a) `d(P(a)) = sum_{p in Pred(a)} d(P(p))`.
+
+(b) The pairs with `c(x, y) = a` have the pair density
+`d(P(a))^2 - sum_{p in Pred(a)} d(P(p))^2`.
+
+(c) For every finite set `I` of odd numbers, the mean of `#(O(x) ∩ O(y) ∩ I)` over pairs,
+that is, the pair density of the pairs counted with this weight, is
+`sum_{a in I} d(P(a))^2`. Every point is allowed here, cycles included.
+
+The same holds for `a = 1` with the predecessor 1 left out of `Pred(1)`.
+
+*Proof.* (a) The orbit of a member of `P(a)` passes `a` once, because `a` is not on a cycle.
+So `P(a)` minus `{a}` is the disjoint union of the sets `P(p)`, `p in Pred(a)`: an orbit
+through `a` that does not start there enters it from exactly one odd point. Each of these
+sets has a natural density (Theorem 32 with the remark on sets invariant above a
+threshold). Hence, for every `Q`,
+`d(P(a)) = sum_{p <= Q} d(P(p)) + d(R_Q)`, where `R_Q` is the union of the `P(p)` with `p > Q`.
+
+Let `z_Q` be the least `m(p)` over the `p in Pred(a)` with `p > Q`. An odd `b` lies in `P(p)`
+for at most one `p in Pred(a)`. So for every `B` at most `B` of the `p` have `m(p) <= B`, and
+`z_Q -> infinity` as `Q -> infinity`. Take `Q` with `z_Q > a`, and let `N` be in `R_Q`, say in
+`P(p)`. The points of the orbit of `N` up to `p` are members of `P(p)`, so they are at least
+`m(p) >= z_Q`, and the next point is `a < z_Q`. So `N >= z_Q` and `Pass_{z_Q}(N) = a`, that is,
+`R_Q` is contained in `G_{z_Q}({a})`. Theorem 64 gives
+`d(R_Q) <= C_A (log z_Q)^{-A} + C 2^{10 (log2 z_Q)^{1/2}}/z_Q`, which tends to 0.
+
+(b) The pairs with `x = a` or `y = a` have pair density 0. Let `x, y != a`.
+
+* If `x` and `y` are in `P(a)` and enter `a` from different predecessors, then `c(x, y) = a`.
+  Suppose instead that an earlier point `w` of the orbit of `y` were in `O(x)`.
+  * If `w` came before `a` on the orbit of `x`, the two orbits would coincide from `w` on
+    and enter `a` from the same point.
+  * If `w` came after `a`, then `a` and `w` would each be on the orbit of the other, and `a`
+    would be on a cycle.
+* If they enter `a` from the same `p`, then `p` is a common point before `a`.
+
+So, up to a set of pair density 0, `{c = a}` is `P(a)^2` minus the disjoint union of the
+`P(p)^2`. The pairs of the `P(p)^2` with `p > Q` lie in `R_Q^2`, whose upper pair density is
+at most `d(R_Q)^2`, which tends to 0 by (a). The finite part has the pair density
+`sum_{p <= Q} d(P(p))^2`.
+
+(c) `#(O(x) ∩ O(y) ∩ I)` is the finite sum over `a` in `I` of `1_{P(a)}(x) 1_{P(a)}(y)`.
+
+For `a = 1` the same arguments apply to the first visit to 1. ∎
+
+**Corollary 69 (the conjecture as a statement about pairs).**
+
+(a) For every invariant set `G`, no pair in `G × G^c` has orbits that meet. So the set of
+the pairs whose orbits meet has upper pair density at most `1 - 2 d(G)(1 - d(G))`.
+
+(b) The pairs whose orbits meet have pair density 1 if and only if `d(P(1)) = 1`, given
+the positive lower density of `P(1)` from Mazur's theorem. Given Mazur's theorems this is
+the conjecture.
+
+(c) Let `z` be such that every odd number below `z` has an orbit that reaches 1. By the
+verification this holds for every `z` up to about `2^71`. Then the pairs in `P(1)^2` that
+meet at a point at least `z` have the pair density
+
+    F(z)  =  sum_{p >= z > Syr(p)} d(P(p))^2  -  sum_{1 < a < z <= Syr(a)} d(P(a))^2,
+
+the net flux of squared tree densities down across the level `z`. The pairs that meet below
+`z` have the pair density `d(P(1))^2 - F(z)`.
+
+*Proof.* (a) If the orbits of `x` in `G` and `y` not in `G` met at `c`, then `c` would be in
+`G` (forward invariance from `x`) and the orbit of `y` up to `c` as well (backward
+invariance), so `y` would be in `G`.
+
+(b) Apply (a) to `G = P(1)`: if the pairs meet with pair density 1, then
+`d(P(1))(1 - d(P(1))) = 0`, and `d(P(1)) > 0`. Conversely, all pairs in `P(1)^2` meet.
+
+(c) The pairs that meet below `z` meet at a point of `P(1)`, so they lie in `P(1)^2`, and
+`{c < z}` is the disjoint union of the finitely many sets `{c = a}`, `a < z`.
+
+1. By Lemma 68 (b), its pair density is
+   `sum_{a < z} d(P(a))^2 - sum_{p != 1, Syr(p) < z} d(P(p))^2`, where multiples of 3 have
+   density 0.
+2. The second sum converges by Lemma 68 (b).
+3. Its terms with `p < z` cancel the terms with `1 < a < z` and `Syr(a) < z` of the first sum.
+4. What remains is `d(P(1))^2 - F(z)`. ∎
+
+Remarks.
+
+* *What is new, and what is not.* Lemma 68 (a) is countable additivity of densities at a
+  branch point of the tree. The remark after Corollary 67 says that densities are not
+  countably additive in general. Here Theorem 64 supplies the analytic input, through the
+  least ancestors of the predecessors. Corollary 69 (b) restates the conjecture and proves
+  nothing about it. Its content is that the two-tree picture is a statement about one
+  quantity, the pair density of `{c = infinity}`: every pair of invariant sets `G`, `G'` of
+  positive density contributes at least `2 d(G) d(G')` to it.
+* *What would be needed.* A bound `F(z) = O(1/z)`, for all `z` and not only up to `2^71`, for
+  the pairs of all random starts. That is the coalescence statement that
+  `notes/first-passage.md` identifies as the missing input for a power rate in the descent
+  theorem; it is stated there for first passages of the map `T`. Theorem 64 does not give it.
+  A pair can meet above `z` after both orbits have been below `z`, and the rise back above `z`
+  is the same obstacle as in Theorem 58.
+* *Measured* (`src/meet_pairs.c`, `src/pred_split.c`; random starts of 61 binary digits,
+  `6.45 * 10^8` pairs for the meeting points and the tail, `4 * 10^7` for the octave table).
+
+  The meeting point is 5 for 44.6% of the pairs, 1 for 11.9% and 11 for 10.5%; then come
+  91 (3.2%), 29, 911, 47, 23, 17 and 13. Lemma 68 (b), evaluated with densities sampled from
+  `2 * 10^7` single orbits, gives the same values to within `2 * 10^{-4}`:
+
+  | `a` | measured | from Lemma 68 (b) |
+  |---|---:|---:|
+  | 5 | 0.44550 | 0.44555 |
+  | 1 | 0.11855 | 0.11845 |
+  | 11 | 0.10474 | 0.10478 |
+  | 91 | 0.03218 | 0.03219 |
+  | 911 | 0.01876 | 0.01879 |
+
+  The tail is close to `C/z`. Averaged over `log2 z` in an octave of the scale, `z P(c >= z)` is
+  `9.8` for `z` from `2^11` to `2^14`, then `10.4`, `11.0`, `10.8` and `11.0` in the next blocks of
+  three octaves up to `2^25`, where 215 pairs remain. Within a block it oscillates by about 5%
+  (9.6 at `2^13`, 10.7 at `2^15`, 11.4 at `2^18`). Starts of 91 binary digits give the same
+  values to within the sampling error (`2.5 * 10^7` pairs each). So two random orbits meet at
+  height `z` or above with probability about `11/z`, from `2^17` on, as far as the data go. A
+  power `z^{-1+eps}` with `eps` above about 0.02 would have shown over the eight octaves from
+  `2^17` to `2^25`.
+
+  The mean number of common points in an octave, `y sum_{a in [y, 2y)} d(P(a))^2`, can be
+  measured pair by pair through Lemma 68 (c), and split by where `c` lies:
+
+  | `log2 y` | 12 | 14 | 16 | 18 | 20 | 22 | 24 |
+  |---|---:|---:|---:|---:|---:|---:|---:|
+  | total | 48 | 108 | 109 | 120 | 149 | 136 | 167 |
+  | `c >= 2y` | 10 | 12 | 11 | 14 | 12 | 12 | 17 |
+  | `c` in `[y, 2y)` | 12 | 17 | 14 | 19 | 19 | 22 | 12 |
+  | `c < y` | 25 | 78 | 83 | 87 | 118 | 101 | 138 |
+
+  At `2^20` the total agrees with the 148 of the measurement after Corollary 67. The first
+  row of parts is about 12. That is close to `1/delta` times the probability, about `5.5/y`,
+  that `c >= 2y`: the octave law for one orbit that starts above the octave. The growth that Corollary 67 proves comes from the last row: pairs that
+  meet below the octave and whose common orbit then climbs into it. If `c` lies in `[u, 2u)`
+  with probability about `5/u`, and an orbit climbs from `u` to `y` with probability of the
+  order `u/y` (the rate `2^{-theta t}`, `theta = 1`, of the visit shares in the last section), then every octave
+  below `y` contributes `O(1/y)`, and `y sum d(P(a))^2` grows like `log y`. That is the order
+  of the lower bound of Corollary 67 (`<rho_k^2>_k` grows linearly in `k`).
 
 ## What this does and does not give
 

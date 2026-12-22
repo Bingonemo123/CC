@@ -183,18 +183,38 @@ and `notes/literature-2026.md`.** In short:
     `C_A (log z)^{-A}`). The points with `d(P(a)) >= c` lie on the orbits of finitely many
     numbers; given Mazur, `d(P(a))` is small exactly when `m(a)` is large. From below, the
     trees are not flat at the scale of a point: `y sum d(P(a))^2` over an octave tends to
-    infinity, because the limit density of Tao's random variable is not square integrable.
+    infinity (Corollary 67, from the lower half of the octave law, Theorem 54, and the fact
+    that the limit density of Tao's random variable is not square integrable; reviewed
+    independently: no error).
     Measured at `2^20`, `2^24` and `2^28` (`src/tree_mass.c`, `src/least_ancestor.c`,
-    `src/least_ancestor.py`): the largest `d(P(a))` of an octave `[y, 2y)` is about
-    `2.3 y^{-1/2}`, on the orbits of path records, as the random-walk model of Lagarias and
+    `src/least_ancestor.py`): the largest `d(P(a))` of an octave `[y, 2y)` is between
+    `2.2 y^{-1/2}` and `2.7 y^{-1/2}`, on the orbits of path records, as the random-walk model of Lagarias and
     Weiss predicts; the law of `m(a) d(P(a))` given `a/m(a)` does not depend on the height,
     and in the mean over each class it is the octave law.
-  * how fast Tao's mixing is (`src/syrac_fourier.py`, `src/chi_mc.c`): the largest primitive
-    Fourier coefficient of `Syrac(Z/3^n)` is about `3.6 n^{-2}` for `n` from 10 to 20 and
-    `2.35 n^{-2}` at `n = 40`, at frequencies `+-2^j`; consistent with Tao's decay faster than
-    every power, and with an exponential decay only at a rate of about `e^{-0.03}` per step
-    (the best fit is `n^{-1.64} e^{-0.0325 n}`). So every error term `C_A (log x)^{-A}` here is,
-    at computable heights, of the size of a small power of `1/log x`.
+  * where two independent orbits meet (Lemma 68 and Corollary 69; checked by me only). The
+    orbits of two random starts meet at `a`, not on a cycle, with the pair density
+    `d(P(a))^2 - sum_{Syr(p) = a} d(P(p))^2`. The proof uses `d(P(a)) = sum_p d(P(p))`, which
+    Theorem 64 supplies. Given Mazur's theorem, the conjecture is equivalent to "two random
+    orbits meet with pair density 1". Up to the verification bound, the pairs of the tree of 1
+    that meet at height `z` or above have the pair density
+    `sum_{p >= z > Syr(p)} d(P(p))^2 - sum_{1 < a < z <= Syr(a)} d(P(a))^2`, the net flux of
+    squared tree densities down across `z`. Measured on `6.45 * 10^8` pairs
+    (`src/meet_pairs.c`, `src/pred_split.c`):
+    * 45% of the pairs meet at 5, 12% at 1 and 10% at 11;
+    * the probability of meeting at height `z` or above is about `11/z` from `2^17` to `2^25`;
+    * the excess of `y sum d(P(a))^2` comes from pairs that meet below the octave and whose
+      common orbit then climbs into it.
+
+    A proof of `O(1/z)` for all `z` is the coalescence statement that `notes/first-passage.md`
+    names as the missing input for a power rate; Theorem 64 does not give it.
+  * how fast Tao's mixing is (`src/syrac_fourier.py`, `src/chi_mc.c`; remark reviewed
+    independently). The largest primitive Fourier coefficient of `Syrac(Z/3^n)` is between
+    `3.5 n^{-2}` and `3.9 n^{-2}` for `n` from 10 to 20, at frequencies `+-2^j` with `2^j` about
+    `3^n/50` (checked over all frequencies up to `n = 17`). Scanning only those frequencies, it
+    is about `2.2 n^{-2}` at `n = 40`. This is consistent with Tao's decay faster than every
+    power; an exponential factor of `e^{-0.02}` to `e^{-0.05}` per step is not excluded. The
+    measurement does not make the error terms here effective: the proofs use Tao's bound at
+    `n` about `(log x)^{1/8}`, which is at most 3 at every computable height.
   * The raw proportion converges slowly. Below `2^28` the proportion of the integers whose
     orbit passes through 5 is 0.938 with a ripple of `1.3 * 10^{-4}` that falls by 3% between
     `2^20` and `2^27`; the frequencies and decay rates of its three strongest components are

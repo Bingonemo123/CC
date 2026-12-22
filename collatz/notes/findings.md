@@ -170,7 +170,7 @@ it to windows. Given those three statements it proves:
   independently). In terms of `a` alone, `mu(a) -> 0` is, given Mazur's theorem, equivalent to
   the absence of unbounded orbits (Corollary 66 there), and `mu(a)` is small exactly when
   `m(a)` is large. Measured in the octaves at `2^20`, `2^24` and `2^28`: the largest `mu(a)` of
-  an octave `[y, 2y)` is about `2.3 y^{-1/2}`, at points of the orbits of path records (4255,
+  an octave `[y, 2y)` is between `2.2 y^{-1/2}` and `2.7 y^{-1/2}`, at points of the orbits of path records (4255,
   26623, 113383), as the random-walk model of Lagarias and Weiss predicts; and in the mean over
   each class of the ratio `a/m(a)`, `mu(a)` is the octave law's `10.4 rho(a)/a`. A second route meets the same wall. By Tao's theorem in
   natural density almost every orbit passes below `y 2^{-beta}`, and an orbit in `D` then
