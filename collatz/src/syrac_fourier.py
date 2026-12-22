@@ -1,10 +1,11 @@
 #!/usr/bin/env python3
 """The largest primitive Fourier coefficient of Tao's Syracuse random variable modulo 3^n.
 
-chi_n(xi) = E exp(-2 pi i xi Syrac(Z/3^n Z) / 3^n). Tao's Proposition 1.14 says that
+chi_n(xi) = E exp(-2 pi i xi Syrac(Z/3^n Z) / 3^n). Tao's Proposition 1.17 says that
 max over xi prime to 3 of |chi_n(xi)| is at most C_A n^{-A} for every A. This prints, for each n,
 that maximum, n^2 times it, and where it is attained (always at xi = +-2^j here), from the exact
-law modulo 3^n (src/syrac_density.py) and a fast Fourier transform. For n > 17 use src/chi_mc.c.
+law modulo 3^n (src/syrac_density.py) and a fast Fourier transform. For n > 17 use
+src/chi_pow2.py, which computes single frequencies exactly.
 
 Run: python3 src/syrac_fourier.py [NMAX]   (NMAX = 15 takes a minute; 17 needs several GB)
 """

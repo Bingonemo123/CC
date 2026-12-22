@@ -20,19 +20,23 @@ cut of s at S: the neglected paths have probability P(a_1 + ... + a_n > S), prin
 Since 2 is a primitive root modulo 3^n, every primitive frequency is some 2^j (with j modulo
 2 * 3^{n-1}), and chi(-xi) is the conjugate of chi(xi). This program scans
 0 <= j <= n log2 3 + extra, where the maximum sat for every n <= 17
-(src/syrac_fourier.py checks all frequencies there).
+(src/syrac_fourier.py checks all frequencies there). Negative j are not supported.
 
 Usage:  python3 chi_pow2.py N1 [N2 ...] [--extra=E] [--window=W] [--all]
   prints, for each n: the largest |chi_n(2^j)| over the scanned j, its j, n log2 3 - j,
   |chi_n(1)|, and the cut; with --all, every |chi_n(2^j)|. With --window=W only the j with
   n log2 3 - W <= j <= n log2 3 + E are scanned (and j = 0); the maximum sat at
-  n log2 3 - j between 3.8 and 7 for every n from 10 to 1000 that was computed.
+  n log2 3 - j between 3.8 and 7.3 for every n from 10 to 1000 that was computed (between 5.2
+  and 7.3 for n >= 14; the fifteenth review, on a dense grid of n).
 The note's table: python3 chi_pow2.py 5 10 15 20 30 40 60 100 200 400 700 1000 --window=14
 (a few minutes; n = 1000 takes the longest). The recursion works for any frequency xi, with
 the phases e(-(xi 2^{-s} mod 3^k)/3^k); chi_pow2 uses xi = 2^j.
-Checked: equal to the FFT of src/syrac_fourier.py for n <= 17, and to a 60-digit evaluation
-(mpmath) at n = 60 and 100, also for |chi_n(1)| of order 1e-25: the rounding errors are
-contracted by the same recursion.
+Checked: equal to the FFT of src/syrac_fourier.py for n <= 17, to a 60-digit evaluation
+(mpmath) at n = 60 and 100, also for |chi_n(1)| of order 1e-25, and (by the fifteenth review)
+to 30- and 50-digit evaluations at n = 1000, to about 1e-14 relative, both at the maximum
+(4.03e-28) and for |chi_1000(1)| = 2.1e-245. The default cut S = 2n + 25 sqrt(n) + 150 makes
+the cut bound smaller than the value at n = 1000; with the older S = 2n + 14 sqrt(n) + 80 it was
+not (7e-26), although the value was already right to 10 digits.
 """
 import math
 import sys
@@ -57,9 +61,10 @@ def phases(n, jmax, smax):
 
 
 def chi_pow2(n, js, smax=None):
+    assert min(js) >= 0, 'negative j are not supported'
     """Return {j: chi_n(2^j)} and the cut probability."""
     if smax is None:
-        smax = int(2 * n + 14 * math.sqrt(n) + 80)
+        smax = int(2 * n + 25 * math.sqrt(n) + 150)
     jmax = max(js)
     ph, tmin = phases(n, jmax, smax)
     res = {}
