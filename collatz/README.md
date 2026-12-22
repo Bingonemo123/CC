@@ -7,6 +7,23 @@ average `E_i` of Section 4.
 **Read `notes/findings.md` first, then `notes/window-mixing.md`, `notes/first-passage.md`
 and `notes/literature-2026.md`.** In short:
 
+* **Where it stands (December 2026).** Step 1 of the handoff (the pair estimate) is proved,
+  with its rate (`notes/pair-chain.md`, Theorem 3); Step 6 is Mazur's predecessor theorem
+  (two 2026 preprints, read here, not refereed); the band average `E_i` of Section 4, on
+  which Steps 2 to 5 rest, is equivalent to the conclusion it is meant to give. Given
+  Mazur's theorems the conjecture is equivalent to density one for the tree of 1. It is
+  the conjunction of two parts. (1) No unbounded orbit: with Mazur's theorem and
+  Corollary 59 of `notes/window-mixing.md` this is equivalent to the octave law; it is expected for every map
+  `n -> (3n + k)/2`, but the tools here would have to bound the share of all orbits that
+  pass through one given number, and mixing in total variation gives no such bound
+  (`notes/findings.md`, the item on the upper half of the octave law). (2) No second
+  cycle: a Diophantine statement that depends on `k`; `3x + 1` on the positive rationals
+  with denominator `k` has several basins of positive density for 13 of the 21 odd
+  `k <= 61` prime to 3, and every argument here treats these maps alike
+  (`notes/findings.md`, section 4.3). What a counterexample would look like is in
+  Corollaries 7 and 8 of `notes/pair-chain.md`: runs of about `sqrt(log x/log log x)`
+  consecutive non-reachers starting at a positive proportion of the integers, and both
+  kinds of start in every window of relative length `(log x)^{-0.0375}`.
 * The handoff's finite identities check out.
 * The missing estimate `E_i <= M / (sqrt(i) (ln i)^2)` is not proved, and the measurements say
   it is not a missing logarithm. On exact data up to 65536-bit starts the band average is a
