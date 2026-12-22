@@ -64,8 +64,11 @@ count of starts that reach 1 within `R` odd steps must grow when `R` is raised.
       it below itself.
 
     The share of such classes is 7.4% at `k = 8`, 5.5% at 12, 3.2% at 16 and 2.6% at 20
-    (`src/check_plateau.py`). The classes never run out: the class of `-1` survives every
-    `k`. To exclude one particular `n` one has to follow its orbit until it falls below
+    (`src/check_plateau.py`). An exact count over the number of odd ticks gives `2.4 * 10^{-4}`
+    at `k = 100` and `9 * 10^{-35}` at `k = 2000`. That is `2^{-0.0565 k}`, approaching the
+    Cramér rate 0.0500 bits per tick of the walk with steps `log2 3 - 1` and `-1`; this is the
+    `c = 0.05` of `notes/first-passage.md`. The classes never run out: the class of `-1`
+    survives every `k`. To exclude one particular `n` one has to follow its orbit until it falls below
     `n`. That is verification, which reaches `2^71` at present, not a proof. The handoff's
     "logical check" makes the same point: a theorem for a sole missing start in a singleton
     block is the conjecture.

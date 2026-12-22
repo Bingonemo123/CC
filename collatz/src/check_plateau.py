@@ -67,3 +67,17 @@ for b in range(3, 10):
     M = 3**b
     S = sum(survives(r + M, b) for r in range(M))
     print("backward sieve mod 3^%d: %d of %d classes survive, share %.4f" % (b, S, M, S / M))
+
+# The forward sieve to large k by an exact count over the number of odd ticks.
+def fwd_shares(K):
+    cnt, out = {0: 1}, {}
+    for t in range(1, K + 1):
+        new = {}
+        for c, w in cnt.items():
+            for cc in (c, c + 1):
+                if cc * math.log2(3) >= t: new[cc] = new.get(cc, 0) + w
+        cnt = new; out[t] = sum(cnt.values())
+    return out
+FS = fwd_shares(2000)
+for k in (20, 100, 1000, 2000):
+    print("forward sieve, k = %4d: share %.3e, -log2(share)/k = %.4f" % (k, FS[k] / 2**k, -math.log2(FS[k] / 2**k) / k))
