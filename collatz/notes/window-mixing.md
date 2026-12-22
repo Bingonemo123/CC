@@ -179,7 +179,10 @@ algebra of the remark. It found three over-claims in remarks:
 * that the measured decay sizes the error terms at computable heights.
 
 It also found six points of wording and measurement, among them the Monte Carlo value at
-`n = 40`. All are applied. Lemma 68 and Corollary 69 are checked by me only.
+`n = 40`. All are applied. After that review the remark was rewritten with exact values up
+to `n = 1000` (`src/chi_pow2.py`), which show exponential decay at a rate close to the
+large-deviation constant `I(log2 3)`. That part, and Lemma 68 and Corollary 69, are checked by
+me only.
 Everything rests on
 Proposition 7.3 of the paper, which neither I nor the reviewers re-proved.
 
@@ -324,76 +327,96 @@ and `xi'` is not divisible by 3. Given `a_1`, `G` is a function of `(a'_[1,p-1],
 and `p - 1` is even. The first case, for `n - 1` variables, gives
 `|E( chi(X_n) G | a_1 )| <= C_A (n-1)^{-A} <= 2^A C_A n^{-A}` for every value of `a_1`. ∎
 
-*How fast the decay is, measured* (`src/syrac_fourier.py`, exact for `n <= 17`;
-`src/chi_mc.c`, Monte Carlo at the frequencies `2^j` for `n <= 40`, with `2 * 10^7` to
-`3.6 * 10^8` samples). Tao's bound `C_A n^{-A}` is the source of every rate `(log x)^{-A}` in
-this file, and its constants are not computed.
+*How fast the decay is, measured* (`src/syrac_fourier.py`, exact over all frequencies for
+`n <= 17`; `src/chi_pow2.py`, exact at single frequencies for every `n`). Tao's bound
+`C_A n^{-A}` is the source of every rate `(log x)^{-A}` in this file, and its constants are
+not computed.
 
-For `n <= 17` the largest primitive coefficient `max_{3 ∤ xi} |chi_n(xi)|` is attained at a
-frequency `xi = +-2^j`, with `n log2 3 - j` between 4 and 7 for `n >= 10` (`2^j` about `3^n/50`). The
-best primitive `xi` that is not of this form (with `j <= n log2 3 + 3`) reaches 0.74 of the
-maximum at `n = 10` and 0.68 at `n = 17`. At such `xi` the first steps of the recursion
-`chi_n(xi) = sum_a 2^{-a} e(-u_a/3^n) chi_{n-1}(u_a mod 3^{n-1})`, `u_a = xi 2^{-a} mod 3^n`, give
-little cancellation, because the phases `e(-2^{j-a}/3^n)` are close to 1. For `n > 17` only
-the frequencies `2^j` with `j` in a window of about 12 values below `n log2 3` were scanned,
-so those entries are lower bounds for the maximum over all primitive `xi` (up to the
-sampling error). Since 2 is a primitive root modulo `3^n`, every primitive `xi` is some
-`2^j`; the restriction is to `2^j < 3^n`.
+*An exact algorithm for one frequency.* In the recursion
+`chi_k(xi) = sum_a 2^{-a} e(-u_a/3^k) chi_{k-1}(u_a mod 3^{k-1})`, `u_a = xi 2^{-a} mod 3^k`,
+the frequency reached at level `k` is `xi 2^{-s} mod 3^k`, where `s` is the sum of the
+valuations used so far. So `G_k(s) = chi_k(xi 2^{-s})` satisfies
+`G_k(s) = sum_{a >= 1} 2^{-a} P_k(s + a) G_{k-1}(s + a)` with explicit phases `P_k`. That is a
+one-sided geometric filter, and it costs `O(n S)` operations for `s <= S`. The only
+approximation is the cut at `S`, about `2n + 14 sqrt(n) + 80`, which drops paths of
+probability below `10^{-25}`.
 
-| `n` | 5 | 10 | 15 | 17 | 20 | 25 | 30 | 35 | 40 |
-|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| `max` | 0.1293 | 0.03828 | 0.01628 | 0.01251 | 0.00885 | 0.00519 | 0.00336 | 0.00212 | 0.00138 |
-| `n^2 max` | 3.23 | 3.83 | 3.66 | 3.62 | 3.54 | 3.24 | 3.02 | 2.60 | 2.21 |
-| `j/(n log2 3)` | 0.63 | 0.76 | 0.76 | 0.78 | 0.82 | 0.86 | 0.88 | 0.90 | 0.90 |
+The program agrees with the FFT for `n <= 17`. A 60-digit evaluation at `n = 60` and 100
+agrees to all printed digits, also for values of order `10^{-25}`. The rounding errors are
+contracted by the same recursion.
 
-The entries up to `n = 17` are exact. From `n = 20` on they are Monte Carlo:
-* the standard error of a single value is `1/sqrt(2S)` for `S` samples, about `6.5 * 10^{-5}`
-  at `S = 1.2 * 10^8`;
-* the maximum over nearly tied `j` is biased upward by 0 to 3% up to `n = 35`, as measured by
-  choosing `j` on one sample and evaluating it on another;
-* the entry at `n = 40` comes from an independent review, with `3.6 * 10^8` samples
-  (`0.00138 +- 0.00004`). My first value, 0.00147, was 2.4 standard errors high.
+*Where the maximum sits.* For `n <= 17` the largest primitive coefficient is attained at
+`xi = +-2^j` (2 is a primitive root modulo `3^n`, so every primitive `xi` is some `2^j`). For
+every `n` computed from 12 to 1000, `n log2 3 - j` is between 5 and 7, that is, `2^j` is about
+`3^n/90`. The best primitive `xi` not of the form `+-2^j` with `j <= n log2 3 + 3` reaches 0.74
+of the maximum at `n = 10` and 0.68 at `n = 17` (the review's computation).
 
-So at the accessible `n` the decay is close to `n^{-2}`. The local exponent rises: about 2.1
-between `n = 15` and 20, 2.7 between 20 and 40, and 3.2 between 35 and 40.
+Beyond `n = 17` not every frequency can be checked. At `n = 20`, 30 and 40 the maximum over
+`j` from `-3n` to `4n` is at the same place. The frequencies `r 2^j` (28 odd `r` from 5 to 127
+prime to 3, `j` from `-10` to `n log2 3 + 3`) reach at most 0.42, 0.35 and 0.33 of it, and decay
+faster. 1000 random `j` give at most
+`1.4 * 10^{-4}`, `1.7 * 10^{-6}` and `2.2 * 10^{-9}`. So the entries below are the maximum over
+these families, and very probably the maximum over all primitive frequencies; that is not
+proved.
 
-The data cannot tell the shape. The root-mean-square errors of the logarithm are:
+| `n` | 5 | 10 | 15 | 20 | 30 | 40 | 60 | 100 | 200 | 400 | 700 | 1000 |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| `max` | 0.1293 | 0.03828 | 0.01628 | 0.008885 | 0.003288 | 0.001383 | 2.83e-4 | 1.59e-5 | 2.73e-8 | 2.30e-13 | 8.88e-21 | 4.03e-28 |
+| decay per step from the previous column | | 0.244 | 0.171 | 0.121 | 0.099 | 0.087 | 0.079 | 0.072 | 0.064 | 0.058 | 0.057 | 0.056 |
 
-| form | parameters | error |
-|---|---|---:|
-| `n^{-1.53} e^{-0.039 n}` | 3 | 0.020 |
-| `exp(-0.39 (ln n)^2)` | 2 | 0.029 |
-| `n^{-2.37}` | 2 | 0.077 |
-| a pure exponential | 2 | 0.13 |
+My earlier Monte Carlo values agree within their errors, except that the one at `n = 40`
+was 6% high. The independent review's value at `n = 40`, `0.00138 +- 0.00004`, is right:
+the exact value is 0.0013832.
 
-These differences are of the order of the Monte Carlo noise of the logarithm at `n >= 30`. The
-rate of the exponential factor is poorly determined: about `e^{-0.02}` to `e^{-0.05}` per step.
-Between `n = 10` and 40 that factor accounts for about 0.3; how it splits from the power
-cannot be identified. All of this is consistent with Tao's decay faster than every power.
+*The decay is exponential.* Between `n = 20` and 100 it looks like a power, and no fit of
+those `n` could tell the shape. The exact values up to 1000 can.
+* The decay per step falls to `0.0597` between `n = 200` and 250, `0.0572` between 400 and 500,
+  and `0.0563` between 800 and 1000.
+* The fit `C n^{-0.82} e^{-0.0554 n}` to the values from `n = 300` to 1000 has a
+  root-mean-square error of the logarithm of 0.0007.
+* The excess of the local rate over `0.0550`, times `n`, stays between 0.95 and 1.4 from
+  `n = 20` to 1000, as a power prefactor would give.
 
-The mechanism is an exact identity, checked numerically to `10^{-16}` by the review. Index
-the letters so that `Y_n = sum_i 3^{n-i} 2^{-T_i}` with `T_i = a_i + ... + a_n`. For
-`xi = 2^j` let `m` be the largest `i` with `T_i > j`. The terms `i <= m` of
-`xi Y_n/3^n = sum_i 2^{j-T_i}/3^i` add up, modulo 1 and as a phase modulo `3^m`, to
-`2^d Y'_m/3^m` with `0 <= d < a_m`, where `Y'_m` is the Syracuse variable of the first `m`
-letters. By the memorylessness of the geometric law, `2^d Y'_m` is distributed as `Y_m`.
-Hence
+The rate is close to
 
-    chi_n(2^j)  =  sum_m w_m chi_m(1),      w_m = E[ e(-sum_{i>m} 2^{j-T_i}/3^i) ; T_{m+1} <= j < T_m ],      sum_m |w_m| <= 1.
+    I(log2 3)  =  log2 3 * ln(2 (log2 3 - 1)/log2 3)  -  ln(log2 3 - 1)  =  0.054979,
 
-The phases in `w_m` are small where `2^j/3^n` is small. At the maximizing `j` they cost a
-factor `sum |w_m|` of 0.79 to 0.94; at `n = 15`, `j = 22` (close to `n log2 3`) the factor is
-0.275. The coefficients `|chi_m(1)|` fall fast, from 0.086 at `m = 5` to about `10^{-4}` at
-`m = 14` to 17, irregularly (8.4e-5 at 15, 1.8e-4 at 17). The slow decay of the maximum comes
-from the weights `w_m` at levels `m` below their mean `n - j/2`.
+the rate of large deviations of `P(a_1 + ... + a_n <= n log2 3)`. That is the probability
+that the Syracuse orbit grows over `n` steps.
+
+The independent review's identity explains why. Index the letters so that
+`Y_n = sum_i 3^{n-i} 2^{-T_i}` with `T_i = a_i + ... + a_n`. For `xi = 2^j` let `m` be the
+largest `i` with `T_i > j`. The terms `i <= m` of `xi Y_n/3^n = sum_i 2^{j-T_i}/3^i` add up,
+modulo 1 and as a phase modulo `3^m`, to `2^d Y'_m/3^m` with `0 <= d < a_m`, where `Y'_m` is
+the Syracuse variable of the first `m` letters. By the memorylessness of the geometric law,
+`2^d Y'_m` is distributed as `Y_m`. Hence
+
+    chi_n(2^j)  =  sum_m w_m chi_m(1),      w_m = E[ e(-sum_{i>m} 2^{j-T_i}/3^i) ; T_{m+1} <= j < T_m ],      sum_m |w_m| <= 1
+
+(checked numerically to `10^{-16}` by the review). The phases in `w_m` are small where
+`2^j/3^n` is small: at the maximizing `j` they cost a factor `sum |w_m|` of 0.79 to 0.94.
+
+For `j` near `n log2 3` the event `m = k` asks the last `n - k` letters to sum to at most
+`j`. Its probability is about `e^{-I n} (log2 3 - 1)^{-k}`, since
+`I - x I'(x) = -ln(x - 1)` at `x = log2 3`. The coefficient `|chi_k(1)|` decays faster: per
+step 0.574 between `k = 100` and 200, 0.561 between 500 and 1000, against
+`-ln(log2 3 - 1) = 0.536`. So the series is dominated by `e^{-I n}` times a sum over `k` with
+ratio about `e^{-0.02}`. It converges, but slowly, which is why the rate is approached so
+slowly. The term `m = 0` alone has size about `e^{-I n}/sqrt(n)` when the phases are near 1.
+So no bound `C e^{-c n}` with `c > I(log2 3)` can hold for all primitive `xi`, unless the
+other terms cancel it.
+
+*Conjecture* (from these computations, not proved):
+`max_{3 ∤ xi} |chi_n(xi)| = e^{-(I(log2 3) + o(1)) n}`.
+
+Tao proves decay faster than every power. I found no proof of an exponential bound in the
+literature, only claimed refinements of the power in unrefereed notes.
 
 These measurements do not make the error terms here effective. The proofs use Tao's bound
 with `n` of the order `(log x)^{1/8}` (Corollary 31), so at every computable height `n <= 3`.
-There `|chi_n|` is about 0.25 and the bounds are void (remark after Corollary 31). If the
-measured decay persisted, Tao's bound would contribute about `(log x)^{-0.3}`, before the
-other constants, which are not computed. The deficits of the octave sum at `2^20` to `2^28`
-fall like a power of `y`, much faster than that, so they are not a measurement of this error
-term.
+There `|chi_n|` is about 0.25 and the bounds are void (remark after Corollary 31). An
+exponential bound with an explicit constant would be a different input. I have not worked
+out what the proofs here would give with it.
 
 ## Theorem 20 (fine-scale mixing jointly with the sums)
 

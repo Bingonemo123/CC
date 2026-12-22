@@ -207,14 +207,24 @@ and `notes/literature-2026.md`.** In short:
 
     A proof of `O(1/z)` for all `z` is the coalescence statement that `notes/first-passage.md`
     names as the missing input for a power rate; Theorem 64 does not give it.
-  * how fast Tao's mixing is (`src/syrac_fourier.py`, `src/chi_mc.c`; remark reviewed
-    independently). The largest primitive Fourier coefficient of `Syrac(Z/3^n)` is between
-    `3.5 n^{-2}` and `3.9 n^{-2}` for `n` from 10 to 20, at frequencies `+-2^j` with `2^j` about
-    `3^n/50` (checked over all frequencies up to `n = 17`). Scanning only those frequencies, it
-    is about `2.2 n^{-2}` at `n = 40`. This is consistent with Tao's decay faster than every
-    power; an exponential factor of `e^{-0.02}` to `e^{-0.05}` per step is not excluded. The
-    measurement does not make the error terms here effective: the proofs use Tao's bound at
-    `n` about `(log x)^{1/8}`, which is at most 3 at every computable height.
+  * how fast Tao's mixing is (`src/chi_pow2.py`, `src/syrac_fourier.py`). A dynamic program
+    over the level and the sum of the valuations computes a Fourier coefficient of
+    `Syrac(Z/3^n)` exactly in `O(n^2)` operations.
+    * The largest coefficient sits at the frequencies `+-2^j` with `2^j` about `3^n/90`. That is
+      checked over all frequencies up to `n = 17`, and over several families of frequencies
+      beyond.
+    * It decays exponentially: 0.0014 at `n = 40`, `1.6 * 10^{-5}` at 100, `4.0 * 10^{-28}` at 1000.
+    * The rate per step falls to 0.056, close to `I(log2 3) = 0.05498`, the large-deviation rate
+      of the event that an orbit grows over `n` steps. An exact identity of the independent
+      review explains why.
+    * Conjecture: the maximum is `e^{-(0.05498 + o(1)) n}`. Tao proves decay faster than every
+      power, and I found no proof of exponential decay.
+
+    Between `n = 20` and 100 the decay looks like `n^{-2}`, which is what an earlier Monte Carlo
+    version of this remark reported. The independent review of that version found three
+    over-claims, all corrected. The exact computation was added after that review and is
+    checked by me only. None of this makes the error terms here effective: the proofs use Tao's
+    bound at `n` about `(log x)^{1/8}`, which is at most 3 at every computable height.
   * The raw proportion converges slowly. Below `2^28` the proportion of the integers whose
     orbit passes through 5 is 0.938 with a ripple of `1.3 * 10^{-4}` that falls by 3% between
     `2^20` and `2^27`; the frequencies and decay rates of its three strongest components are
