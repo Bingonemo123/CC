@@ -216,10 +216,11 @@ it to windows. Given those three statements it proves:
   `2^j m`, `m < 2^71`, give more below `log X = 2^1862`). All of this holds for every closed set, and for
   `3n - 1` too, so it says how two trees would lie, not that there is one.
 
-None of this bounds `d_1` from below. (Mazur's preprint on convergence in logarithmic time, read
-here with its counting steps and arithmetic checked but not every estimate, and with a Lean
-formalization that was not compiled here, states an explicit positive lower density of
-the tree of 1; with Theorem 32, `d_1` would then exist and be positive. See `notes/literature-2026.md`.) The proofs have been reviewed independently, part by
+None of this bounds `d_1` from below. (Mazur's preprint on convergence in logarithmic time
+states an explicit positive lower density of the tree of 1; with Theorem 32, `d_1` would then
+exist and be positive. Every step of its qualitative statement (Sections 2 to 7) has been
+checked here from Tao's Proposition 1.14, with no error found; its explicit constants
+(Section 8) and its Lean formalization were not checked. See `notes/literature-2026.md`.) The proofs have been reviewed independently, part by
 part; the status of each review is at the end of that note (all items have been reviewed;
 the last one, the share of an invariant set, in an eleventh review that found no error
 and one gap between the results and their summaries, which is repaired). The pair
@@ -754,16 +755,17 @@ sits at the bottom of the recursion.
 * **Tao's Proposition 7.3.** `notes/window-mixing.md` uses it as stated in the paper. Its
   proof (Sections 7.2 to 7.4 of the paper) was read but not re-derived, by me or by the
   reviewers.
-* **Positive lower density of predecessors.** (See also `notes/literature-2026.md`: search
-  summaries describe the claim and a Lean development, still unread.) Step 6 uses a result
-  reported at
-  `proofatlas.ai/formalizations/positive-lower-density-collatz-predecessors/`. The host does not
-  resolve from this environment, so the statement, its hypotheses and its verification status
-  could not be read. The strongest bound of this kind in the published literature known to the
-  author of this note is Krasikov and Lagarias, at least `x^0.84` predecessors below `x`;
-  positive lower density for every tree would be a major result and Step 6 stands or falls with
-  it. The mirror map shows that such a result cannot by itself separate the trees: there every
-  tree has positive density.
+* **Positive lower density of predecessors.** Step 6 is Mazur's predecessor theorem (2026
+  preprint, not refereed; `notes/literature-2026.md`). It has since been read in full, with
+  the earlier paper of his from which its analytic input comes, and every step of the
+  qualitative statements has been checked here (December 2026; the computations in
+  `src/check_mazur_section3.py`), with no error found. They rest on Tao's Proposition 1.14,
+  which is published; its proof (through Proposition 7.3) was read, not re-derived. Not
+  checked: the explicit constants of the earlier paper, and the Lean formalizations, which
+  were not compiled. The strongest bound of this kind in the refereed literature is
+  Krasikov and Lagarias, at least `x^0.84` predecessors below `x`. The mirror map shows that
+  such a result cannot by itself separate the trees: there every tree has positive
+  density.
 
 ---
 

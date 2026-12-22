@@ -241,8 +241,22 @@ density zero).
   `2/3 <= (8/9) 3^m U + 44 R C_*/m^2` and the choice `m = 132 R C_* + 1`, and the constant
   `c_a = 3/(256 R 3^m)`. I found no error. Proposition 3.1 is not proved in this paper
   (its Appendix A says which estimates of the preceding paper give it); that paper is
-  listed next; its Sections 3 to 7, from which Proposition 3.1 is taken, were read, with
-  the checks listed there. So the theorem rests on them. The constants are not
+  listed next, and every step of its Sections 2 to 7 has been checked here (December 2026,
+  the list there). *Appendix A, checked (December 2026).* A.1 is (2.2), (2.3) of that paper;
+  the law of `Y_k` there is the law of Tao's `Syrac(Z/3^k Z)` (the same sum with the
+  geometric variables relabelled), so (2.3) is Tao's Proposition 1.14. A.2 uses (8.7)
+  (`prod p_j >= 255/256`, checked) to choose a unit class `y` modulo `3^q` with
+  `g_N(y) >= 255/256`, and then bounds the later central variation, the last-block
+  comparison and the excluded last-block mass by `1/16`, `1/8`, `1/8` from the explicit
+  majorants of Section 8.3, which were not checked. That step does not need them: the
+  three errors are bounded uniformly in the representative `R >= 16^b` and in `X` by
+  tails that tend to 0 (items (e) and (f) there; the larger caps `K_j = 16 + floor(j/100)`
+  change only the polynomial factors), so a later stage `N`, fixed before `y`, makes
+  their sum below `255/256 - 2/3`, and (3.6) holds with `2/3` as stated. A.3 is the
+  reduction of Proposition 5.3 (item (g)), and A.4 is Lemma 6.2 (item (h)) with
+  `X > 16^{b_n}/(4 * 3^{b_n}) >= 3^{k_n}`. So the predecessor theorem, without its
+  explicit constants, rests on Tao's Proposition 1.14 (published) and on steps checked
+  here. The constants are not
   effective (the seed `R` is existential). The paper states that the main theorem and
   the corollary have a Lean 4 formalization with only the standard axioms, and that the
   exposition and Proposition 3.1 as a combined statement are not themselves formally
@@ -311,11 +325,71 @@ density zero).
   (iv), the reduction formula in (iii), Lemma 6.2 and Proposition 6.3 (the assembly), and
   the exact inequalities (7.2), (7.8) and (7.9) in 60-digit arithmetic ((7.9) holds with
   the margin `0.0002`). The PDF text loses superscripts: `b_0 >= 32^5` and `b_0 = 512^5`.
-  *Not checked:* the estimates (3.6) to (3.11) in detail, the uniformity in Proposition
-  5.2, and Section 8.1, whose explicit mixing constant is proved only in the Lean
-  development. *What it rests on.* For the qualitative statement (positive lower density
+  *Sections 3 to 5 in detail (December 2026; the computations are in
+  `src/check_mazur_section3.py`, 22 checks, all pass).* No error was found. The steps, as
+  reconstructed here (the PDF text loses brackets and superscripts: `K_j = floor(j/100)` in
+  (3.4), `b = 2^80` and `K_j = 16 + floor(j/100)` in Section 8):
+  (a) *The concentration bound.* `A - 2` has the cumulant `psi(l) = -l - ln(2 - e^l)`, and
+  `psi(l) <= 1.35 l^2` on `|l| <= 1/4` (`8 l^2` is needed); Chernoff with
+  `l = min(v/(16t), 1/4)` gives `2 exp(-min(v^2/(32t), v/8))`. The exact tails are at most
+  0.5 times this for the `t` tested.
+  (b) *(3.6).* An early central crossing (or a crossing before `l_b`) or a late miss means
+  `|A_s - 2s| >= 0.415 m_b - 1 >= m_b/3` at one of at most `2b + 2` depths `s <= 2b`, each
+  of probability at most `2 exp(-m_b^2/(576 b))` (as `m_b/24 >= m_b^2/(576 b)`). The barrier
+  does not decrease, so the gap at the crossing step is at least 1, and memorylessness
+  removes exactly `2^{-(K+1)}`. The strip constant uses `e^x >= x^35/35!`.
+  (c) *(3.7).* On the event that the last `|w|` letters of the chain `Y_q` are `w`,
+  `Y_Q = Phi_w(Y_{Q-|w|})` with `Y_{Q-|w|}` independent of them; so `T_w rho_{Q-|w|}` is
+  `(2/3) 3^Q` times the law of `Y_Q` restricted to that event (checked exactly modulo `3^5`),
+  and for a prefix-free `V` the sum is at most `rho_Q` with the missing mean
+  `(2/3)(1 - p(V))`. Replacing `rho_k` by `rho_{Q-|w|}` costs `(2/3) C_A k^{-A} p(V)` by
+  Lemma 2.1, and `rho_Q` against `rho_l` costs `(2/3) C_A l^{-A}`: (3.7) holds with the
+  factor `2/3` on all three terms.
+  (d) *(3.9).* In a class with fixed total depth `D` and valuation `A` the weight
+  `W = 3^D 2^{-A}` is fixed and `W R + beta = M` with `0 <= beta <= 2^{b_0+1}` (one word has
+  offset at most `(3/2)^d <= 2^b`, and the tail sums because the next weight is at most
+  `16^{-floor(b/100)}`). `R` and `D` fix the history (the forward orbit and its first
+  crossings), so a class adds at most `W (2^{b_0+1}/(W 3^q) + 1)` to `H_{n,q}(y)`, and
+  `W <= 16^{b_0 - b_n}` because `sum_j floor(b_j/100) = b_n - b_0`. The range of `A`: with
+  `sB(x) = B(x)` for `x >= 0` and `-B(-x)` for `x < 0`, `sum_j sB(d_j - b_j)` differs from
+  `B(D) - B(B*)` by less than `n + 1`.
+  (e) *(3.10), (3.11).* `W* <= 2n b_0^{3/5} G^n` since `(101/100)^{3/5} <= G`,
+  `K* + 4n + 1 <= 6(n+1)^2`, both moduli are below `2 b_n`, and with `k_n >= b_n/8`,
+  `b_n >= b_0 (201/200)^n` and `2^{-(K_n+1)} <= 2^{-n/100}` the increment is at most
+  `C (n+1)^3 (q_1^n + q_2^n)`, `q_1 = 0.9768`, `q_2 = 0.99955`. Only `M >= 16^{b_0}` enters, so
+  the bound is uniform in `M`.
+  (f) *Proposition 5.2.* Per word, `2^A 3^{-d}` lies in `[(4/3)^b/2, 2^{K+1} (4/3)^b]`, and
+  `M - beta` in `[M/2, M]`; so all generation-`n` endpoints lie within the factor
+  `2^{K* + 2n + 1} <= 2^{sigma_n}` of one another, and the selected shifts take at most
+  `sigma_n + 1 <= 5(n+1)^2` values whatever `X` is. For each shift, (3.7) applies to the full
+  first-crossing family; the barrier is at least `2 e_b` from its mean at `l_b` and at
+  `h_b` (`H(l_b) >= 2 l_b + 2 e_b` uses `u >= 0`), which gives the rejection
+  `4 e^{-b/640000} + 2^{-(K+1)}` (the paper states the weaker `b/2560000`). In Lemma 5.1, a
+  failure of (5.2) gives `A_{s-1} - 2(s-1) < -floor(b/8) + 3 <= -b/16`. The budget
+  `z/4 + z/8 + z/8` leaves `a = z(M)/2`.
+  (g) *Proposition 5.3.* Reducing the last valuation by `2j` keeps it positive (the
+  partial sum before it is below the barrier) and keeps every predicate; the source becomes
+  `4^j x + (4^j - 1)/3` and the weight is multiplied by `4^{-j}`. The coarse part is
+  `(8/9) 3^m U` since `rho_m <= (2/3) 3^m`. For the error, each source of the reduced family
+  has charge at most `P/x` (Lemma 6.1) and lies in `[X, 32X)` with `X >= 3^b >= 3^k`, so a
+  class modulo `3^k` holds at most `33 X/3^k` of them, and `F_j` permutes `G_k`: the error
+  is at most `44 P <|rho_k - rho_m o pi|>_k <= (88/3) P C_2/m^2`, within the stated
+  `44 P C_2/m^2`.
+  (h) *Lemma 6.2.* With `r_b >= 0.229 b - 1.42` and `b_{j+1} <= 1.01 b_j`, (6.2) holds when
+  `0.0388 b_j - 2.83 > sigma_j + K_j + 1`, which the paper's `sigma_j + K_j <= b_j/200`
+  gives for `b_j > 113`.
+  (i) *Section 7.* For (7.3), a central word has `A_j L >= 2 d_j L - g |d_j - b_j| - L` and
+  the terminal word `A >= 2s - floor(b_n/8)` by (5.2). (7.4) is the telescoped orbit, every
+  odd value before 1 being at least `2^{2b-2}`. (7.5) and (7.6) follow, with
+  `L/800 + 10^{-6} <= 219/250000`. (7.2) is the word-by-word bound
+  `log R' >= log R + b g - 2L` with the shift loss `r_{b_n} L` at the last word.
+  (j) *Section 8.3, first step.* `1 - p_j <= (2^{-23} + 2^{-16})(199/200)^j` and
+  `prod p_j >= 255/256` (8.7).
+  *Not checked:* Section 8.1, whose explicit mixing constant is proved only in the Lean
+  development, and the explicit majorants of Section 8.3 after (8.7). *What it rests on.* For the qualitative statement (positive lower density
   with constants that are not computed) the only outside input is Tao's Proposition 1.14,
-  which is published; with that, the qualitative statement rests on Sections 2 to 7.
+  which is published; with that, the qualitative statement rests on Sections 2 to 7, and
+  every step of those has now been checked here (above).
   *The Lean development.* The source package (v2.1) has 389 Lean files and Mathlib (with the packages Mathlib uses) as its
   only dependency besides the standard Lean libraries. Its top-level file defines the
   ordinary map `n/2`, `3n + 1`, counts the `n < X` with `0 < n` and some `k <= C ln n` with
@@ -375,11 +449,11 @@ Three consequences.
    (`src/descent_bound2.py`): the elementary method has content down to about `2^500` for
    1000-bit starts and `2^560` for 10000-bit starts, and never near `2^71`.
 3. **Papers still to read**: Shaik's (to compare its transport lemma with Lemma 7 and
-   Corollary 2 here), the estimates (3.6) to (3.11) of Mazur's paper with the explicit
-   positive density of the tree of 1 in full detail, a compiled check of its Lean
-   development, the preprint of Luo, Kolpakov and al-Jammas (its abstract
-   describes the route of `notes/window-mixing.md`: ternary mixing transferred to
-   integers in long intervals), and Leen's two preprints. They are not on arXiv and not
+   Corollary 2 here), Sections 8.1 and 8.3 of Mazur's paper (the explicit constants;
+   Sections 2 to 7 have been checked), a compiled check of its Lean development, the
+   preprint of Luo, Kolpakov and al-Jammas (its abstract describes the route of
+   `notes/window-mixing.md`: ternary mixing transferred to integers in long intervals),
+   and Leen's two preprints. They are not on arXiv and not
    reachable from this environment; placing the PDFs in the repository would let a later
    session check them against the notes. Petojević and Tamura has been read (above).
 
