@@ -402,9 +402,11 @@ For `j` near `n log2 3` the event `m = k` asks the last `n - k` letters to sum t
 step 0.574 between `k = 100` and 200, 0.561 between 500 and 1000, against
 `-ln(log2 3 - 1) = 0.536`. So the series is dominated by `e^{-I n}` times a sum over `k` with
 ratio about `e^{-0.02}`. It converges, but slowly, which is why the rate is approached so
-slowly. The term `m = 0` alone has size about `e^{-I n}/sqrt(n)` when the phases are near 1.
-So no bound `C e^{-c n}` with `c > I(log2 3)` can hold for all primitive `xi`, unless the
-other terms cancel it.
+slowly. The term `m = 0` alone, restricted to the paths on which the phases are near 1, has size
+`e^{-I n}` times a power of `n`. Those paths must have `T_1 <= j`, and their walk
+`sum_{l < i} (a_l - log2 3)` must stay below its final value plus a constant, a ballot-type
+condition that costs only a power. So, heuristically, no bound `C e^{-c n}` with
+`c > I(log2 3)` can hold for all primitive `xi`, unless the other terms cancel this one.
 
 *Conjecture* (from these computations, not proved):
 `max_{3 ∤ xi} |chi_n(xi)| = e^{-(I(log2 3) + o(1)) n}`.
