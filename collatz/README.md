@@ -159,8 +159,9 @@ and `notes/literature-2026.md`.** In short:
   (Petojević and Tamura, Theorem 13.19); the proof is written out in the coordinates of
   that note and checked step by step (N28, N29). The part without a rate (Theorem 2) has
   had an independent review: no error, one case missing in an older lemma, now added. The
-  rate (Lemmas 8 and 9, Theorem 3) and its corollaries are checked by me only. `C` is not
-  computed.
+  rate (Lemmas 8 and 9, Theorem 3) and Corollaries 4 to 6 have had a second review: no
+  error in the proofs; the last sentence of Corollary 6 (d) was vacuous as stated and is
+  corrected, and several remarks were narrowed. `C` is not computed.
 * **What it gives for two trees** (`notes/pair-chain.md`, Corollaries 4 and 6; checked by
   me only). Any two sets closed under the map, such as the tree of 1 and a second tree,
   are almost never both present in a window of `W` consecutive integers at the height

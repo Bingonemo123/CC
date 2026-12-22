@@ -171,8 +171,9 @@ it to windows. Given those three statements it proves:
   The handoff's Step 1 is proved there in full, with the rate
   `f_t(c) <= C sqrt( (1 + log2(2 + |c|))/t )` (Theorem 3; statement and mechanism from
   Petojević and Tamura, Theorem 13.19; `C` not computed), and in the handoff's form on
-  progressions (Corollary 5). The part without a rate has had an independent review (no
-  error); the rate and the corollaries are checked by me only. Corollary 4: two sets
+  progressions (Corollary 5). The part without a rate and the rate with Corollaries 4 to
+  6 have each had an independent review (no error in the proofs; one statement and
+  several remarks corrected). Corollary 4: two sets
   closed under the map are almost never both present in a window of `W` consecutive
   integers at the height `x` if `W sqrt(log W) << sqrt(log x)`. Corollary 6: a closed set of
   positive density has runs of that length, and if every run of a bounded number of

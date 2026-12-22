@@ -2583,9 +2583,9 @@ low1 = (hi15 + r29 * hi2) / 2                     # the factor of a change at le
 ok1 = hi2 ** 2 > Fr(1, 2) and hi15 ** 2 > Fr(3, 2) and low1 < Fr(931, 1000) and low1 < phi_hi < Fr(96594, 100000)
 if MUT29 == 1:
     ok1 = ok1 and (hi15 + hi2 / r29) / 2 < 1       # the same factor with the weight of level 2 inverted
-Cstar = 801
-Ce = (1 + 0.9 + Cstar) / 2
-phi = float(phi_hi)
+Cstar_lo = 800                                    # c_sum falls as C_e grows: a lower bound for C_* is needed
+Ce = (2 + Cstar_lo) / 2                           # C_e = (2 + C_*)/2 > 401
+phi = float(phi_hi)                               # c_sum grows with phi: an upper bound for phi is needed
 Me = 2 * Ce / (1 - phi)
 rho2 = (1 + phi) / 2
 c_sum = 7 * (math.pi / math.sqrt(6)) / (Me * (1 - rho2) ** 2)

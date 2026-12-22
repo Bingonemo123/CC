@@ -34,7 +34,9 @@ in the coordinates of this note and checked step by step. The result is theirs.
   consecutive integers; and if every run of a bounded number of consecutive integers
   contains a start that reaches 1, then almost every integer reaches 1.
 
-The part from Lemma 8 on has **not been reviewed by anyone but me**.
+The part from Lemma 8 to Corollary 6 has had one independent review (no error in the proofs;
+the statement of Corollary 6 (d) and several remarks were corrected). Corollary 7 has not
+been reviewed in depth.
 
 ## Setting
 
@@ -399,9 +401,10 @@ not absorbed after 100, 400 and 1600 ticks is `0.48, 0.38, 0.26` for `c = 1`,
 ## The rate
 
 The lemmas above also give the rate of Proposition 5, by counting the attempts to meet.
-This is Theorem 13.19 of Petojević and Tamura; the proof here uses only (Q), Lemmas 4 (b),
-5, 6 and 7. It does not use Proposition 6, and it proves Proposition 6 and Theorem 2
-again. This part has not been reviewed by anyone but me.
+This is Theorem 13.19 of Petojević and Tamura; the proof here uses only (Q), Lemmas 2,
+4 (b), 5, 6 and 7, and the count of visits in the proof of Lemma 7. It does not use
+Proposition 6, and it proves Proposition 6 and Theorem 2 again. This part was reviewed
+once (see the last section).
 
 ## Lemma 8 (the way back to level 1)
 
@@ -550,8 +553,9 @@ least `1/2`, so `p (1 - p) > eps/2`; a window with a member of both sets has
 most `((W - 1)/(2W)) max f_t(c)`. ∎
 
 Tested exactly on blocks of real orbits (N29), for the orbits through 5, 7 and 17 against
-their complements, `t = 10, 11`, `W = 8, 16`: the left side is `0.04` to `0.18`, the middle
-`0.36` to `0.42`.
+their complements, `t = 10, 11`, `W = 8, 16`: the left side is `0.04` to `0.18`, the bound
+`W^{-2} sum_{0 < c < W} (W - c) f_t(c)` of the proof `0.36` to `0.42`, and the middle `0.48` to
+`0.49`.
 
 ## Corollary 5 (the estimate of the handoff's Step 1)
 
@@ -576,7 +580,9 @@ most `N f_t(h) + 2^t + 2^{t+1}`. For the second form, `t >= (log2 N)/4` for `N >
 Theorem 3. ∎
 
 Tested exactly (N29) on six progressions with `N` between 3000 and 6000: for instance
-2471 exceptions against the bound 3136 for the integers 1 to 4096 and `h = 1`.
+2471 exceptions against the bound 3136 for the integers 1 to 4096 and `h = 1`. Only the cases `h = 1, 2`
+are tests at these `N`: in the other three `t <= 6` and `f_t(h) >= 0.98`, so the bound exceeds
+`N`.
 
 ## Corollary 6 (a closed set of positive density contains long runs; what a block plan needs)
 
@@ -597,9 +603,8 @@ member of `G`, then at most `(W - 1)(2^t Phi_W + 1/2)` integers of `B` are outsi
 integers `W(t) >= 2` with `W(t) sqrt( log2 W(t)/t ) -> 0` (for instance a constant) such that
 for every large `t`, every `W(t)` consecutive integers between `2^t` and `2^{t+1} + W(t)`
 contain one that reaches 1. Then the integers that do not reach 1 have natural density 0.
-If moreover some number `e` that does not reach 1 has predecessors of positive upper
-density, this is a contradiction: so under these two hypotheses every positive integer
-reaches 1.
+If moreover every positive `e` with `3 ∤ e` has predecessors (starts whose orbit passes
+through `e`) of positive upper density, then every positive integer reaches 1.
 
 *Proof.* (a) Let `m` be the mean of `p(n)` over `n` in `B`, and `p' = 1 - p`. A window with
 `1/2 < p < 1` has `1 - p >= 1/W`, so `p <= 1 <= 2W p (1 - p)`; a window with `p <= 1/2` has
@@ -611,29 +616,35 @@ times the mean of `p (1 - p)`, which by the proof of Corollary 4 is at most
 which satisfies the same hypothesis. (d) By (c) with `N_0 = 1` and `B = [2^t, 2^{t+1})`, and
 Theorem 3, the proportion of `B` outside `G` is at most
 `W(t) ( C_3 sqrt( (1 + log2(1 + W(t)))/t ) + 2^{-t} )`, which tends to 0; a set whose
-proportion in `[2^t, 2^{t+1})` tends to 0 has natural density 0. The predecessors of `e` do
-not reach 1. ∎
+proportion in `[2^t, 2^{t+1})` tends to 0 has natural density 0. An orbit that does not reach
+1 has a point not divisible by 3: if `u` is its first odd point, `T(u) = (3u + 1)/2` is
+`2 (mod 3)`. The predecessors of that point do not reach 1, so they lie in a set of density
+0. (For the map `n/2`, `3n + 1` of Mazur's theorem "passes through `e`" means the same for a
+number `e = 2 (mod 3)`, since the values that `T` skips, `3m + 1`, are `1 (mod 3)`.) ∎
 
 Remarks.
 
 * *Both trees at once.* Corollary 4 is a statement about two closed sets together: the
-  product of their local proportions is small in the mean. If the tree of 1 and a second
-  tree both had positive density, then at the height `x` the integers would be divided
-  into stretches much longer than any `W` with `W sqrt(log W) << sqrt(log x)`, each almost
-  entirely in one tree, and by (a) each of the two trees would contain runs of that
-  length. The windows in which both are present in proportions above `eps` are a
-  proportion `O( sqrt(log W/log x)/eps )` of all windows.
+  product of their local proportions is small in the mean. At the height `x`, all but a
+  small proportion of the windows of a length `W` with `W sqrt(log W) << sqrt(log x)` lie
+  in one tree or outside both (in one tree, if the two have density 1 together); this
+  does not need the densities to be positive. If the tree of 1 and a second tree both
+  had positive density, then by (a) each of the two would contain runs of that length.
+  The windows in which both are present in proportions above `eps` are a proportion
+  `O( sqrt(log W/log x)/eps )` of all windows (by the statement of Corollary 4 for `G` and
+  its complement, since `p' <= 1 - p`; the statement for two sets alone gives `eps^{-2}`).
 * *What a block plan needs.* The handoff's Section 3 has a start that reaches 1 in every
   interval `[A, 4A/3)`. By (d), what would be enough for density one is such a start in
-  every block of `W` consecutive integers, with `W` bounded or growing more slowly than
-  `sqrt(log x/log log x)` at the height `x`. Between a block of length `x/3` and a block of
-  that length nothing is proved here. With the density one in hand, the handoff's Step 6
-  would finish: it is Corollary 1.2 of Mazur's paper on predecessor sets (the predecessors
-  of every `e` prime to 3 have positive lower density). I read that paper; its elementary
-  part has no error that I could find, and its analytic input is taken from an earlier
-  paper of the author that I have not read (`notes/literature-2026.md`). So, given that
-  theorem, the conjecture is equivalent to the statement that the gaps between the
-  starts that reach 1 are bounded.
+  every block of `W` consecutive integers, with `W` bounded or `W = o( sqrt(log x/log log x) )`
+  at the height `x`. Between a block of length `x/3` and a block of that length nothing is
+  proved here. With the density one in hand, the handoff's Step 6 would finish: it is
+  Corollary 1.2 of Mazur's paper on predecessor sets (from its Theorem 1.1: the
+  predecessors of every `e` prime to 3 have positive lower density). I read that paper;
+  its elementary part has no error that I could find, and its analytic input is taken
+  from an earlier paper of the author, of which I read the statements and the constants
+  but not the proofs (`notes/literature-2026.md`). So, given that theorem, the conjecture
+  is equivalent to the statement that the gaps between the starts that reach 1 are
+  bounded.
 * *What it cannot do.* The corollaries hold for every closed set, and they hold for
   `3n - 1` as well, where three cycles are known: that map is `n -> -T(-n)`, so its pairs
   with the shift `c` are the pairs of `T` with the shift `-c`, and Theorem 3 covers both
@@ -648,7 +659,59 @@ Remarks.
   there, and I have not searched beyond the papers of `notes/literature-2026.md`.
 * *Not effective.* `C_3` is not computed. Measured, `f_t(1)` is `0.61` at `t = 16` and about
   `11/sqrt(t)` for large `t`. So for `W = 2` the bound of part (c) is below 10% of the block
-  only from `t` about 12000, and below 1% only from `t` about `10^6`.
+  only from `t` about 12000, and below 1% only from `t` about `1.2 * 10^6` (extrapolated from
+  `t <= 65536`).
+
+## Corollary 7 (a dichotomy for the runs, given Mazur's theorem)
+
+Assume Mazur's theorem on predecessor sets (Theorem 1.1 of *Positive lower density of
+Collatz predecessors*; see `notes/literature-2026.md` for what was checked of it): for every
+positive `a` with `3 ∤ a` there are `c_a > 0` and `X_a` with `#{ x < X : x reaches a } >= c_a X`
+for all `X >= X_a`, for the map `n/2`, `3n + 1`. Then exactly one of the following holds.
+
+(i) Every positive integer reaches 1.
+
+(ii) There are `c > 0` and `t_1` such that for every `t >= t_1` at least `c 2^t` of the `n` in
+`[2^t, 2^{t+1})` begin a run `n, n + 1, ..., n + W_t - 1` of `W_t = ceil( c sqrt( t/log2 t ) )`
+consecutive integers none of which reaches 1.
+
+*Proof.* (ii) excludes (i). Suppose that (i) fails, and let `E` be the set of the positive
+integers that do not reach 1. Then `E` is not empty, and for every `n >= 1`, `n` is in `E`
+exactly when `T(n)` is. An orbit that does not reach 1 has a point `a` not divisible by 3
+(if `n = 2^j u` with `u` odd, the number `3u + 1`, or its half `T(u)`), `a` does not reach 1,
+and `E` contains every start that reaches `a`. So `#(E cap [1, X)) >= c_a X` for `X >= X_a`.
+
+*Every dyadic block has a positive share.* Let `b_s = #(E cap [2^s, 2^{s+1}))`. Doubling maps
+`E cap [2^s, 2^{s+1})` into `E cap [2^{s+1}, 2^{s+2})` injectively, so `b_s` does not decrease. Let
+`k = ceil( log2(2/c_a) )`. For `2^{t+1} >= X_a` we have `sum_{s <= t} b_s >= c_a 2^{t+1}` and
+`sum_{s <= t-k} b_s < 2^{t-k+1} <= (c_a/2) 2^{t+1}`, so `k b_t >= sum_{t-k < s <= t} b_s >= c_a 2^t`.
+
+*Runs.* Corollary 6 (a) for `E`, with `N_0 = 1`, `B = [2^t, 2^{t+1})` and `W = W_t` (at least 2
+for large `t`), gives at least `b_t - (W - 1)(2^t Phi_W + 1/2)` starts of runs of `W` members of
+`E` in `B`, and by Theorem 3, `Phi_W <= C_3 sqrt( (1 + log2(1 + W))/t )`. For large `t`,
+`1 + log2(1 + W_t) <= log2 t`, so `(W_t - 1) Phi_W <= c C_3`. With `c = c_a/(4 k (C_3 + 1))` the
+number is at least `(c_a/k) 2^t - (c_a/(4k)) 2^t - W_t/2 >= (c_a/(2k)) 2^t >= c 2^t` for large `t`. ∎
+
+Remarks.
+
+* *What it adds, and what it does not.* By Corollary 4 with `G'` the complement, all but a
+  proportion `O(c C_3)` of the windows of length `W_t` are of one kind, and the number of
+  runs in (ii) is the number of the members of `E` in the block up to `O( W_t Phi_W 2^t )`.
+  So (ii) is Mazur's Corollary 1.2 (positive lower density of `E` unless `E` is empty)
+  written in terms of runs; the content added here is that a counterexample would not be
+  one orbit or a sparse set but a positive proportion of runs of length about
+  `c sqrt(log x/log log x)` at every scale `x`. The conjecture is equivalent to: for every `c > 0` there are arbitrarily
+  large `t` for which fewer than `c 2^t` of the `n` in `[2^t, 2^{t+1})` begin such a run.
+* *Nothing decides between (i) and (ii).* Both sides are about heights where nothing can be
+  computed: `c_a`, `X_a` and `C_3` are not effective, and every integer below `2^71` reaches
+  1. For the map `3n - 1`, whose cycles through 5 and 17 avoid 1, the analogue of (i) is
+  false; if the analogue of Mazur's theorem holds there (not checked), it is in case (ii).
+  Measured (`src/basins_3nm1.py`): among random `n` in `[2^t, 2^{t+1})`,
+  the proportion for which `n, ..., n + 7` all miss the basin of 1 under `3n - 1` is 0.33,
+  0.45, 0.54, 0.60 for `t = 32, 128, 512, 2048` (3000 to 20000 samples), rising towards the
+  share 2/3 of the other two basins; the proportion of the `n` for which `n` and `n + 1` lie
+  in different basins is 0.33, 0.22, 0.13, 0.08. So the second case is not absurd in
+  itself, and an argument that holds for both maps cannot exclude it.
 
 ## What the simulation adds
 
@@ -684,10 +747,23 @@ by about `4.82 J`. This is the gap `r_high - r_low` of the split windows in
   `f_t(c)` by simulation for `|c|` up to `10^30`; and exactly, on real orbits, Corollaries 4,
   5 and 6 (a). Eight deliberate errors are detected. The simulated parts can only show
   that the bounds are not violated at the sizes tried; they do not support the proofs.
+  At these sizes `f_t(c)` is close to 1, so most of the exact comparisons are weak: for
+  Corollary 5 only the cases `h = 1, 2` can fail, and for Corollary 6 (a) only 3 of the 32
+  bounds are positive. (The constant of Lemma 9 was computed with the upper bound 801 for
+  `C_*` until the second review pointed out that a lower bound is needed; it now uses 800.)
 * A review by an independent reader of the part without a rate (Lemma 1, Lemma 2, Lemma 4
   (b), (Q), Lemmas 5 to 7, Proposition 6, Theorem 2, Corollary 3), with programs of its
   own: no error. It found the case `(1, 0)` missing in the proof of Lemma 4 (b), a
   description of the labels in the Setting that contradicted row 4 of Lemma 1 by a sign,
   the heading "every pair meets" for a statement about almost every start, and five
   smaller points; all are applied.
-* Not reviewed by anyone but me: Lemmas 8 and 9, Theorem 3, Corollaries 4 to 6.
+* A second review, of the rate (Lemmas 8 and 9, Theorem 3, Corollaries 4 to 6, the remarks)
+  and of Theorem 62 (d), (e) of `notes/window-mixing.md`, with programs of its own: no
+  error in the proofs. It found that the last sentence of Corollary 6 (d) was vacuous as
+  stated (a hypothesis about one `e` that does not reach 1 contradicts the other
+  hypothesis; the statement is now about every `e` prime to 3, with the missing step in
+  the proof), the middle term of Corollary 4 mislabelled in the tested values, an
+  over-claim in the remark "Both trees at once" and in the first remark after Corollary 7,
+  the growth condition `W = o( sqrt(log x/log log x) )` stated too weakly, and five smaller
+  points; all are applied.
+* Not reviewed in depth: Corollary 7 (the second review checked its proof briefly).

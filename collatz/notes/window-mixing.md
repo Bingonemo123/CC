@@ -3506,7 +3506,9 @@ with the `eps_1`, `eps_3` of Theorems 54 and 58, and with `D` the set of the unb
 orbits. (b) holds for `G*_i` with `2/delta` in the place of `2 rho(r)/delta`.
 
 Moreover, let `m_M(y) = sum_{i <= M} d(G_i(y))`, the mean of `min(g_y, M)` over all odd
-integers, and `m~_M(y) = int_0^{b/2} E^{H(B-x)}[ min(c, M) ] pi(dx)`, its model value. Neither
+integers, and `m~_M(y) = int_0^{b/2} E^{H(B-x)}[ min(c, M) ] pi(dx)`, the mean of the true count of the
+first `n_0` steps under the uniform law on `[0, H)`, averaged against `pi` (by (F2), (F3) it
+is the model value `int E[ min(c~, M) ] pi(dx)` up to `o(1)`). Neither
 depends on `G`. Then, as `y -> infinity`,
 
     (d)    -M d(G) d(D) - o(1)  <=  sum_{i <= M} d( G cap G_i(y) )  -  d(G) m_M(y)   <=  M d(G cap D) + o(1),
@@ -4163,9 +4165,10 @@ Remarks.
   opening status, the case `sigma = 1`, `X` need not be a multiple of `2^beta`, the
   cross-references in the proof of Theorem 62, `x_{j_1+1} = H` in (5) of Lemma 61, the
   effective threshold, the N27 entry, and stale sentences of the report.
-* Not reviewed by anyone but me: Theorem 62 (d), (e) in the form written here (the
-  reviewer proposed them; for `G*_i` they are not claimed), the proof of the rate in
-  `notes/pair-chain.md` (Lemmas 8 and 9, Theorem 3, Corollaries 4 to 6) and N29, the comparison of the residue-class statements with the
+* A twelfth review, of Theorem 62 (d), (e) in the form written here and of the rate in
+  `notes/pair-chain.md`: (d) and (e) follow from the proof as written; one wording point
+  (what `m~_M` is) applied. The findings on the rate are listed in that note.
+* Not reviewed by anyone but me: N29 (the reviewer read it but did not use it), the comparison of the residue-class statements with the
   literature in the remarks after Corollary 39 (the reviewers could not read that
   preprint), the checks N20 to N26, the measured profile and the first-moment remark
   added to "The levels of a tree" after its review, what was changed in the three
