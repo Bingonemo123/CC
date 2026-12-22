@@ -267,8 +267,8 @@ density zero).
   `X > 16^{b_n}/(4 * 3^{b_n}) >= 3^{k_n}`. So the predecessor theorem, without its
   explicit constants, rests on Tao's Proposition 1.14 (published) and on steps checked
   here and by an independent review (see the next entry). As stated, the constants are not effective (the seed `R` is existential); Lemma A
-  of `notes/predecessor-constant.md` makes the seed explicit, and Proposition B there gives
-  `log(1/c_a) = O_A(a^{1/A})` for every `A`. The paper states that the main theorem and
+  of `notes/predecessor-constant.md` bounds the seed explicitly (`R <= K_0 a`), and Proposition B
+  there gives `log(1/c_a) = O_A(a^{1/A})` for every `A`. The paper states that the main theorem and
   the corollary have a Lean 4 formalization with only the standard axioms, and that the
   exposition and Proposition 3.1 as a combined statement are not themselves formally
   checked; it was written with substantial help from AI models and has had no human peer

@@ -27,10 +27,10 @@ and `notes/literature-2026.md`.** In short:
   Corollaries 7 and 8 of `notes/pair-chain.md`: runs of about `sqrt(log x/log log x)`
   consecutive non-reachers starting at a positive proportion of the integers, and both
   kinds of start in every window of relative length `(log x)^{-0.0375}`. The constant of
-  Step 6 can be made explicit, with `log(1/c_a) = O(a^{1/A})` for every `A`
-  (`notes/predecessor-constant.md`, not reviewed); on the way, the limit density of Tao's
-  Syracuse random variable turns out to be positive on the 3-adic units and not square
-  integrable.
+  Step 6 can be made explicit, with `log(1/c_a) = O(a^{1/A})` for every `A`, and it would be
+  polynomial in `a` if the limit density of Tao's Syracuse random variable were in some `L^p`,
+  `p > 1` (`notes/predecessor-constant.md`, reviewed independently); that density is positive
+  on the 3-adic units and not square integrable.
 * The handoff's finite identities check out.
 * The missing estimate `E_i <= M / (sqrt(i) (ln i)^2)` is not proved, and the measurements say
   it is not a missing logarithm. On exact data up to 65536-bit starts the band average is a
