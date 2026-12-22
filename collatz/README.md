@@ -120,8 +120,8 @@ and `notes/literature-2026.md`.** In short:
     about bounded orbits come out of the proof: the bounded orbits that return to an
     octave `[y, 2y)` from below `y 2^{-sqrt(log2 y)/2}` have a density that tends to 0, and
     almost every `N` has an unbounded orbit or an orbit that stays below
-    `N 2^{2 (log2 N)^{1/8} + 1}`. If predecessor sets have positive density (announced in a
-    preprint that is not refereed and was not read here), `d(D) = 0` means that no orbit
+    `N 2^{2 (log2 N)^{1/8} + 1}`. If predecessor sets have positive density (Mazur's preprint,
+    read here, not refereed; it rests on an earlier paper of his that was not read), `d(D) = 0` means that no orbit
     is unbounded at all. None of this shows that any orbit is bounded, and none of it
     distinguishes the tree of 1.
   * how the points in an octave are divided between invariant sets (Proposition 60,
@@ -167,9 +167,10 @@ and `notes/literature-2026.md`.** In short:
   `x` when `W sqrt(log W) << sqrt(log x)`; a closed set of positive density contains runs
   of that length; and if every run of a bounded number of consecutive integers (or one
   growing more slowly than `sqrt(log x/log log x)`) contains a start that reaches 1, then
-  almost every integer reaches 1. With the reported theorem of Mazur that predecessor
-  sets have positive lower density (not verified here), the conjecture would follow from
-  such bounded gaps. The handoff's Section 3 has a start that reaches 1 in every
+  almost every integer reaches 1. With Mazur's theorem that predecessor sets have
+  positive lower density (read here; its elementary part checked, its analytic input
+  from an earlier paper of his not read), the conjecture would follow from such bounded
+  gaps. The handoff's Section 3 has a start that reaches 1 in every
   interval `[A, 4A/3)`; nothing here closes the distance between `x/3` and `sqrt(log x)`.
   These statements hold for every closed set, also for the map `3n - 1`, which has three
   known cycles, so they say how two trees would have to lie, not that there is only one.

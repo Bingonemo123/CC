@@ -187,11 +187,45 @@ itself was not read. A search summary says that the exponent 7.616 holds for all
 
 - L. Mazur, *Positive lower density of Collatz predecessors*
   ([ProofAtlas, v1.0 of 6 September 2026](https://www.proofatlas.ai/papers/positive-lower-density-collatz-predecessors/paper-v1.pdf)).
-  As summarized: for every fixed positive `a` not divisible by 3, the starts whose orbit
-  reaches `a` have positive lower natural density; corollary: if some positive orbit does not
-  reach 1, the starts that do not reach 1 have positive lower density. The constant is
-  existential. Lean declarations are recorded on the site; one audit note calls the review
-  status "author-verified".
+  **Read here** (December 2026, the whole paper, 8 pages). Theorem 1.1: for every positive
+  `a` with `3 ∤ a` there are `c_a > 0` and `X_a` with `#{x < X : x reaches a} >= c_a X` for
+  every `X >= X_a` (ordinary map `n/2`, `3n + 1`; `a` need not reach 1 and may be even).
+  Corollary 1.2: either every positive integer reaches 1, or the starts that do not have
+  positive lower density; so upper density one for the tree of 1 implies the conjecture.
+  This is exactly the input of the handoff's Step 6.
+  *What the proof consists of.* (i) Section 2, elementary: for every residue modulo `3^q`
+  there is an arbitrarily large odd `R` that reaches `a` and never returns to itself under
+  the Syracuse map (the numbers `R_k = ((3 r_0 + 1) 4^k - 1)/3` with
+  `v_3(R_{k+h} - R_k) = v_3(h)`, and the fact that only finitely many periodic points reach
+  `a`). (ii) Proposition 3.1, the analytic input, taken from the author's preceding paper
+  (*Explicit positive-density Collatz convergence in logarithmic time*, v2.0, ProofAtlas,
+  5 September 2026): for a seed `R` in a suitable residue class, a family of inverse paths
+  ending at `R`, with sources in `[X, 32X)` and weights `3^d 2^{-A}`, whose weighted sum
+  against the mod-`3^k` law of the Syracuse random variable (as a density `rho_k`) is at
+  least `2/3`, together with the mixing bound `<|rho_k - rho_m ∘ pi|>_k <= C_*/m^2`. (iii)
+  Section 4, elementary: since `R` has no return, distinct paths have distinct sources;
+  a count in residue classes removes the weight `rho_k`; this gives at least
+  `3 Y/(256 R 3^m)` sources below `Y`. (iv) Section 5: reaching 1 is invariant in both
+  directions along an orbit.
+  *What was checked here.* Sections 2, 4 and 5 line by line: the valuation identity, the
+  injectivity, Lemma 4.2 (`(32X/3^k + 1) <= 33X/3^k` because `3^k <= X`), the inequality
+  `2/3 <= (8/9) 3^m U + 44 R C_*/m^2` and the choice `m = 132 R C_* + 1`, and the constant
+  `c_a = 3/(256 R 3^m)`. I found no error. Proposition 3.1 is not proved in this paper
+  (its Appendix A says which estimates of the preceding paper give it); that paper is
+  listed next, and its Sections 3 to 7, from which Proposition 3.1 is taken, were not read
+  here. So the theorem rests on them. The constants are not
+  effective (the seed `R` is existential). The paper states that the main theorem and
+  the corollary have a Lean 4 formalization with only the standard axioms, and that the
+  exposition and Proposition 3.1 as a combined statement are not themselves formally
+  checked; it was written with substantial help from AI models and has had no human peer
+  review. I have not looked at the Lean code.
+  *What it gives with this repository.* With Theorem 32 of `notes/window-mixing.md` (the
+  tree of 1 has a natural density) and the preceding paper's positive lower density of
+  the tree of 1, the density `d_1` exists and is positive, and the conjecture is
+  equivalent to `d_1 = 1`. With Corollary 6 of `notes/pair-chain.md` it is equivalent to:
+  for some fixed `W`, every `W` consecutive integers beyond some point contain a start
+  that reaches 1. Neither of these is a step towards a proof: they say what would suffice,
+  and every tool here treats all trees alike.
 - R. A. Tavares, *Wirsching's Positive-Predecessor-Density Program: Proofs of Conjectures 1
   and 3*, arXiv:2608.27617v1 (27 August 2026, math.GM, unrefereed). Read here: abstract,
   introduction, related work and its Section 3; not the proofs. What it says about the
@@ -211,9 +245,27 @@ itself was not read. A search summary says that the exponent 7.616 holds for all
   Theorem 47 of `notes/window-mixing.md` goes the other way, in the mean: the number of
   predecessors with exactly `j` odd steps at each scale is the normal density times a
   profile whose size is the density of the predecessor set.
-- L. Mazur, *Explicit positive-density Collatz convergence in logarithmic time*; announcement
-  ([X](https://x.com/LechMazur/status/2096464472973975782)): for every large `X`, at least
-  `cX` integers below `X` reach 1 within `10.46 ln n` steps. A separate item (*Explicit
+- L. Mazur, *Explicit positive-density Collatz convergence in logarithmic time*, v2.1 of
+  6 September 2026 ([ProofAtlas](https://www.proofatlas.ai/formalizations/positive-density-log-time-collatz/);
+  announcement [X](https://x.com/LechMazur/status/2096464472973975782)). **Read in part**
+  (Sections 1, 2 and 8; the construction of Sections 3 to 7 was not read). Theorem 1.1:
+  with an explicit rational `c > 0` and an explicit integer `X_0`, for every `X >= X_0` at
+  least `cX` integers `n < X` reach 1 within `10.46 ln n` steps of `n -> n/2, 3n + 1`. So the
+  tree of 1 has positive lower density, and by Theorem 32 of `notes/window-mixing.md` its
+  natural density `d_1` exists and is positive. The tool is the fine-scale mixing of the
+  Syracuse random variables modulo `3^q` (Tao's Proposition 1.14) with the exponent 6, and
+  Section 8 gives it with an explicit constant: `<|rho_q - rho_m ∘ pi|>_q <= 2C/(3 m^6)`,
+  from a bound `C_* h^{-6409}` for the primitive Fourier coefficients at the level `h`
+  (Lemma 8.1). The paper says that this estimate is proved in the accompanying Lean
+  development, not assumed. The constants are of tower size: `C_*` contains
+  `2^{8192 * 6409 * 2^{3 * 2^170}}`, and the paper says that no practical range is claimed.
+  *For this repository.* This is an explicit form of the input T3 that Theorem 32 of
+  `notes/window-mixing.md` takes from Tao (there with every exponent `A`; with the
+  exponent 6409 only, the argument would have to be redone). It does not revive the hope
+  of using the verification below `2^71`: the error term of that proof is of order 1 at
+  every height that can be verified, whatever the constants (section "Invariant sets"
+  there), and the constant here is astronomically large in addition. I have not checked
+  any of this paper's proofs or its Lean code. A separate item (*Explicit
   positive lower density for the Collatz conjecture*,
   [Hexagon 2610.00249](https://hexagonmath.org/2610.00249v1)) is summarized as giving a
   count `floor(N / 2^(2^(2^163)))`.
@@ -247,7 +299,7 @@ predecessor bound with exponent 0.90 (ProofAtlas).
 | existence of the density of the tree of 1 | Theorem 32 of `notes/window-mixing.md` | Leen, as quoted by Petojević and Tamura (not read) |
 | a rate for the convergence to the density of an invariant set | `C (log x)^{-1/28.6}`, uniform in the set: Theorem 41 of `notes/window-mixing.md`; in Theorems 43 and 44 there, the exponent 0.0375, and `C_m (log x)^{-m/2}` for the proportion averaged `m` times over a binary digit | asked for in Problem 14.6 of Petojević and Tamura (read); no rate found in what was read |
 | equal shares of an invariant set in residue classes | modulo `3^k` with the rate `(log x)^{-A}`: Theorem 38 of `notes/window-mixing.md` | all moduli up to `x^kappa`, rate `(log x)^{-1/2}`: Petojević and Tamura, Theorem 12.40 (read); a better rate is their open Problem 14.6 |
-| positive density of the tree of 1 | not reachable here: every bound is void at `2^71` | Mazur; explicit versions |
+| positive density of the tree of 1 | not reachable here: every bound is void at `2^71` | Mazur, *Explicit positive-density convergence in logarithmic time* (read in part, proofs not checked; explicit tower-size constants, Lean formalization) |
 | density one for the tree of 1 | open | by Mazur's corollary it would be equivalent to the conjecture |
 
 Three consequences.
@@ -263,8 +315,9 @@ Three consequences.
    (`src/descent_bound2.py`): the elementary method has content down to about `2^500` for
    1000-bit starts and `2^560` for 10000-bit starts, and never near `2^71`.
 3. **Papers still to read**: Shaik's (to compare its transport lemma with Lemma 7 and
-   Corollary 2 here), Mazur's positive-density paper (the constants, and what exactly the
-   Lean development covers), the preprint of Luo, Kolpakov and al-Jammas (its abstract
+   Corollary 2 here), Sections 3 to 7 of Mazur's paper with the explicit positive density
+   of the tree of 1 (Proposition 3.1 of his predecessor paper, read above, rests on them),
+   the Lean development, the preprint of Luo, Kolpakov and al-Jammas (its abstract
    describes the route of `notes/window-mixing.md`: ternary mixing transferred to
    integers in long intervals), and Leen's two preprints. They are not on arXiv and not
    reachable from this environment; placing the PDFs in the repository would let a later

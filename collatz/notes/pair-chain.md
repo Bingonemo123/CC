@@ -628,8 +628,10 @@ Remarks.
   every block of `W` consecutive integers, with `W` bounded or growing more slowly than
   `sqrt(log x/log log x)` at the height `x`. Between a block of length `x/3` and a block of
   that length nothing is proved here. With the density one in hand, the handoff's Step 6
-  (the reported theorem of Mazur that the predecessors of every `e` prime to 3 have
-  positive lower density, which I have not verified) would finish. So, given that
+  would finish: it is Corollary 1.2 of Mazur's paper on predecessor sets (the predecessors
+  of every `e` prime to 3 have positive lower density). I read that paper; its elementary
+  part has no error that I could find, and its analytic input is taken from an earlier
+  paper of the author that I have not read (`notes/literature-2026.md`). So, given that
   theorem, the conjecture is equivalent to the statement that the gaps between the
   starts that reach 1 are bounded.
 * *What it cannot do.* The corollaries hold for every closed set, and they hold for
