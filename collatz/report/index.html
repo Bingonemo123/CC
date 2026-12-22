@@ -385,6 +385,16 @@ footer { color: var(--muted); font-size: 0.88rem; border-top: 1px solid var(--ru
 </section>
 
 <section>
+  <h2>The second handoff: frozen blocks and budgets</h2>
+  <p>A later handoff freezes a block of integers and a budget of odd steps, and asks whether the count of starts that reach 1 within the budget must grow when the budget is raised. Its worked examples and its arithmetic restrictions were recomputed or rechecked by hand, and they are correct.</p>
+  <ul>
+    <li><strong>Its count is a weaker form of a statement above.</strong> Counting parity words forces starts below the checked range <span class="m">m</span> only in blocks below <span class="m">m<sup>1.26</sup></span>. “Every window comes down to its floor” does this at every height, once the windows are long enough. Both leave a small share of starts unforced.</li>
+    <li><strong>With one missing start it is the conjecture.</strong> If every other integer up to the block is known to reach 1, the missing start is the least counterexample. Residue conditions cut down where it can lie but never exclude everything: the class of −1 survives every power of 2. A new condition found here is that the least counterexample is the smallest member of its own tree. This excludes, for example, the numbers that are 4 more than a multiple of 9, and leaves about 0.535 of the classes modulo powers of 3.</li>
+    <li><strong>The bounds from both sides do not meet.</strong> If a counterexample exists, Mazur’s theorem says the starts that never reach 1 have positive lower density. The bound on single trees says their share is at most a negative power of <span class="m">log n</span>. These conflict only if a single tree is large, which typical trees are not. Details are in <span class="m">notes/plateau.md</span>; checked by me only.</li>
+  </ul>
+</section>
+
+<section>
   <h2>Where the methods stop</h2>
   <ul>
     <li><strong>Counting first passages.</strong> Two numbers set the exponent <span class="m">9.9911 = 1/(2c)</span>: the factor <span class="m">√(log n)</span>, which is the number of odd-step counts compatible with one landing point, and <span class="m">c = 0.05</span>, where <span class="m">2<sup>−0.05·l</sup></span> is the true proportion of <span class="m">l</span>-bit numbers that stay above their own size for <span class="m">l</span> steps. The mixing estimate removes the first. For 1000-bit starts the explicit bounds stop near <span class="m">2<sup>500</sup></span>.</li>
