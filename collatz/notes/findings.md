@@ -161,15 +161,18 @@ it to windows. Given those three statements it proves:
   is a sum, over the number `n` of odd steps, of the probabilities that the `n`-step offset
   takes one given value modulo `3^n`. Tao's mixing (and everything here built on it) bounds
   the offset modulo `3^n` in total variation, with an error far above the main term `3^{-n}`
-  of a single value, and so gives no upper bound for `mu(a)` in terms of `a`; the same holds
-  for every map `3n + k` (section 4.3). It does give
-  one in terms of the least number `m(a)` whose orbit contains `a`:
-  `mu(a) <= C_A (log m(a))^{-A}` for every `A` (Corollary 65 there, from a bound on the
-  atoms of the first passage below a level, Theorem 64; not yet reviewed). In terms of `a`
-  alone, `mu(a) -> 0` is then equivalent, given Mazur's theorem, to the absence of unbounded
-  orbits (Corollary 66 there): the bound says nothing more than the question, and a large
-  `mu(a)` can only come from a small ancestor. Measured in `[2^20, 2^21)`: `m(a) mu(a)` stays
-  below 43 while `a mu(a)` reaches 5199, at points of the climbing orbit of 4255. A second route meets the same wall. By Tao's theorem in
+  of a single value, and so gives no upper bound for `mu(a)` in terms of `a` that tends to 0;
+  the same holds for every map `3n + k` (section 4.3). Asymptotically, Theorem 58 of
+  `notes/window-mixing.md` gives `limsup mu(a) <= d(D)`, with `D` the unbounded orbits, which is
+  void if `d(D) > 0`. For every single `a` there is a bound in terms of the least number `m(a)`
+  whose orbit contains `a`: `mu(a) <= C_A (log(m(a) + 1))^{-A}` for every `A` (Corollary 65
+  there, from a bound on the first passage below a level, Theorem 64; reviewed
+  independently). In terms of `a` alone, `mu(a) -> 0` is, given Mazur's theorem, equivalent to
+  the absence of unbounded orbits (Corollary 66 there), and `mu(a)` is small exactly when
+  `m(a)` is large. Measured in the octaves at `2^20`, `2^24` and `2^28`: the largest `mu(a)` of
+  an octave `[y, 2y)` is about `2.3 y^{-1/2}`, at points of the orbits of path records (4255,
+  26623, 113383), as the random-walk model of Lagarias and Weiss predicts; and in the mean over
+  each class of the ratio `a/m(a)`, `mu(a)` is the octave law's `10.4 rho(a)/a`. A second route meets the same wall. By Tao's theorem in
   natural density almost every orbit passes below `y 2^{-beta}`, and an orbit in `D` then
   comes back above `y`; so `d(D)` is at most `o(1)` plus the density `R(y, beta)` of the
   starts whose orbit returns from below `y 2^{-beta}` to above `y`. For the random walk the
