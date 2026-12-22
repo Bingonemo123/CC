@@ -43,13 +43,20 @@ def measure(bits, h, b, seed=1):
     np.maximum.at(top, j, ck / size)
     np.add.at(same, j, (ck / size) ** 2)
     _, call = np.unique(cls, return_counts=True)
-    return top, same, call / H
+    # two members of a sub-window in the same class on the same value (met at the same tick)
+    met = np.zeros(1 << b)
+    order = np.lexsort((x, cls, np.arange(H, dtype=np.int64) >> (h - b)))
+    xs = x[order]; cs = cls[order]; js = (np.arange(H, dtype=np.int64) >> (h - b))[order]
+    brk = np.nonzero((xs[1:] != xs[:-1]) | (cs[1:] != cs[:-1]) | (js[1:] != js[:-1]))[0] + 1
+    starts = np.concatenate(([0], brk)); lens = np.diff(np.concatenate((starts, [H])))
+    np.add.at(met, js[starts], (lens / size) ** 2)
+    return top, same, call / H, met
 
 
 if __name__ == "__main__":
     bits, h, b = int(sys.argv[1]), int(sys.argv[2]), int(sys.argv[3])
     seed = int(sys.argv[4]) if len(sys.argv) > 4 else 1
-    top, same, p = measure(bits, h, b, seed)
+    top, same, p, met = measure(bits, h, b, seed)
     r = math.sqrt(h - b)
     print("window of 2^%d starts at a %d-bit X, first passage below (X/2^%d) 2^%d; %d sub-windows of 2^%d"
           % (h, bits, h, b + 1, 1 << b, h - b))
@@ -59,3 +66,4 @@ if __name__ == "__main__":
           % (top.mean(), top.max(), top.mean() * r, top.max() * r))
     print("                 two members in the same class: mean probability %.4f   (times sqrt(h-b): %.3f)"
           % (same.mean(), same.mean() * r))
+    print("                 same class and same value:      mean probability %.4f" % met.mean())

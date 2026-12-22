@@ -32,14 +32,16 @@ average `E_i` of Section 4.
   6600 integers, half of them on 630). For the
   handoff this says that the odd-step counts of a window of length `L` at height `x` are
   governed by a few thousand values at height `x/L`.
-* The factor `sqrt(log n)` that fixes the exponent `9.99` is identified exactly
-  (Proposition 16, Corollary 17 of `notes/first-passage.md`): it is a local bound for the
-  odd-step count of a window at its floor. If no pair (odd steps, ticks) holds more than
-  `C/k^alpha` of a window of length `2^k`, the exponent becomes `(1/2 - alpha)/0.05`, and for
-  `alpha = 1/2` the height becomes a power of `log log n`. The hypothesis is not proved; on
-  windows up to `2^20` the largest share is about `0.35/sqrt(k)`. A bound `O(1/sqrt(k))` for
-  the probability that two members of a window reach its floor synchronously would give
-  `alpha = 1/4` and the exponent `5.0`.
+* A sufficient condition for lowering the exponent `9.99` is identified (Proposition 16,
+  Corollary 17 of `notes/first-passage.md`): a bound for the probability that two members of
+  a window reach the floor of the window after the same number of ticks and odd steps. If
+  that probability is at most `C/k^alpha` for windows of length `2^k`, the exponent becomes
+  `(1/2 - alpha)/0.05`, and for `alpha = 1/2` the height `(log n)^{9.99}` becomes
+  `(log log n)^{9.99}`. The hypothesis is not proved. For random windows up to `2^30` the
+  probability is about `0.12/sqrt(k)`; for windows that end at a power of two it stays near
+  0.1 with no decay up to `2^16`, so a bound uniform over all windows is not supported by
+  the data at these sizes (the corollary needs only a mean over sub-windows). It is the
+  handoff's kind of statement (pairs, synchronous meeting) with the inequality reversed.
 * **The descent theorem for full blocks is not new.** A search in December 2026 found it in a 2026 preprint with the
   same exponent, together with stronger claims (natural density for any threshold; positive
   lower density of the tree of 1; sharp coalescence of pairs). `notes/literature-2026.md`
@@ -71,7 +73,8 @@ Nothing here proves or disproves the Collatz conjecture.
 | `src/branch_corr.py` | dependence between the two feeds of a branch point, by residue mod 9 |
 | `src/funnel.py` | where the starts of a short window land (Corollary 13) |
 | `src/coalesce.py` | distinct values of a window at each depth of descent, and the probability of a common value |
-| `src/subwindow.py` | largest share of a sub-window held by one pair (odd steps, ticks) at its floor (Proposition 16) |
+| `src/subwindow.py` | how often two members of a sub-window reach its floor synchronously (Proposition 16) |
+| `src/floor.c` | the same for single windows up to `2^34` starts: common pair, common value, largest share |
 | `src/syracuse_mix.py`, `src/syracuse_sum.py` | exact Syracuse laws modulo `3^n` and their fine-scale oscillation |
 | `src/neg_descent.py` | mirror-map windows relabelled by descent |
 | `src/analyze_win.py`, `src/analyze_neg.py`, `src/flux_law.py` | band averages from window files |
@@ -97,7 +100,8 @@ Nothing here proves or disproves the Collatz conjecture.
     python3 src/descent_bound2.py 10000 -10 --window   # Theorem 12 for any 2^10000 consecutive integers
     python3 src/funnel.py 200 20 6        # 2^20 consecutive 200-bit starts land on about 6600 integers
     python3 src/coalesce.py 300 18 7      # how a window coalesces, depth by depth
-    python3 src/subwindow.py 40 20 4      # largest share of one pair (odd steps, ticks) in a sub-window
+    python3 src/subwindow.py 40 20 4      # two members of a sub-window with the same (odd steps, ticks) at its floor
+    bin/floor 24 16                       # the same for 16 windows of 2^24 starts each
     python3 src/syracuse_mix.py 13        # Syracuse law modulo 3^n: density, second moment, oscillation
 
 A window file has one line per window: the odd-step counts of `D`, `2D`, `3D` as `count:members`

@@ -554,7 +554,13 @@ for X, levels, ws in ((1 << 16, (16, 15, 14, 13, 12, 11), (Fraction(4), Fraction
             if len(badpair[j]) > npairs: bad13 += 1
             if exc[j] > npairs * lam * Msub: bad13 += 1
             if exc[j] > sum(sub[j][k] for k in badpair[j]): bad13 += 1
-            if sub[j]: lam_seen.append((h, levels[j], float(lam)))
+            # part (b): the same through the probability that two members of a sub-window share a pair
+            sq = {}
+            for (i_s, o_s, t_s), v in sub[j].items(): sq[i_s] = sq.get(i_s, 0) + v * v
+            pi_j = Fraction(max(sq.values() or [0]), Msub * Msub)
+            beta = len(V[j]) * (Jlen / (1 << levels[j]) + 1) * (2 * (kappa[j] + 2) / (1 - rho[j]) + 1)
+            if Fraction(exc[j]) ** 2 > Fraction(H) ** 2 * pairs * pi_j * beta / (1 << levels[j]): bad13 += 1
+            if sub[j]: lam_seen.append((h, levels[j], float(lam), float(pi_j)))
     if fails > rhs: bad += 1
     j = m
     print("   X ~ 2^%.1f, levels %s: failures %d of %d; at the last level %d landing points in %d classes (o, t), longest class %d (bound %.1f), largest multiplicity %d (bound %.1f)"
@@ -569,9 +575,9 @@ check("N11 short windows: stage bookkeeping, class intervals, landing points, co
 #      in [A x_J, A x_J + 2 + kappa_j), A = 3^o/2^t, x_J the left end; A 2^(h - b_j) >
 #      (1 - rho_j)/2; the number of (sub-window, pair) that hold a failing start, and the number
 #      of failing starts, are at most the bounds of the proposition with lambda_j the largest
-#      share of a sub-window that one pair holds.
-print("   largest share of a sub-window in one class (h, b_j, lambda_j): "
-      + ", ".join("(%d, %d, %.3f)" % v for v in lam_seen))
+#      share of a sub-window that one pair holds (part (a)), and with pi_j the largest
+#      probability that two members of a sub-window have the same pair (part (b)).
+print("   (h, b_j, lambda_j, pi_j): " + ", ".join("(%d, %d, %.3f, %.3f)" % v for v in lam_seen))
 check("N13 count through sub-windows: landing set of a sub-window, bad pairs, failures", bad13 == 0 and len(lam_seen) > 0)
 
 # N12. Exact form of a leg (Proposition 15 of notes/first-passage.md).  I = [a, a + 2^j 3^E L).

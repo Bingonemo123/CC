@@ -8,8 +8,8 @@ landing bound by counting and draws the consequences.
 ## Status
 
 **Proved here.** Lemmas 1 to 4, 7 and 11, Theorems 5, 8 and 12, Corollaries 2, 6, 9, 10 and 13,
-Lemma 14, Propositions 15 and 16. Corollary 17 is conditional on a hypothesis that is stated
-there and not proved.
+Lemma 14, Propositions 15 and 16. Corollary 17 is conditional on a hypothesis about pairs of
+starts that is stated there and not proved.
 The finite parts are checked exhaustively on small blocks and windows
 (`src/check_handoff.py`, N5 to N13).
 A second, independent pass re-derived every step and re-tested every finite statement with
@@ -31,8 +31,11 @@ Corollary 13 and no counterexample; it found one wrong pair of numbers in Remark
 several imprecise sentences, all corrected. The same limit applies as for Theorem 8: at
 sizes that can be enumerated the right side of Theorem 12(i) exceeds the window, so
 enumeration tests the steps of the proof and not the final inequality where it has content.
-Propositions 15 and 16 and Corollary 17 were written after that pass; they are covered by
-the checks N12 and N13 and by my own reading only.
+Propositions 15 and 16 and Corollary 17 were written after that pass. A fourth independent
+pass (own code, about 40 million enumerated instances, `h` from 3 to 16) covered them: no
+error in the three statements; it corrected the wording of the hypothesis and of the
+remarks, and it found that windows ending at a power of two behave differently from random
+ones, which is now reported there.
 
 **Not new.** A literature search in December 2026 (search-engine summaries only: the papers
 themselves are not reachable from this environment) shows that the main statement is in
@@ -693,8 +696,8 @@ length about `(X/Y) log Y` around `y 2^t/3^o`, one interval for each `o` in a wi
 `1/sqrt(K)` of the integers in the `o`-th interval make exactly `o` odd steps. Proving that is
 a local limit theorem for `o_Y(n)` on short intervals, that is, equidistribution of ticks
 beyond the `K` ticks that the binary digits of `n` supply. Interval counting cannot give it.
-Proposition 16 and Corollary 17 below make this precise: the exact statement that is missing,
-and what each power of it would give.
+Proposition 16 and Corollary 17 below make this precise: a statement about pairs of starts
+that would be sufficient, and what each power of it would give.
 
 **The exponent `c`.** `2^{-c(1) l}` is, up to a power of `l`, the true proportion of `l`-bit
 numbers that do not go below their own size within `l` ticks. To do better one has to follow
@@ -776,12 +779,18 @@ count could use.
 ## What a local bound for the odd-step count would give
 
 The factor `sqrt(h)` in Theorem 12 is the number of pairs `(o, t)`. Here the count of
-Theorem 12 is done inside sub-windows. It then carries one more parameter, the largest share
-of a sub-window that a single pair `(o, t)` holds, and it shows what removing the factor
-amounts to: a bound for the number of members of a window that reach the floor of the window
-with a prescribed number of odd steps and ticks. That is a local statement about the
-distribution of the odd-step count, the kind of quantity the handoff works with. It is not
-proved here. Propositions 15 and 16 are proved; Corollary 17 is conditional.
+Theorem 12 is done inside sub-windows. It then carries one more parameter, which measures how
+concentrated the pairs `(o, t)` are inside a sub-window, and it gives a sufficient condition
+for removing the factor: a bound for the probability that two members of a window reach the
+floor of the window after the same number of ticks and odd steps. That is a statement about
+pairs of starts, the kind of quantity the handoff works with. It is not proved here, and it
+is not shown to be necessary. Propositions 15 and 16 are proved; Corollary 17 is conditional.
+
+A fourth independent pass went through this section line by line and enumerated about 40
+million (start, stage) instances with its own code. It found no error in Propositions 15 and
+16 or in Corollary 17 as a conditional statement. Its corrections to the hypothesis and to
+the remarks are applied below, and its measurements on windows that end at a power of two
+are reported in remark 3.
 
 ### Proposition 15 (one leg, exactly)
 
@@ -811,7 +820,8 @@ length `h` belongs to one start `x` of the window `[X, X + 2^h)`, and `T^h(x)` i
 integer in `[ (3^o X + c_w)/2^h, (3^o X + c_w)/2^h + 3^o )` congruent to `2^{-h} c_w` modulo
 `3^o`. Since `0 <= c_w/2^h < (3/2)^o`, the images of the words with `o` ones lie in an
 interval of length `3^o + (3/2)^o`, and where they lie in it is decided by the residues
-`2^{-h} c_w mod 3^o`: the Syracuse residue with length and weight fixed. Whatever is uniform
+`2^{-h} c_w mod 3^o` (up to one of two candidates, between which the offset `c_w/2^h`
+decides): the Syracuse residue with length and weight fixed. Whatever is uniform
 about the image of a window after `h` ticks is uniform because these residues are. A second
 generation of free binary digits would need them to be equidistributed in L1, above some
 coarse modulus `3^m`, with an error that can be summed over the generations. This is the
@@ -826,18 +836,22 @@ is a function of them and of `i`.
 ### Proposition 16 (the count through sub-windows)
 
 In the setting of Theorem 12 let `1 <= j <= m - 1` and `rho_j <= 1/2`. Cut `[X, X + H)` into the
-`2^{b_j}` sub-windows `J = [x_J, x_J + M)`, `M = 2^{h - b_j}`, `x_J = X + iM`. Let `lambda_j` be
-the largest value, over sub-windows `J` and pairs `(o, t)`, of
+`2^{b_j}` sub-windows `J = [x_J, x_J + M)`, `M = 2^{h - b_j}`, `x_J = X + iM`. For a sub-window
+`J` and a pair `(o, t)` let `N_J(o, t)` be the number of `n` in `J` that are good up to stage
+`j` and make `o` odd steps in `t` ticks up to their passage below `Y_j`. Put
 
-    #{ n in J : n good up to stage j, with o odd steps and t ticks up to its passage below Y_j } / M.
+    lambda_j = max over J and (o, t) of  N_J(o, t) / M,
+    pi_j     = mean over J of  sum over (o, t) of  ( N_J(o, t) / M )^2,
 
-Then the number of `n` that are good up to stage `j` and have the word of `y_j` in `V_j` is at
-most
+the largest share of a sub-window held by one pair, and the probability that two members of
+the same sub-window, drawn independently from a sub-window drawn at random, are good with
+the same pair. Let
+`beta_j = |V_j| ( (2 + kappa_j 2^{-b_j})/(1 - rho_j) + 1 ) ( 2 (kappa_j + 2)/(1 - rho_j) + 1 )`. Then
+the number of `n` that are good up to stage `j` and have the word of `y_j` in `V_j` is at most
 
-    3 (D_j + 1) |V_j| ( (2 + kappa_j 2^{-b_j})/(1 - rho_j) + 1 ) * lambda_j 2^{h - b_j} ( 2 (kappa_j + 2)/(1 - rho_j) + 1 ).
+    (a)   3 (D_j + 1) beta_j lambda_j 2^{h - b_j},
 
-So Theorem 12(i) holds with the last bracket of its `j`-th term replaced by the smaller of
-`kappa_j 2^{h-b_j}/(1 - rho_j) + 1` and `lambda_j 2^{h-b_j} ( 2(kappa_j + 2)/(1 - rho_j) + 1 )`.
+    (b)   H ( 3 (D_j + 1) beta_j 2^{-b_j} pi_j )^{1/2}.
 
 *Proof.* Fix `(o, t)`, put `A = 3^o/2^t`, and let `n` in `J` be good up to stage `j` with this
 pair and landing point `y`. By Lemma 11(b), `A n <= y < A n + kappa_j` and
@@ -850,93 +864,167 @@ Theorem 12, at most `|V_j| ( (2 + kappa_j 2^{-b_j})/(1 - rho_j) + 1 )` integers 
 points of this pair with a word in `V_j`. If a start of `J` with this pair lands on such a
 `y`, then `A x_J` lies in `(y - 2 - kappa_j, y]` by (*). The numbers `A x_J` of the different
 sub-windows are `A M > (1 - rho_j)/2` apart, so at most `2 (kappa_j + 2)/(1 - rho_j) + 1`
-sub-windows qualify for a given `y`, and each holds at most `lambda_j M` good starts with this
-pair. There are at most `3 (D_j + 1)` pairs. ∎
+sub-windows qualify for a given `y`. So the starts in question that have the pair `(o, t)` lie
+in a set `B(o, t)` of at most `beta_j` sub-windows, and their number is at most the sum of
+`N_J(o, t)` over `J` in `B(o, t)`. There are at most `3 (D_j + 1)` pairs.
+
+(a) Each `N_J(o, t)` is at most `lambda_j M`.
+
+(b) By Cauchy's inequality, first over the sub-windows of `B(o, t)` and then over the pairs,
+
+    sum_{(o,t)} sum_{J in B(o,t)} N_J(o, t)
+        <=  sum_{(o,t)} beta_j^{1/2} ( sum_J N_J(o, t)^2 )^{1/2}
+        <=  ( 3 (D_j + 1) beta_j )^{1/2} ( sum_J sum_{(o,t)} N_J(o, t)^2 )^{1/2},
+
+and the last double sum is `2^{b_j} pi_j M^2 = pi_j H^2 2^{-b_j}`. ∎
 
 Checked by enumeration on the configurations of N11 (`src/check_handoff.py`, N13): the
 inclusion (*), the spacing, the number of (sub-window, pair) that hold a failing start, and
-the final count.
+both bounds. As for Theorem 12, the enumeration tests the steps of the proof and not the
+constants of the final bounds: at these sizes the right side of (a) exceeds `H` in almost
+every stage, and the fourth pass found the count never above 0.2 per cent of (a) and 4 per
+cent of (b).
 
-With `lambda_j = 1` this is Theorem 12 up to a factor 2. The point is what happens if
-`lambda_j` is small. `Y_j = 2X/M` lies between `x_J/M` and `2 x_J/M`: the passage below `Y_j` is
-the descent of the sub-window `J` to its own floor. So `lambda_j` is governed by the
-following property of windows.
+So in Theorem 12(i) the `j`-th term may be replaced by (a) or by (b). With `lambda_j = 1`,
+(a) is Theorem 12 up to a bounded factor (between 2 and 7); the point is what happens if
+`lambda_j` or `pi_j` is small. `Y_j = 2X/M` lies between `x_J/M` and `2 x_J/M`: the passage below `Y_j` is the descent
+of the sub-window `J` to its own floor. So `pi_j` is governed by the following property of
+windows, a statement about pairs of starts.
 
-**Hypothesis L(alpha)**, for `0 < alpha <= 1/2`. There is a constant `Lambda` such that for
-every `k >= 1`, every integer `x >= 2^k`, every real `Y` with `x/2^k < Y <= 2x/2^k`, and all
-`o`, `t`: at most `Lambda 2^k / k^alpha` of the integers `n` in `[x, x + 2^k)` have
-`tau_Y(n) = t` and `o_Y(n) = o`.
+**Hypothesis P(alpha)**, for `0 < alpha <= 1/2`. There is a constant `Pi` such that for every
+`k >= 1`, every integer `x >= 2^k` and every real `Y` with `x/2^k < Y <= 2x/2^k`: the number of
+ordered pairs `(n, n')` of integers in `[x, x + 2^k)` for which `tau_Y(n) = tau_Y(n')` is
+finite and `o_Y(n) = o_Y(n')` is at most `Pi 4^k / k^alpha`.
 
-`L(1/2)` says that the pair (odd steps, ticks) with which the members of a window reach its
-floor has no value more frequent than a normal law of variance of order `k` allows.
+In words: two members of a window, chosen at random, reach the floor of the window after the
+same number of ticks and odd steps with probability at most `Pi/k^alpha`. (`Y` may be below 2
+here; `tau_Y` and `o_Y` are defined as in the Setting.) For good starts in the setting of
+Proposition 16 the first-passage values of two such members are less than `kappa_j + 2`
+apart, by (*). A normal spread of the pair `(o, t)` over about `sqrt(k)` values corresponds
+to `alpha = 1/2`. A bound `Lambda/k^alpha` for the largest share of one pair implies
+`P(alpha)`, because the shares add up to at most 1; `P(alpha)` is the weaker assumption.
+
+The hypothesis is stated for every window because that is the simplest form. Corollary 17
+uses less: only the mean over the `2^{b_j}` aligned sub-windows of one window, only floors
+above `Z`, and only `k >= (1 - theta) h/2`. Remark 3 below shows that the difference
+between "every window" and "the mean" is visible in the data.
 
 ### Corollary 17 (conditional)
 
-Assume `L(alpha)`. Then for `theta` in `(log4(3), 1)` there is a constant `C` such that for
+Assume `P(alpha)`. Then for `theta` in `(log4(3), 1)` there is a constant `C` such that for
 all `h >= 2`, `H = 2^h`, all integers `X >= H` and all real `Z >= 2`
 
     #{ n in [X, X + H) : T^s(n) >= (X/H) Z for all s >= 0 }
-        <=  C h^{1/2 - alpha} (log(hZ))^{1/2} (1 + log Z) Z^{-c(theta)} H.
+        <=  C h^{(1/2 - alpha)/2} (log(hZ))^{1/4} (1 + log Z)^{1/2} Z^{-c(theta)/2} H.
 
-Hence, under `L(alpha)` with `alpha < 1/2`, all but `o(H)` of the integers of a window have an
-iterate below `(X/H)(log2 H)^p` for every `p > (1/2 - alpha)/c(1)`; and under `L(1/2)` they
-have an iterate below `(X/H)(log2 log2 H)^p` for every `p > 1/(2c(1))`.
+Hence, under `P(alpha)` with `alpha < 1/2`, all but `o(H)` of the integers of a window have an
+iterate below `(X/H)(log2 H)^p` for every `p > (1/2 - alpha)/c(1)`; and under `P(1/2)` they
+have an iterate below `(X/H)(log2 log2 H)^p` for every `p > 1/(2c(1)) = 9.9911...`.
 
-*Proof.* The proof of Corollary 13 with Proposition 16 in place of the last bracket. We may
-assume `Z >= 2^{2/(1-theta) + 2}` (otherwise enlarge `C`), `Z < 2^{h+1}` and `h >= h_0`; the
-levels, `m`, `w_i` and `lambda` are as there, and all bounds of that proof on `b_j`,
-`kappa_j`, `rho_j`, `|V_j|` and `D_j + 1 <= C_1 lambda sqrt(h)` hold. For `1 <= j <= m - 1`,
-`h - b_j >= h - b_1 >= (1 - theta) h - 2 >= (1 - theta) h / 2`, and every start counted by
-`lambda_j` is counted by `L(alpha)` for the window `J`, `k = h - b_j` and `Y = Y_j`. So
-`lambda_j <= Lambda ((1 - theta) h/2)^{-alpha}`, and the `j`-th term is at most
-`C_4 Lambda lambda h^{1/2 - alpha} b_j |V_j| 2^{h - b_j}`. Summing as in Corollary 9 and adding
-`|V_0| <= (2^{-ch} + 4 h^{-1} Z^{-c}) 2^h` gives the bound. For the last statements take
-`Z = h^p` and `Z = (log2 h)^p`. ∎
+The price is the rate: the bound has `Z^{-c/2}` where Corollary 13 has `Z^{-c}`, so it is
+the better of the two only for `Z` below about `h^{(1/2 + alpha)/c}`. (With a bound
+`Lambda/k^alpha` for the largest share, part (a) keeps `Z^{-c}` and gives the same
+thresholds.) And the statement with `log2 log2 H` has content one exponential later than
+Corollary 13: for `p = 10.5` it says nothing before `h = 2^(2^38)`.
 
-**What is known about `L(alpha)`.** Nothing is proved. Three remarks.
+*Proof.* The proof of Corollary 13 with Proposition 16(b) for the stages `1 <= j <= m - 1`. We
+may assume `Z >= 2^{2/(1-theta) + 2}` (otherwise enlarge `C`), `Z < 2^{h+1}` and `h >= h_0`;
+the levels, `m`, `w_i` and `lambda` are as there, and all bounds of that proof on `b_j`,
+`kappa_j`, `rho_j`, `|V_j|` and `D_j + 1 <= C_1 lambda sqrt(h)` hold. (That proof used
+`Z >= h^{1/(2c)}` only to make `Z` large enough for the levels to decrease strictly; the
+bound on `Z` assumed here does the same.) In particular `beta_j <= 91 kappa_j |V_j|`, since
+`kappa_j >= 1`, and `|V_j| <= (2^{-c b_j} + 4 h^{-1} Z^{-c}) 2^{b_j}`. For `1 <= j <= m - 1`,
+`h - b_j >= h - b_1 >= (1 - theta) h - 2 >= (1 - theta) h/2` once `h_0 >= 4/(1 - theta)`. A
+sub-window `J = [x_J, x_J + M)` satisfies `x_J >= H > M` and `x_J/M < Y_j <= 2 x_J/M`, and a
+pair of good starts with the same pair has a common finite `tau_{Y_j}`; so every pair counted
+by `pi_j` is counted by `P(alpha)` for the window `J`, `k = h - b_j` and `Y = Y_j`, and
+`pi_j <= Pi ((1 - theta) h/2)^{-alpha}`. By Proposition 16(b) the `j`-th term is
+at most
 
-1. Inside a window of length `2^k` the first `k` parities are exactly uniform
-   (Proposition 15), so the number of odd steps among the first `k` ticks is binomial and no
-   value of it has a share above `0.8/sqrt(k)`. The passage to the floor takes about `4.8 k`
-   ticks. `L(1/2)` says that the remaining `3.8 k` ticks, which are functions of the first
-   `k`, do not undo this spread.
+    C_4 H ( Pi lambda )^{1/2} h^{(1/2 - alpha)/2} ( (b_j 2^{-c b_j})^{1/2} + (h^{-1} Z^{-c} b_j)^{1/2} ).
 
-2. Since the square of the largest share is at most the sum of the squares, `L(1/4)` follows
-   from a statement about pairs: *two random members of a window reach its floor with the
-   same pair `(o, t)` with probability `O(1/sqrt(k))`*. By (*) such a pair of starts is, at
-   that tick, within `kappa + 2` of each other with equal odd-step counts. This is the
-   handoff's kind of event with the inequality reversed: Step 1 bounds from above the
-   probability that near neighbours have *not* met, while here one needs that starts as far
-   apart as the window is long have met only rarely by the time the window reaches its
-   floor. In the pair chain of `notes/pair-chain.md` the difference of the odd-step counts is
-   a simple symmetric random walk for as long as the parities are free, which is `k` ticks
-   and not `4.8 k`. With `alpha = 1/4` the exponent of Corollary 13 would fall from `9.99` to
-   `1/(4 c(1)) = 4.9956`.
+The `b_j` are distinct integers above `log2 Z - 1`, so the first terms sum to at most
+`C_5 (log2 Z)^{1/2} Z^{-c/2}`; and `sum_j sqrt(b_j) <= C_6 sqrt(h)`, so the second terms sum to
+at most `C_6 Z^{-c/2}`. Add `|V_0| <= (2^{-ch} + 4 h^{-1} Z^{-c}) 2^h` and use
+`lambda <= (ln(hZ))^{1/2}`. For the last statements take `Z = h^p` and `Z = (log2 h)^p`. ∎
 
-3. Measured (`src/subwindow.py 40 h b`: the window of `2^h` integers after a random 40-bit
-   `X`, 32-bit for `h >= 24`, cut into `2^b` sub-windows of length `2^k`, `k = h - b`, each
-   followed to `Y = 2X/2^k`):
+**What is known about `P(alpha)`.** Nothing is proved. Four remarks.
 
-   | `k` | sub-windows | largest share of one pair, mean over sub-windows | largest over sub-windows | same pair for two members, mean |
+1. *It is the handoff's kind of statement with the inequality reversed.* Step 1 of the handoff
+   bounds from above the probability that near neighbours have not met. `P(alpha)` asks that
+   two members of a window are at equal counts, and then within `kappa + 2` of each other,
+   only rarely by the time the window reaches its floor. For two random members of a window
+   of length `2^k` the first `k` parities are independent (Proposition 15), so at a fixed
+   tick `s <= k` their odd-step counts are equal with probability exactly
+   `binom(2s, s)/4^s`, about `1/sqrt(pi s)`. This is the analogue of `P(1/2)` at a fixed tick
+   inside the free range. `P(alpha)` is about the first passage, which happens after about
+   `4.8 k` ticks. (Lemma 2 of `notes/pair-chain.md` is the same walk for a fixed difference,
+   read at the ticks where it changes; Theorem 1 there is a lower bound for not having met.)
+
+2. *What would follow.* `P(1/2)` replaces the height `(log n)^{9.99}` of Corollary 9 by
+   `(log log n)^{9.99}`, with the caveats on the rate and on the sizes stated after
+   Corollary 17. Any `alpha > 0` lowers the exponent, to `(1/2 - alpha)/c(1)`.
+
+3. *Measured.* First for random windows. Up to `k = 20`: `src/subwindow.py 40 h b`, the window
+   of `2^h` integers after a random 40-bit `X` (32-bit for `h >= 24`), cut into 16 sub-windows
+   of length `2^k`, each followed to `Y = 2X/2^k`. From `k = 24`: `bin/floor k`, single windows
+   at a random `x` with `k + 20` binary digits, 16, 8, 4 and 2 of them.
+
+   | `k` | same pair for two members, mean | times `sqrt(k)` | largest share of one pair, mean | largest share, largest seen |
    |---|---|---|---|---|
-   | 8 | 16 | 0.134 | 0.172 | 0.063 |
-   | 10 | 16 | 0.124 | 0.224 | 0.053 |
-   | 12 | 16 | 0.102 | 0.146 | 0.044 |
-   | 14 | 16 | 0.089 | 0.121 | 0.037 |
-   | 16 | 16 | 0.092 | 0.176 | 0.035 |
-   | 18 | 16 | 0.080 | 0.117 | 0.031 |
-   | 20 | 16 | 0.071 | 0.092 | 0.028 |
+   | 8 | 0.063 | 0.18 | 0.134 | 0.172 |
+   | 10 | 0.053 | 0.17 | 0.124 | 0.224 |
+   | 12 | 0.044 | 0.15 | 0.102 | 0.146 |
+   | 14 | 0.037 | 0.14 | 0.089 | 0.121 |
+   | 16 | 0.035 | 0.14 | 0.092 | 0.176 |
+   | 18 | 0.031 | 0.13 | 0.080 | 0.117 |
+   | 20 | 0.028 | 0.125 | 0.071 | 0.092 |
+   | 24 | 0.026 | 0.127 | 0.072 | 0.109 |
+   | 26 | 0.026 | 0.131 | 0.079 | 0.099 |
+   | 28 | 0.022 | 0.118 | 0.062 | 0.077 |
+   | 30 | 0.020 | 0.108 | 0.051 | 0.062 |
 
-   Times `sqrt(k)` the mean largest share is 0.38, 0.39, 0.35, 0.33, 0.37, 0.34, 0.32, the
-   largest is between 0.41 and 0.71, and the probability of a common pair is 0.18 falling to
-   0.125. In this range the data agree with `L(1/2)` with `Lambda` below 1, and with the
-   statement about pairs. Windows of length `2^20` say nothing about a limit.
+   The fourth pass reproduced the rows up to `k = 20` with its own code, and saw larger
+   maxima on other samples (a largest share of 0.28 at `k = 8`). For random windows, and for
+   the mean, the data agree with a decay like `1/sqrt(k)`. Windows of `2^30` integers say
+   nothing about a limit.
 
-So the factor `sqrt(log n)` that separates Corollary 9 from a bound with a power of
-`log log n` is exactly a local limit bound for the odd-step count of a window at its floor.
-The preprints that claim an arbitrary threshold in natural density must contain a statement
-of this strength or stronger; in Tao's argument its place is taken by the mixing of the
-3-adic residue.
+   *Windows that end at a power of two are different*, as the fourth pass found. For the
+   window `[2^1000 - 2^k, 2^1000)`, followed to `Y = 2x/2^k`, I get
+
+   | `k` | 8 | 10 | 12 | 14 | 16 |
+   |---|---|---|---|---|---|
+   | same pair, this window | 0.094 | 0.105 | 0.124 | 0.106 | 0.077 |
+   | same pair, four random 1000-bit windows | 0.051 to 0.063 | 0.048 to 0.054 | 0.037 to 0.052 | 0.034 to 0.038 | 0.029 to 0.035 |
+   | largest share of one pair, this window | 0.18 | 0.24 | 0.29 | 0.27 | 0.18 |
+
+   and the review reports 0.12 to 0.16 up to `k = 20` at the floor `2^{1000-k}`. There is no
+   decay in this range. The reason is that `2^N - r` has the parities of `-r` for `N` ticks,
+   and the trajectories of negative integers end in three cycles, where the odd-step count
+   takes few values. This does not refute `P(1/2)`, whose constant may be large, but the
+   data give no support for a bound that is uniform over all windows with the constant
+   0.13 that the random windows suggest. Corollary 17 needs the mean over the sub-windows of
+   one window, and such a window contains at most one sub-window of this kind for each
+   power of two it meets.
+
+4. *Most common pairs are meetings, and the whole window is smoother than its parts.* For
+   the window of `2^20` starts and sub-windows of length `2^14` (`src/subwindow.py 40 20 6`),
+   two members of a sub-window have the same pair at the floor with probability 0.037, and
+   with probability 0.030 they have the same pair and are on the same value: four times
+   out of five a common pair is a meeting at equal counts. So for windows far above their
+   length, as here, `P(alpha)` is in substance a bound for the probability that two members
+   have met at equal counts by the time the window reaches its floor. (For `x = 2^k` every
+   pair ends on the value 1 and the statement is about total stopping times.) For two
+   members of the whole window the probability of a common pair at the same level is 0.019,
+   half as large, and the distribution of the pair `(o, t)` over a sub-window is at total
+   variation distance 0.32 to 0.46 from its distribution over the window (mean 0.39). On
+   this configuration, then, a sub-window is not close to the window in total variation.
+
+So a bound for the probability that two members of a window reach its floor synchronously
+would remove the factor `sqrt(log n)` that separates Corollary 9 from a bound with a power
+of `log log n`. The converse is not shown: the factor might be removable in another way. In
+Tao's argument the place of such a bound is taken by the mixing of the 3-adic residue; what
+the 2026 preprints do I have not read.
 
 ## What this changes in the picture of `notes/findings.md`
 

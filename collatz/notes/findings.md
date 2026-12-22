@@ -475,16 +475,17 @@ sits at the bottom of the recursion.
    (measured 3.03). `notes/first-passage.md` explains why neither yields to counting: the
    second moment of predecessor counts is exactly critical (`1/4 + 3/4 = 1`), and both need
    equidistribution of ticks beyond the `K` binary digits of the start, which in Tao's proof
-   comes from 3-adic mixing. The target is now exact (Proposition 16 and Corollary 17 there):
-   a local bound for the odd-step count. If no pair (odd steps, ticks) holds more than
-   `C/k^alpha` of a window of length `2^k` at the moment the window reaches its floor, the
-   exponent `9.99` becomes `(1/2 - alpha)/0.05`, and for `alpha = 1/2` the height becomes a
-   power of `log log n`. The pair form of this, which is the handoff's own kind of statement
-   with the inequality reversed, is: two random members of a window reach its floor with the
-   same number of odd steps and ticks with probability `O(1/sqrt(k))`. It would give
-   `alpha = 1/4` and the exponent `5.0`. Measured up to `k = 20` the probability is about
-   `0.13/sqrt(k)` (`src/subwindow.py`). Neither statement is proved; the pair chain is exact
-   for `k` ticks and the floor is reached after about `4.8 k`.
+   comes from 3-adic mixing. A sufficient condition is now stated (Proposition 16 and
+   Corollary 17 there), and it is a statement about pairs, the handoff's own kind with the
+   inequality reversed: *two random members of a window of length `2^k` reach the floor of
+   the window after the same number of ticks and odd steps with probability at most
+   `C/k^alpha`.* Four times out of five such a pair has met. With this hypothesis the exponent
+   `9.99` becomes `(1/2 - alpha)/0.05`, and for `alpha = 1/2` the height `(log n)^{9.99}`
+   becomes `(log log n)^{9.99}`. It is not proved. Measured on random windows up to `k = 30`
+   the probability is about `0.12/sqrt(k)` (`src/subwindow.py`, `src/floor.c`); on windows
+   ending at a power of two it shows no decay up to `k = 16`. In the first `k` ticks the
+   parities of two members are independent and the statement holds at a fixed tick; the
+   floor is reached after about `4.8 k`.
 8. Do not expect density one for the tree of 1 from any of this. Every bound has the form
    (power of `K`) x `Z^(-0.05)` at height `Z`, and with `Z = 2^71` that exceeds 1.
 
