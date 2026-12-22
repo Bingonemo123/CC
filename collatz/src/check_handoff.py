@@ -1358,6 +1358,30 @@ for _ in range(300):
     lhs = le(rD, R) + le(r2, R) - le(r3, S)
     if lhs != 2 * le(rD, R) + le(rO, R) - le(r3, S): bad22 += 1
     if 2 * le(rD, R) + le(rO, R) - 3 * le(rO, S + 1) != 2 * (le(rD, R) - le(rO, R)) - 3 * (le(rO, S + 1) - le(rO, R)): bad22 += 1
+# (a') the rounding term of Proposition 49 without the position: | C_S(3D) - 3L sum_k 2^{-k} (share
+# of J_k) | < k_0 + 1 <= log2 L + 4 with k_0 = ceil(log2(3L)), also for x far above 2^{3L}
+_rng22b = _rd22.Random(2213); _worst22 = 0.0
+for _ in range(160):
+    L = _rng22b.choice([1, 2, 3, 5, 8, 13, 40, 64, 100, 200])
+    x = _rng22b.randrange(1, 60) if _ % 2 else _rng22b.randrange(1, 2 ** _rng22b.randrange(8, 61))
+    k0 = _m22.ceil(_m22.log2(3 * L))
+    if not (3 * L <= 2 ** k0 and k0 + 1 <= _m22.log2(L) + 4): bad22 += 1
+    S = _rng22b.choice([0, 1, 3, 10, 40, 150, 10 ** 9])
+    tot = 0; approx = _F22(0); tail = 0; low = _F22(0); high = _F22(0); mass = _F22(0)
+    for k in range(1, 3 * L.bit_length() + x.bit_length() + 8):
+        odd = _odd_in22(_F22(3 * x, 2 ** (k - 1)), _F22(3 * x + 3 * L, 2 ** (k - 1)))
+        w = _F22(3 * L, 2 ** k)
+        if abs(len(odd) - w) >= 1: bad22 += 1                 # |n_k - 3L/2^k| < 1
+        share = _F22(sum(1 for m in odd if _r22(m) <= S), len(odd)) if odd else _F22(0)
+        tot += len(odd) * share; approx += w * share
+        if k <= k0: low += abs((len(odd) - w) * share)
+        else: tail += len(odd); mass += w; high += (len(odd) - w) * share
+    if tot != sum(1 for n in range(3 * x, 3 * x + 3 * L) if _r22(n) <= S): bad22 += 1
+    if tail > 1 or mass > 1 or abs(high) > 1 or not low < k0: bad22 += 1
+    if tail != sum(1 for n in range(3 * x, 3 * x + 3 * L) if n % 2 ** k0 == 0): bad22 += 1
+    if not abs(tot - approx) < k0 + 1: bad22 += 1
+    _worst22 = max(_worst22, float(abs(tot - approx)) / (_m22.log2(L) + 4))
+if not 0.2 < _worst22 < 1: bad22 += 1
 # (b) the counts in the proof of Lemma 48
 for _ in range(400):
     Lam = _rng22.uniform(2, 14); u = _F22(_rng22.randrange(0, 10 ** 6), _rng22.randrange(1, 50)); ln = _F22(2 ** Lam)
@@ -1783,5 +1807,208 @@ print("   count of the first steps against the model: largest difference %.3f of
 print("   p_1 = %.4f; walk: %.3f points and %.3f odd points per octave; real orbits at 2^30: %.3f odd points, %.3f points; the second condition matters in %d cases"
       % (p1_25, mv25, mo25, _no / _ns25, _na / _ns25, _need25))
 check("N25 Lemma 53 and Theorem 54: the T-orbit and its residues, invariance above 2y, the count of the first steps against the model tuple by tuple, the renewal sum, the law modulo 3^k and the even points, the walk, real orbits", bad25 == 0)
+
+# N26. The finite ingredients of Lemma 56, Lemma 57 and Theorem 58 (the octave law up to the unbounded orbits).
+import math as _m26, random as _r26, sys as _s26
+from fractions import Fraction as _Fr26
+MUT26 = 0
+_th26 = _m26.log2(3); _dl26 = 2 - _th26
+_rn26 = _r26.Random(26)
+bad26 = 0
+def _syr26(N):
+    M = 3 * N + 1; v = (M & -M).bit_length() - 1
+    return M >> v, v
+def _T26(n): return n // 2 if n % 2 == 0 else (3 * n + 1) // 2
+def _torb26(N):                                               # the T-orbit of N up to the first 1
+    o = [N]
+    while o[-1] != 1: o.append(_T26(o[-1]))
+    return o
+# (1) Lemma 57, the martingale: E 2^(theta - a) = 1 exactly, and the maximal inequality on simulated walks
+if sum(_Fr26(3, 4 ** a) for a in range(1, 200)) + _Fr26(3, 3 * 4 ** 199) != 1: bad26 += 1     # 3 sum 4^-a = 1
+_nw26 = 40000; _sup26 = []
+_und26 = [0] * 9; _vis26 = {}
+for _ in range(_nw26):
+    lam = 0.0; mx = 0.0; done = False
+    while lam > -40:
+        if not done:
+            i = int(lam + 12) if lam >= -12 else -1           # the unit interval [-12 + i, -12 + i + 1) of the level B_0 = -12
+            if i >= 0: _vis26[i] = _vis26.get(i, 0) + 1
+        a = 1
+        while _rn26.random() < 0.5: a += 1
+        new = lam + _th26 - a
+        if not done and new < -12:                            # the walk ends below B_0 = -12: by how much?
+            done = True
+            for J in range(9):
+                if new < -12 - J: _und26[J] += 1
+        lam = new
+        if lam > mx: mx = lam
+    _sup26.append(mx)
+for x in range(1, 9):
+    p = sum(1 for s in _sup26 if s > x) / _nw26
+    bound = 2.0 ** -x if MUT26 != 1 else 2.0 ** (-1.6 * x)
+    if p > bound + 4 * _m26.sqrt(bound / _nw26): bad26 += 1   # P(sup > x) <= 2^-x
+    if x <= 5 and p < 0.3 * 2.0 ** -x: bad26 += 1             # and the bound has the right order
+_C026 = max(_vis26.values()) / _nw26                          # visits per unit interval above the level, in the mean
+if not (2.0 < _C026 < 4.5): bad26 += 1                        # 1/delta = 2.41 in the bulk, one more visit in the interval of the start
+for J in range(9):
+    fac = 1.0 if MUT26 != 2 else 0.05
+    if _und26[J] / _nw26 > fac * _C026 * 2.0 ** -J + 4 * _m26.sqrt(2.0 ** -J / _nw26): bad26 += 1
+# (2) Lemma 57: the growth of the iterates and the height L_1
+for _ in range(300):
+    x = _rn26.getrandbits(_rn26.randrange(3, 60)) | 1; z = x
+    for j in range(0, 14):
+        if _Fr26(z + 1) > _Fr26(3, 2) ** j * (x + 1): bad26 += 1
+        lhs = _Fr26(3 * z + 1, 2)
+        rhs = _Fr26(3, 2) ** (j + 1) * (x + 1) if MUT26 != 3 else _Fr26(3, 2) ** j * (x + 1)
+        if not lhs < rhs: bad26 += 1
+        z = _syr26(z)[0]
+for l1 in [12, 20, 37.5, 64, 100, 333.3, 1000, 5000]:
+    L1 = l1 - l1 ** 0.125 - (3 if MUT26 != 4 else -1)
+    for L in [L1, L1 - 0.37, L1 / 2, 3.0]:
+        if L < 1: continue
+        n = _m26.ceil(L ** 0.125) + 1
+        if n * _m26.log2(1.5) + _m26.log2(2.0 ** min(L, 900) + 1) + max(L - 900, 0) > l1: bad26 += 1
+# (3) the sets of the proof on real orbits: U(y) is carried along below y, A(z, y) above z
+_y26 = 3000; _z26 = 200
+def _inU26(o, y): return any(t >= y for t in o)
+def _inA26(o, z, y):
+    low = False
+    for t in o:
+        if low and t >= y: return True
+        if t < z: low = True
+    return False
+_cU26 = 0; _cA26 = 0; _fU26 = 0; _fA26 = 0; _memU26 = 0; _memA26 = 0
+for N in range(3, 9001, 2):
+    o = _torb26(N); S, _v = _syr26(N); oS = _torb26(S)
+    u, uS = _inU26(o, _y26), _inU26(oS, _y26)
+    lim = _y26 if MUT26 != 5 else 3 * _y26
+    if (3 * N + 1) // 2 < lim and (3 * N + 1) % 2 == 0 or (3 * N + 1) / 2 < lim:
+        _cU26 += 1; _memU26 += u
+        if u != uS: bad26 += 1
+    elif u != uS: _fU26 += 1                                  # above the threshold the relation fails for some N
+    aa, aS = _inA26(o, _z26, _y26), _inA26(oS, _z26, _y26)
+    zl = _z26 if MUT26 != 6 else 0
+    if N >= zl:                                               # (Lemma 53 asks for less: N >= z and Syr(N) >= z)
+        _cA26 += 1; _memA26 += aa
+        if aa != aS: bad26 += 1
+    if N < _z26 and aa != aS: _fA26 += 1                      # below z the relation fails for some N
+    if aa and N < _y26 and not u: bad26 += 1                  # a member of A(z, y) below y is in U(y)
+if not (_cU26 > 900 and _cA26 > 4000 and _memU26 > 100 and _memA26 > 3 and _fU26 > 0 and _fA26 > 0): bad26 += 1
+# the first point >= y after a point below y lies in [y, 2y)
+for _ in range(400):
+    N = _rn26.getrandbits(_rn26.randrange(6, 40)) | 1; y = _rn26.randrange(2, 5000) + _rn26.random()
+    o = _torb26(N)
+    for i in range(1, len(o)):
+        if o[i - 1] < y <= o[i]:
+            if not o[i] < (2 * y if MUT26 != 7 else 1.2 * y): bad26 += 1
+# (4) Lemma 56: counting the odd integers, the factor 1/3, and pi([0, 1]) > 0
+for _ in range(2000):
+    X = _rn26.random() * 2 ** _rn26.randrange(1, 30)
+    cnt = sum(1 for _i in ()) if False else (int(_m26.ceil(X)) // 2)      # the odd integers m with 0 <= m < X
+    if not ((X - 1) / 2 <= cnt <= (X + 1) / 2): bad26 += 1
+for X in [0.5, 1.0, 1.5, 2.0, 3.0, 3.5, 4.0, 7.2, 8.0, 9.0]:
+    if int(_m26.ceil(X)) // 2 != len([m for m in range(1, 40, 2) if m < X]): bad26 += 1
+for B in range(3, 60):
+    low = _Fr26(1, 3) if MUT26 != 8 else _Fr26(2, 5)
+    if _Fr26(2 ** (B - 1) - 1, 2 ** B + 1) < low: bad26 += 1
+_G26 = set(N for N in range(1, 2 ** 15, 2) if 5 in _torb26(N))            # a test set: the orbits through 5
+def _dG26(X):
+    c = int(_m26.ceil(X)) // 2
+    return sum(1 for N in _G26 if N < X) / c if c else 0.0
+for B in range(6, 16):
+    base = _dG26(2.0 ** (B - 1))
+    for _ in range(6):
+        x = _rn26.random()
+        if _dG26(2.0 ** (B - x)) < base / 3: bad26 += 1
+_nh26 = 40000; _H26 = []
+for _ in range(_nh26):                                        # the first positive value H of the walk with steps a - theta
+    u = 0.0
+    while True:
+        a = 1
+        while _rn26.random() < 0.5: a += 1
+        u += a - _th26
+        if u > 0: break
+    _H26.append(u)
+_pH26 = sum(1 for hh in _H26 if hh > 1) / _nh26; _EH26 = sum(_H26) / _nh26
+_k26 = sum(min(hh, 1.0) for hh in _H26) / _nh26 / _EH26       # pi([0, 1]) = E min(H, 1) / E H
+if not (_pH26 >= 0.25 - 0.01 and 0.6 < _EH26 < 1.6 and _k26 > 0.25): bad26 += 1
+# (5) Theorem 58: the two elementary inequalities for the cut-off counts
+for _ in range(3000):
+    c1 = _rn26.randrange(0, 12); c2 = _rn26.randrange(0, 12); M = _rn26.randrange(1, 14); Mp = M // 2
+    if min(c1 + c2, M) < min(c1, Mp) + min(c2, Mp): bad26 += 1
+    e = _rn26.randrange(0, 2); l = _rn26.randrange(0, 3); c = _rn26.randrange(0, 12)
+    g = c + e + l                                             # the points of the three parts of the orbit
+    if min(g, M) > min(c, M) + M * (1 if e else 0) + M * (1 if l else 0): bad26 += 1
+    d = _rn26.randrange(0, 2)                                 # one more point for an unbounded orbit
+    corr = (1 if c1 + c2 >= M else 0) if MUT26 != 9 else 0
+    if min(c1 + c2 + d, M) < min(c1, Mp) + min(c2, Mp) + d - corr: bad26 += 1
+# (6) Theorem 58: the sum of n valuations is rarely below n (theta + 1/4) + 1 (Chebyshev), exactly
+def _lp26(j, s): return _m26.lgamma(s) - _m26.lgamma(j) - _m26.lgamma(s - j + 1) - s * _m26.log(2)
+_prev26 = 1.0
+for n in [60, 120, 240, 480, 960]:
+    for shift, gap in ((0.25, 0.16), (1 / 6, 0.24)):
+        T = n * (_th26 + shift) + 1
+        p = sum(_m26.exp(_lp26(n, s)) for s in range(n, int(_m26.ceil(T))))          # P(|Geom(2)^n| < T)
+        mean = sum(s * _m26.exp(_lp26(n, s)) for s in range(n, 12 * n)); var = sum((s - 2 * n) ** 2 * _m26.exp(_lp26(n, s)) for s in range(n, 12 * n))
+        if abs(mean - 2 * n) > 1e-6 * n or abs(var - 2 * n) > 1e-6 * n: bad26 += 1
+        cheb = 2 * n / (gap * n - 1) ** 2 if MUT26 != 10 else 0.02 * n / (gap * n - 1) ** 2
+        if p > cheb: bad26 += 1
+        if shift == 0.25:
+            if n > 60 and p > _prev26: bad26 += 1
+            _prev26 = p
+if _prev26 > 1e-3: bad26 += 1
+# (7) Theorem 58, Step 3: the whole renewal sum Psi(c) is bounded and tends to 1/delta
+def _w26(x): return 2.0 ** -max(x - 1, 0.0) - 2.0 ** -max(x, 0.0)
+def _psi26(c):
+    tot = _w26(c)                                             # j = 0: S_0 = 0
+    for j in range(1, int(8 * max(c, 6)) + 60):
+        s0 = int(_m26.floor(c + j * _th26)) + 1               # w(c + j theta - s) > 0 only for s < c + j theta
+        for s in range(max(j, s0 - 70), s0):
+            tot += _m26.exp(_lp26(j, s)) * _w26(c + j * _th26 - s)
+    return tot
+_ps26 = {c: _psi26(c) for c in (-6.0, -2.0, 0.0, 1.3, 3.0, 5.0, 10.0, 20.0, 40.0, 80.0, 160.0)}
+_tg26 = 1 / _dl26 if MUT26 != 11 else 2 / _dl26
+if max(_ps26.values()) > 1 / _dl26 + 0.2: bad26 += 1          # bounded for all c
+if abs(_ps26[160.0] - _tg26) > 2e-3 or abs(_ps26[80.0] - _tg26) > 2e-2: bad26 += 1
+if not (_ps26[-6.0] < 0.05 and _ps26[-2.0] < _ps26[0.0] < _ps26[3.0]): bad26 += 1
+# (8) real orbits: the three parts of the orbit, and what a late visit requires
+_lam26 = 22; _b26 = _m26.sqrt(_lam26); _n026 = _m26.ceil(6 * _b26); _yy26 = 2 ** _lam26; _zz26 = _yy26 * 2 ** (-_b26 / 2)
+_late26 = 0; _tot26 = 0
+for _ in range(1500):
+    h = _lam26 + _b26 / 2 + _rn26.random() * _b26 / 2
+    N = _rn26.randrange(int(2 ** h)) | 1
+    o = _torb26(N)
+    odd_idx = [i for i, t in enumerate(o) if t % 2 == 1]
+    i0 = odd_idx[_n026] if len(odd_idx) > _n026 else len(o) - 1          # the index of Syr^n0(N) on the T-orbit (or its end at 1)
+    g = sum(1 for t in o if _yy26 <= t < 2 * _yy26)
+    early = 1 if _yy26 <= N < 2 * _yy26 else 0
+    c = sum(1 for t in o[1:i0 + 1] if _yy26 <= t < 2 * _yy26)
+    late = sum(1 for t in o[i0 + 1:] if _yy26 <= t < 2 * _yy26)
+    if g != early + c + late: bad26 += 1
+    _tot26 += 1
+    if late:
+        _late26 += 1
+        ok = o[i0] >= (_zz26 if MUT26 != 12 else 8 * _zz26) or _inA26(o, _zz26, _yy26)
+        if not ok: bad26 += 1
+if not (_tot26 > 1400 and 0.02 < _late26 / _tot26 < 0.4): bad26 += 1
+# (9) returns on real orbits: a point >= y after a point below y 2^-beta, against 2^-beta
+_ret26 = [0] * 5; _nr26 = 6000; _yr26 = 2 ** 24
+for _ in range(_nr26):
+    x = _rn26.getrandbits(60) | (1 << 59) | 1; mn = x; best = -1
+    while x > 1:
+        x = _T26(x)
+        if x < mn: mn = x
+        elif x >= _yr26 and mn < _yr26: best = max(best, 24 - mn.bit_length())
+    for be in range(0, min(best, 4) + 1): _ret26[be] += 1
+for be in range(5):
+    p = _ret26[be] / _nr26
+    lo = 0.45 if MUT26 != 13 else 0.9
+    if not (lo * 2.0 ** -be < p < 0.85 * 2.0 ** -be): bad26 += 1
+print("   walk: P(sup > x) 2^x = %s; pi([0,1]) = %.3f, E H = %.3f; ren(x) = %s (1/delta = %.4f)"
+      % (", ".join("%.2f" % (sum(1 for s in _sup26 if s > x) / _nw26 * 2 ** x) for x in (1, 3, 5)), _k26, _EH26,
+         ", ".join("%.4f" % _ps26[c] for c in (0.0, 5.0, 20.0, 80.0, 160.0)), 1 / _dl26))
+print("   real orbits: U(y) below y in %d cases (fails above in %d), A(z, y) above z in %d cases; late visits in %d of %d starts; returns from a factor 2^beta below, times 2^beta: %s"
+      % (_cU26, _fU26, _cA26, _late26, _tot26, ", ".join("%.2f" % (_ret26[be] / _nr26 * 2 ** be) for be in range(5))))
+check("N26 Lemma 56, Lemma 57 and Theorem 58: the martingale and the end of the walk, the growth of the iterates, the sets U(y) and A(z, y) on real orbits, the block against the density, the cut-off counts, the whole renewal sum, late visits and returns", bad26 == 0)
 
 sys.exit(0 if ok else 1)

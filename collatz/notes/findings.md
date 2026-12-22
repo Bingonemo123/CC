@@ -97,16 +97,26 @@ it to windows. Given those three statements it proves:
 * two real trees of the map `3n + 1` can be used in the place of the mirror map of §3.5.
   The orbits through 7 have density `0.19`, the rest of the tree of 1 has `0.81`, and all
   fates are known. With true fates the three-counts of a set and of its complement are
-  exact negatives of each other. Measured (`bin/win` with a root, `src/tree_gap_big.py`),
-  windows of length 64 at `K` binary digits: the mean shortfall of each of the two sets is
-  `0.0270, 0.0158, 0.0081, 0.0043, 0.0022` at `K` = 256, 1024, 4096, 16384, 65536, that is
-  `0.56/sqrt(K)` with no further decay. The inequality that the handoff needs for the tree
-  of 1 is therefore false for the tree of 7 of the same map; a proof for the tree of 1
-  must use a property that the tree of 7 lacks;
+  exact negatives of each other. Measured (`bin/win` with a root, `src/tree_gap_big.py`,
+  `src/tree_band.py`), windows of length 64 at `K` binary digits: the mean shortfall of
+  each of the two sets is `0.0270, 0.0158, 0.0081, 0.0043, 0.0022` at `K` = 256, 1024, 4096,
+  16384, 65536, that is `0.56/sqrt(K)` for `K >= 16384`, with no further decay. The constant
+  falls with the window length (at `K = 256`: `0.61, 0.44, 0.35, 0.30, 0.28, 0.26` for
+  `L = 16, ..., 16384`), and so does the mean inside a band, which at a fixed length does
+  not decay with `K` (band [0.4, 0.6], both signs together, `L = 64`: `0.18, 0.21, 0.23`
+  times `1/sqrt(K)` at `K = 256, 1024, 4096`). These are fixed lengths; the handoff's
+  windows grow with the height, and at large heights its lengths were not reached. So
+  the measurements do not show that the handoff's inequality fails for the tree of 7.
+  (An earlier version of this item said that it is "therefore false"; an independent
+  review corrected that.) What holds is conditional: `P(7)` has a natural density `d`,
+  and if the handoff's Steps 2 to 5 are valid, the inequality cannot hold with true
+  fates both for `P(7)` and for its complement unless `d` is 0 or 1 (measured: `0.19`). In
+  that case a proof for the tree of 1 must use a property that these two sets lack;
 * the point mass at `a` of the Syracuse random variable `Syrac(Z/3^n Z)` of Tao's paper is
   the sum of `2^{-v}` over the level `n` of the tree of `a` (`v` the number of halvings),
   and `3^n 2^{-v}` is `a/N` times a factor at most 1 (Proposition 51 there). With
-  Theorem 46 this gives `d(P(a)) >= (2/(a ln(4/3))) limsup 3^n P(Syrac = a mod 3^n)`
+  Theorem 46 this gives `d(P(a)) >= (2/(a ln(4/3))) limsup 3^n P(Syrac = a mod 3^n)` for
+  `a` not on a cycle, and `d_1 >= (1/(2 ln(4/3))) limsup 3^n P(Syrac = 1 mod 3^n)`
   (Corollary 52): a tree has positive density as soon as the point mass at its root does
   not fall below the order `3^{-n}`. No lower bound of that kind is proved;
 * the mean number of visits of an orbit to an octave `[y, 2y)`, by residue class `r`
@@ -118,14 +128,29 @@ it to windows. Given those three statements it proves:
   exactly. This is the lower half of the octave law conjectured by Pratiher
   (arXiv:1608.03600v8). In the tree picture: the trees rooted at the odd numbers of an
   octave have densities that add up to at least `2.409 - o(1)`, and the preimages of an
-  octave under many Syracuse steps carry at least its harmonic mass. The upper half
-  would bound the returns of an orbit to an octave from far below, which nothing here
-  controls. Measured on real orbits, the two sides agree to the sampling error from
-  `2^30` on.
+  octave under many Syracuse steps carry at least its harmonic mass. Measured on real
+  orbits, the two sides agree to the sampling error from `2^30` on;
+* the upper half of the octave law is a statement about the unbounded orbits
+  (Theorem 58 and Corollary 59 there). Let `D` be the set of the odd `N` with an unbounded
+  orbit; it has a natural density `d(D)`. For the number of orbit points in `[y, 2y)` cut
+  off at a fixed `M`, the mean is at most `2/delta + M d(D) + o(1)` and at least
+  `2/delta + d(D) - eps(M) - o(1)` as `y -> infinity`, with `eps(M) -> 0`. So the octave law for
+  cut-off counts is equivalent to `d(D) = 0`, and Pratiher's conjecture implies
+  `d(D) = 0`. The proof shows that bounded orbits do not come back: the bounded orbits
+  with a point `>= y` after a point below `y 2^{-sqrt(log2 y)/2}` have a density that tends
+  to 0; and almost every `N` has an unbounded orbit or one that stays below
+  `N 2^{2 (log2 N)^{1/8} + 1}`. The tools are a bound for the proportion of a set in a
+  block by its density (Lemma 56) and the density relation run downwards for sets that
+  are invariant only below a threshold, with the martingale `2^{Lambda_k}` of the walk
+  (Lemma 57). Whether `d(D) = 0` is not known; if predecessor sets have positive lower
+  density, as Mazur's preprint announces, `d(D) = 0` holds exactly when no orbit is
+  unbounded. Measured: real orbits return from a
+  factor `2^beta` below with frequency `0.6 * 2^{-beta}` to `0.7 * 2^{-beta}` (`src/returns.py`).
 
 None of this bounds `d_1` from below. The proofs have been reviewed independently, part by
-part; the status of each review is at the end of that note (the last four items are the
-newest and have been checked by me only so far; an independent review of them is under way; the levels of a tree have been reviewed). The pair estimate of the
+part; the status of each review is at the end of that note (all items have been reviewed
+except the last one, the upper half of the octave law, which is the newest and has been
+checked by me only so far). The pair estimate of the
 handoff's Step 1 is proved in the Petojević and Tamura preprint (`notes/pair-chain.md`).
 
 Everything below is marked as **exact** (proved or brute-force checked), **measured**

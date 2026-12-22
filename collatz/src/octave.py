@@ -9,8 +9,10 @@ Random odd starts of `bits` binary digits are followed to 1.  For the octave [2^
     (1/delta) P(F_2(b) = r mod 9, b_2 >= v0);
   - the mean number of all points of the orbit of n -> n/2, (3n+1)/2 in the octave, against 2 pi_2(r)/delta;
   - the mean number of odd points in the octave before the orbit first falls below 2^lam.
-Theorem 54 proves that the first three means are at least the model values, up to o(1) as lam grows;
-that they are not larger is measured here and not proved.
+Theorem 54 states that the first and the third mean are at least the model values, up to o(1) as lam
+grows; its proof gives the same for the second, term by term.  That they are not larger is measured
+here and not proved (for counts cut off at a fixed number it is equivalent to: almost no orbit is
+unbounded, Corollary 59).
 
 usage: octave.py [starts, default 100000] [seed, default 1]"""
 import math, random, sys

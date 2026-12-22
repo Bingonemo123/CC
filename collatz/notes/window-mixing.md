@@ -59,10 +59,14 @@ Further consequences are in the later sections.
   window (Proposition 49). So the whole expression is a comparison of the even with the
   odd members of `2D`. For a set and its complement with true fates the two shortfalls
   add up to twice the imbalance between even and odd members (Corollary 50); measured for
-  two real trees of the map `3n + 1`, this is `1.1/sqrt(K)` at `K` binary digits.
+  two real trees of the map `3n + 1` at windows of a fixed length, its mean is of the
+  order `1/sqrt(K)` at `K` binary digits, with a constant that falls with the length
+  (`1.1` at the length 64 for the orbits through 7). The measurements do not reach the
+  window lengths of the handoff at large heights.
 * The point masses of the paper's Syracuse random variables are sums over the levels of
   a tree (Proposition 51), and so bound the density of the tree from below:
-  `d(P(a)) >= (2/(a ln(4/3))) limsup 3^n P(Syrac(Z/3^n Z) = a mod 3^n)` (Corollary 52).
+  `d(P(a)) >= (2/(a ln(4/3))) limsup 3^n P(Syrac(Z/3^n Z) = a mod 3^n)` for `a` not on a
+  cycle, and with the constant `1/(2 ln(4/3))` for `a = 1` (Corollary 52).
 * How often an orbit visits an octave `[y, 2y)`: the mean number of points of the orbit in
   the octave and in a residue class `r` modulo `3^k` exists, and its lower limit as
   `y -> infinity` is at least `(ln 2 / ln(4/3)) P(Syrac(Z/3^k Z) = r)` for the odd points
@@ -70,6 +74,13 @@ Further consequences are in the later sections.
   that Pratiher states as a conjecture. In particular the trees whose roots are the odd
   numbers of an octave have densities that add up to at least `2.409 - o(1)`. The upper
   half is not proved; it is a statement about returns to an octave from far below.
+* What the missing upper half is. Let `D` be the set of the unbounded orbits. For the
+  counts cut off at any fixed `M` the octave law holds up to a term between `d(D)` and
+  `M d(D)` (Theorem 58). So for such counts it holds exactly when almost no orbit is
+  unbounded, and the conjectured law implies that almost no orbit is unbounded
+  (Corollary 59); whether `d(D) = 0` is open. Bounded orbits return to an octave from a
+  factor `2^{sqrt(log2 y)/2}` below it with a density that tends to 0, and almost every
+  orbit is unbounded or stays below `N^{1+o(1)}`.
 * An invariant set has the same density in every residue class modulo `3^k`, up to
   `C_A D_0^k (log x)^{-A}` for every `A` (Theorem 38). That the shares are equal is known
   for all moduli, with the rate `(log x)^{-1/2}` (Petojević and Tamura); the rate is what
@@ -86,11 +97,21 @@ error and no gap in a proof, and eight points of wording, all applied. The secti
 levels of a tree" (Lemma 45, Theorems 46 and 47) has had a seventh review: no error and
 no gap in a proof; three digits in two tables were wrong, and the table for Theorem 47
 showed only the centre of the bell, with a wrong explanation of the remaining deviation;
-all corrected. The sections "The three counts of the handoff inside one window"
-(Lemma 48, Proposition 49, Corollary 50), "The levels of a tree and the Syracuse
-random variables" (Proposition 51, Corollary 52) and "Visits to an octave" (Lemma 53,
-Theorem 54, Corollary 55) are newer and have so far been checked by me only. Everything rests on Proposition 7.3 of the paper, which neither I nor the
-reviewers re-proved.
+all corrected. The section "Visits to an octave" (Lemma 53, Theorem 54, Corollary 55) has
+had an eighth review: no error and no gap in a proof, and 13 points of wording, all
+applied. The sections "The three counts of the handoff inside one window" (Lemma 48,
+Proposition 49, Corollary 50) and "The levels of a tree and the Syracuse random
+variables" (Proposition 51, Corollary 52) have had a ninth: no error in a statement or
+in a proof. It found that the error term of Proposition 49 depended on the position of
+the window, so that the summary's "for every single window" did not follow from it; the
+reviewer gave the repair, which is now in the proof. It also found 13 points of wording,
+two of them substantial: a remark concluded, from measurements at fixed window lengths,
+that the handoff's inequality is false for the tree of 7, which those measurements do
+not show; and the summary of Corollary 52 left out the hypothesis that excludes the
+root 1, for which the constant is a quarter. All are corrected. The section "The upper
+half of the octave law and the unbounded orbits" (Lemmas 56 and 57, Theorem 58,
+Corollary 59) is the newest and has so far been checked by me only. Everything rests on
+Proposition 7.3 of the paper, which neither I nor the reviewers re-proved.
 
 For `X = 0` (natural density, any threshold) the conclusion is not new. Petojević and
 Tamura (arXiv:2611.39424, Corollary 12.27) derive it from Tao's theorem by a comparison of
@@ -2168,7 +2189,8 @@ It falls like `5 * 2^{-Lambda/2}`. The lemma proves `C_A Lambda^{-A}`.
 
 The handoff compares three windows, `D = [x, x + L)`, `2D = [2x, 2x + 2L)` and
 `3D = [3x, 3x + 3L)`, through `C_R(D) + C_R(2D) - C_S(3D)`, where `C_T(W)` is the number of
-`n` in `W` with `r(n) <= T` (here `n` runs over all integers, and `r(2n) = r(n)`). Its
+`n` in `W` with `r(n) <= T` (here `n` runs over all integers, `r(2n) = r(n)`, and for an
+infinite budget `T` the condition is that `r(n)` is finite). Its
 first priority asks to "write down exactly how many new hits in `3D` are required" for
 each window, and to "keep gains and losses together inside each window". §2.1 of
 `notes/findings.md` does the first exactly, with two comparison edges `n -> 3n` and
@@ -2215,9 +2237,9 @@ Together: `6q + 204/K + 6 sum Osc + 6a/K`, and `K >= 2^{Lambda/2}`. ∎
 
     | C_R(D) + C_R(2D) - C_S(3D)  -  [ 2 (Ev_R - O_R)  -  3 (O_{S+1} - O_R) ] |  <=  e(D),
 
-    e(D)  =  3 L ( C_A (l+1)^{-A} + 6 * 2^{-(l+1)/2} )  +  log2(x + L)  +  3,
+    e(D)  =  3 L ( C_A (l+1)^{-A} + 6 * 2^{-(l+1)/2} )  +  log2 L  +  4,
 
-with `S + 1 = infinity` when `S` is infinite. The middle step is
+with `S + 1 = infinity` when `S` is infinite; `e(D)` does not depend on `x`. The middle step is
 
     | C_S(3D)  -  3 O_{S+1}(D) |  <=  e(D):
 
@@ -2232,15 +2254,20 @@ of 1). An integer of `3D` is `2^v m` with `m` odd in `2^{-v} * 3D = 3 * 2^{-(v+1
 
     C_S(3D)  =  sum_{k >= 1} n_k sum_{j <= S} g_j(J_k).
 
-`J_k` has length `3L/2^{k-1}`, so `|n_k - 3L/2^k| <= 1`, and `n_k = 0` unless
-`2^{k-1} < 3x + 3L`. Hence `C_S(3D)` differs from `3L sum_k 2^{-k} sum_{j<=S} g_j(J_k)` by
-at most the number of the `k` with `n_k > 0`, which is at most `log2(x + L) + 3`. By
+`J_k` has length `3L/2^{k-1}`, so `|n_k - 3L/2^k| < 1`. Let `k_0 = ceil(log2(3L))`. For
+`k <= k_0` the term `(n_k - 3L/2^k) sum_{j<=S} g_j(J_k)` is below 1 in absolute value. For
+`k > k_0`: `sum_{k > k_0} n_k` is the number of the multiples of `2^{k_0}` in `3D`, which
+is at most 1 because `3D` has `3L <= 2^{k_0}` members, and `sum_{k > k_0} 3L/2^k <= 1`; both
+sums are non-negative, so these terms together are at most 1 in absolute value. Hence
+`C_S(3D)` differs from `3L sum_k 2^{-k} sum_{j<=S} g_j(J_k)` by less than
+`k_0 + 1 <= log2 L + 4`, whatever `x` is. By
 Lemma 48 for `a = 1`, summed over `j <= S + 1`, the last sum over `k` is within
 `C_A (l+1)^{-A} + 6 * 2^{-(l+1)/2}` of `sum_{j <= S+1} g_j(I) = O_{S+1}/L`. This is the middle
 step. Now `C_R(D) + C_R(2D) = 2 Ev_R + O_R`, and
 `2 Ev_R + O_R - 3 O_{S+1} = 2 (Ev_R - O_R) - 3 (O_{S+1} - O_R)`. ∎
 
-**Corollary 50 (the shortfall of the handoff, and two sets).** (a) For
+**Corollary 50 (the shortfall of the handoff, and two sets).** Let `x`, `L`, `l`, `R`,
+`S` and `e(D)` be as in Proposition 49. (a) For
 `b_{R,S}(D) = [ C_R(D) + C_R(2D) - C_S(3D) ]_+ / L`,
 
     | L b_{R,S}(D)  -  [ 2 (Ev_R - O_R)  -  3 (O_{S+1} - O_R) ]_+ |  <=  e(D).
@@ -2250,11 +2277,13 @@ both to all positive integers by `2^v m` in `G` exactly when `m` is, and let
 `Delta_G(D) = #(G ∩ D) + #(G ∩ 2D) - #(G ∩ 3D)`. Then `Delta_G(D) + Delta_{G'}(D) = 0`
 exactly, `|Delta_G(D)| <= max( 2 #(G' ∩ 2D), #(G' ∩ 3D) )`, and
 
-    | Delta_G(D)  -  2 ( #{ n in D : 2n in G } - #{ n in D : 2n + 1 in G } ) |  <=  3 L C_A (l+1)^{-A} + log2(x + L) + 3.
+    | Delta_G(D)  -  2 ( #{ n in D : 2n in G } - #{ n in D : 2n + 1 in G } ) |  <=  3 L C_A (l+1)^{-A} + log2 L + 4.
 
 So the shortfalls of the two sets in a window, `[Delta_G]_+` and `[Delta_{G'}]_+`, add up
 to `|Delta_G|`, which is twice the difference between the number of members of `G` among
-the even and among the odd members of `2D`, up to the same error.
+the even and among the odd members of `2D`, up to the same error. If `G` is only
+invariant above a threshold `N_0` (remark after Theorem 32), the first two statements
+hold unchanged and the third holds with `12 N_0 L 2^{-(l+1)/2}` added on the right.
 
 *Proof.* (a) is Proposition 49, because `|[s]_+ - [t]_+| <= |s - t|`. (b) The three windows
 have `L + 2L - 3L = 0` members in total, which gives the first statement. For the second,
@@ -2262,7 +2291,9 @@ have `L + 2L - 3L = 0` members in total, which gives the first statement. For th
 `#(G' ∩ D) <= #(G' ∩ 2D)`, because `2n` is in `G'` when `n` is. For the third repeat
 the proof of Proposition 49 with Corollary 31 for `I` in the place of Lemma 48:
 `#(G ∩ 3D) = sum_k n_k d_G(J_k)`, `L d_G(I) = #{ n in D : 2n + 1 in G }`, and
-`#(G ∩ D) + #(G ∩ 2D) = 2 #{ n in D : 2n in G } + #{ n in D : 2n + 1 in G }`. ∎
+`#(G ∩ D) + #(G ∩ 2D) = 2 #{ n in D : 2n in G } + #{ n in D : 2n + 1 in G }`. For a set
+invariant above `N_0`, Corollary 31 has the additional error `4 N_0 2^{-(l+1)/2}` for the
+window `I`, which is multiplied by `3L`. ∎
 
 Remarks.
 
@@ -2273,8 +2304,8 @@ Remarks.
   of each window can be replaced by the expression in `2D` at a cost below the target, and
   no pair estimate is needed for that. The statement is for every window, not in the mean.
   The constants are those of Tao's estimate and are not explicit; on real windows the
-  largest error found is between 1.0 and 1.9 times `2^{-l/2}` (below), which is not small
-  for the lengths 64 to 4096 of the data in `notes/findings.md`.
+  largest error found is 1 to 2 times `2^{-l/2}` (below), which is not small for the
+  lengths 64 to 4096 of the data in `notes/findings.md`.
 * *Demand and supply.* At budget `R` the demand of a window is twice the excess of the
   hits among the even members of `2D` over the hits among its odd members. Every odd
   member of `2D` whose count lies in `(R, S + 1]` pays three units. Nothing outside the
@@ -2289,37 +2320,81 @@ Remarks.
   is `3 (S + 1 - R) rho(R)`. The mean of the signed three-count is then
   `(9.64 - 3 (S + 1 - R)) rho(R)`: positive for `S <= R + 2`, negative from `S = R + 3` on.
   This is measured below and not proved: the central limit theorem of Corollary 34 has an
-  error `o(1)`, and the difference is of order `rho ~ 1/sqrt(h)`. If it holds, then at
-  `S = R + 2` (the least value the handoff's budget rule `R_{i+1} >= R_i + 2` allows) the
-  average over all windows of the shortfall is at least `0.64 rho(R)`, which near the
-  median budget is of order `1/sqrt(i)` without a logarithm. The band average of the
+  error `o(1)`, and the difference is of order `rho ~ 1/sqrt(h)`. The heuristic is for `R`
+  at the mean count; away from it the coefficient changes with the slope of the density
+  of the count (measured at 60 digits, with `S = R + 2`: `0.6` at the mean count, `0.3`
+  twelve budgets below it, zero 24 budgets below it and negative further down). If it
+  holds, then at `S = R + 2` (the least value the handoff's budget rule
+  `R_{i+1} >= R_i + 2` allows) and `R` at or above the mean count the average over all
+  windows of the shortfall is at least `0.64 rho(R)`, which near the mean count is of
+  order `1/sqrt(i)` without a logarithm. The band average of the
   handoff counts only the windows whose hit fraction lies in a band, so this is not a
   statement about `E_i` itself; for `E_i` the measurement is that of §3 of
   `notes/findings.md`.
 * *Two sets at infinite budgets.* By (b), with true fates the positive parts for a set
-  and for its complement add up to `2 |Ev - O|/L`: a window contributes exactly when it is
-  divided unevenly between its even and its odd members. A window all of whose members
-  share their fate contributes nothing, and so does a window divided into two runs of
-  consecutive members (up to `2/L`). Also by (b), `|Delta_G|/L` is at most four times the
-  larger of the proportions of the complement in `2D` and in `3D`. So at infinite budgets
-  the missing estimate for the tree of 1 follows from density one with the rate
-  `(sqrt(i) (ln i)^2)^{-1}`, and by the handoff's own Steps 5 and 6 it implies density
-  one. Corollary 50 puts no bound on it.
-* *Two trees inside the same map.* The orbits through 7 form a set `G = P(7)` of density
-  `0.19`, and the rest of the tree of 1 has density `0.81` (if the conjecture holds). Both
-  are invariant above the root (Theorem 32 and its remark), every statement of this note
-  holds for both, and all fates are known. So the three-count with true fates can be
-  measured for two real trees of the map `3n + 1`, with no need for the mirror map. The
-  result (below): for windows of length 64 at `K` binary digits the mean of
-  `[Delta_G]_+/L` is `0.56/sqrt(K)`, and the same for the other sign, with no further
-  decay up to `K = 65536`. The inequality that the handoff asks for the tree of 1 is
-  therefore false for the tree of 7 of the same map. A proof of it for the tree of 1 has
-  to use something that the tree of 7 does not have, and the only such thing in sight is
-  that the complement of the tree of 1 is small, which is the conclusion.
+  and for its complement add up to `2 |Ev - O|/L`, up to the error of (b): up to that
+  error, a window contributes exactly when `2D` is divided unevenly between its even and
+  its odd members. A window `2D` all of whose members share their fate contributes at
+  most that error, and so does one divided into two runs of consecutive members (up to
+  `2/L` more). It need not contribute nothing: for the root 7, `L = 64` and `x = 10367`,
+  no member of `2D` passes through 7 and four members of `3D` do, so `Delta_G = -4`. Also
+  by (b), `|Delta_G|/L` is at most four times the larger of the proportions of the
+  complement in `2D` and in `3D`. So at infinite budgets the missing estimate for the tree
+  of 1 follows from density one with the rate `(sqrt(i) (ln i)^2)^{-1}`; and if the
+  handoff's Steps 2 to 5 go through at infinite budgets as its text describes them for
+  finite ones (I have not verified those steps), it implies density one along a sequence
+  of cutoffs. Corollary 50 puts no bound on it.
+* *Two trees inside the same map.* The orbits through 7 form a set `G = P(7)` of measured
+  density `0.19`, and the rest of the tree of 1 has density `0.81` (if the conjecture
+  holds). `P(7)` is invariant above the root and not invariant: 7 is in it and
+  `Syr(7) = 11` is not. It has a natural density `d` (remark after Theorem 32), and
+  Corollary 50 (b) holds for it with the additional term `84 L 2^{-(l+1)/2}`, which is
+  larger than `L` for the lengths of the table below. So for these windows the corollary
+  proves nothing, and what follows is a measurement. All fates are known, so the
+  three-count with true fates can be measured for two real trees of the map `3n + 1`,
+  with no need for the mirror map.
+
+  The result (below). For windows of a fixed length at `K` binary digits the mean over
+  all windows of `[Delta_G]_+/L` is of order `1/sqrt(K)` up to `K = 65536`, and the same for
+  the other sign; at the length 64 it is `0.56/sqrt(K)` for `K >= 16384` (`0.43` and `0.51`
+  at `K = 256` and `1024`). The constant falls with the length, more and more slowly: at
+  `K = 256` it is `0.61, 0.44, 0.35, 0.30, 0.28, 0.26` for `L = 16, 64, ..., 16384`. With the
+  indicator of a band (the proportion of `G` in `D` between 0.4 and 0.6) the two signs
+  together are `0.18, 0.21, 0.23` times `1/sqrt(K)` at `L = 64` for `K = 256, 1024, 4096`,
+  with no decay in `K`, and they fall with the length as the mean over all windows does.
+
+  This is not the handoff's `E_i`. There the band has the length 1/50, and the length of
+  the windows grows with the height: `log2 L` lies between `w - 1` and `2.5 w`, where
+  `w = floor(k^{1/4})` and `k` is about `2K`. In the first table of the two trees below,
+  the rows with such lengths are `L = 64` at `K <= 1024`, `L = 256` at `K <= 4096` and
+  `L = 1024` at `K = 1024, 4096`; no row with `K >= 16384` is one. At the lengths with
+  `log2 L = w` or `w - 1` (`L = 16, 64, 256` at `K = 256, 1024, 4096`) the band means of the
+  two signs together are `0.22, 0.21, 0.15` times `1/sqrt(K)`, the last with a sampling
+  error of `0.02`; the handoff's inequality asks for a decrease in proportion to
+  `(ln i)^{-2}`, which would be `0.22, 0.15, 0.10`. The data do not decide between a
+  constant, a slow decrease and a power of `log2 L`; if the decrease with the length
+  seen at fixed height (about `(log2 L)^{-1/2}` for the band, between `log2 L = 4` and
+  `14`) continued at the handoff's lengths, the band mean would be below the handoff's
+  target at very large heights. So the measurements do not show that the handoff's
+  inequality fails for the tree of 7. (An earlier version of this remark said that they
+  do; the review corrected it.)
+
+  What can be said is conditional. The handoff's Steps 2 to 5, as its text describes
+  them, use nothing that distinguishes the root 1 from the root 7, or a set from its
+  complement; I have not verified those steps. Suppose that they are valid and that the
+  inequality held with true fates both for `P(7)` and for its complement, each with its
+  seed. Then each of the two sets would have density one along a sequence of cutoffs,
+  and since `P(7)` has a natural density, `d = 1` and `1 - d = 1`. So if those steps are
+  valid and `0 < d < 1` (measured: `0.19`; not proved), the inequality fails for `P(7)` or
+  for its complement at whatever lengths the steps allow, although both are trees of
+  the same map and satisfy everything in this note. A proof of the inequality for the
+  tree of 1 would then have to use something that these two sets do not have, and the
+  only such thing in sight is that the complement of the tree of 1 is small, which is
+  the conclusion.
 
 *Measured.* (`src/three_counts.py`; windows at random heights of 20 to 160 binary digits,
-six windows per row, budgets from 40 below to 40 above the median count and
-`S - R = 0, 2, 8, 30`.) The largest and the mean value of `|left side - right side|/L` in
+six windows per row, budgets from 40 below to 40 above the median count in steps of 4,
+and `S - R = 0, 2, 8, 30`.) The largest and the mean value of `|left side - right side|/L` in
 Proposition 49:
 
     digits   l = 6             l = 8             l = 10            l = 12
@@ -2330,8 +2405,11 @@ Proposition 49:
     160      0.1406   0.0296    0.1211   0.0370    0.0547   0.0153    0.0164   0.0059
     2^{-l/2}:        0.125             0.0625            0.0312            0.0156
 
-The error does not depend on the height. Its largest value is between 1.0 and 1.9 times
-`2^{-l/2}` and its mean between 0.24 and 0.48 times; the proposition proves `C_A l^{-A}`.
+The error does not depend on the height. In these rows its largest value is between
+0.97 and 1.94 times `2^{-l/2}` and its mean between 0.24 and 0.59 times; six windows are
+few, and the reviewer's sample of 200 windows per cell, with every budget, has the
+largest value between 1.7 and 2.1 times `2^{-l/2}` (2.2 for one small window) and the mean
+between 0.28 and 0.40 times. The proposition proves `C_A l^{-A}`.
 
 The mean of the signed three-count over `2 * 10^6` random 60-digit `n`
 (`bin/three_mean 60 2000000`; mean count `142.4`), divided by the proportion `rho(R)` of
@@ -2351,8 +2429,12 @@ The mean of the signed three-count over `2 * 10^6` random 60-digit `n`
     202    0.002957     12.04        8.69      2.45        -0.66
 
 At the mean count the four columns are `9.87, 6.75, 0.72, -2.29`; the heuristic values are
-`9.64, 6.64, 0.64, -2.36`. Away from the mean the ratio changes linearly, by the slope of
-the density of the count.
+`9.64, 6.64, 0.64, -2.36`. The four columns of one run move together, and the run shown
+is a high one: over twelve runs of the same size with other seeds the row `R = 142` is
+`9.77, 6.65, 0.62, -2.39` on average, with a standard deviation of `0.075` from run to run
+(the reviewer's 32 runs: `9.75, 6.63, 0.60, -2.40` and `0.07`). Away from the mean the
+ratio changes linearly, by the slope of the density of the count: in the twelve runs the
+column `S = R + 2` is `0.30, -0.02, -0.32` on average at `R = 130, 118, 106`.
 
 Two trees of the map `3n + 1` with true fates: `G` = the integers whose orbit passes
 through the root, windows `D = [x, x + L)` with `x` uniform among the `K`-digit integers
@@ -2395,10 +2477,44 @@ For `L = 64`, where the samples are largest, `sqrt(K)` times the mean of `|Delta
 stays between 1.06 and 1.12 from `K = 4096` to `65536` for the root 7, and between 0.38
 and 0.42 for the root 5; the ratio of the two, 0.36, is close to the ratio 0.38 of the
 values of `d (1 - d)`. The rows with fewer windows scatter by up to 15%. `sqrt(K)` times
-the proportion of divided windows is also steady (`9.0` for root 7 and `L = 64`). The
-last column is the mean error of Corollary 50 (b); it halves when `L` is multiplied by 4,
-as in the first table of this section, and at `L = 64` it is not small against
-`|Delta_G|`.
+the proportion of divided windows is also steady (`9.0` for root 7, `L = 64` and
+`K >= 4096`). The last column is the mean error of Corollary 50 (b); it halves when `L` is
+multiplied by 4, as in the first table of this section, and at `L = 64` it is not small
+against `|Delta_G|`.
+
+The dependence on the length, and a band (root 7, other seeds; `bin/win` as above, then
+`src/tree_band.py file`). `E+` and `E-` are the means over all windows of
+`1[band] [Delta_G]_+/L` and `1[band] [-Delta_G]_+/L`, where the band is for the proportion of
+`G` in `D`; the column "in" is the proportion of the windows in the band:
+
+    K      L       windows   sqrt(K) mean |Delta|/L    band [0.4, 0.6]: in, sqrt(K) E+, E-    band [0.49, 0.51]: in, sqrt(K) E+, E-
+    256    16      100000    1.224 (0.007)             0.0536   0.122   0.094                 0.01798   0.0428   0.0305
+    256    64      100000    0.871 (0.005)             0.0651   0.104   0.079                 0.00508   0.0085   0.0060
+    256    256     50000     0.702 (0.005)             0.0728   0.092   0.069                 0.00704   0.0099   0.0057
+    256    1024    20000     0.608 (0.007)             0.0747   0.074   0.060                 0.00735   0.0082   0.0048
+    256    4096    8000      0.552 (0.009)             0.0789   0.068   0.055                 0.00713   0.0080   0.0056
+    256    16384   2000      0.510 (0.017)             0.0815   0.075   0.047                 0.00450   0.0073   0.0023
+    1024   16      100000    1.391 (0.011)             0.0303   0.134   0.112                 0.00983   0.0457   0.0354
+    1024   64      50000     1.011 (0.011)             0.0378   0.110   0.102                 0.00286   0.0081   0.0079
+    1024   256     20000     0.803 (0.013)             0.0396   0.093   0.086                 0.00435   0.0103   0.0085
+    1024   1024    8000      0.700 (0.018)             0.0424   0.079   0.084                 0.00462   0.0112   0.0090
+    1024   4096    2000      0.661 (0.032)             0.0450   0.077   0.058                 0.00500   0.0083   0.0071
+    4096   64      20000     1.068 (0.026)             0.0206   0.128   0.101                 0.00130   0.0083   0.0084
+    4096   256     8000      0.819 (0.031)             0.0170   0.068   0.084                 0.00125   0.0053   0.0067
+    4096   1024    2000      0.828 (0.056)             0.0210   0.074   0.077                 0.00200   0.0086   0.0028
+
+(Standard errors in brackets. The thin band holds 4 to 57 windows in the rows with 8000
+windows or fewer, so its last columns are rough there; at `L = 16` a band of length 1/50
+contains the one value `8/16`.) The mean over all windows falls with the length at each
+height, by the factors `0.71, 0.81, 0.87, 0.91, 0.92` from one row to the next at
+`K = 256`; a power `(log2 L)^{-0.7}` and a positive limit near `0.4` both fit. The reviewer's
+independent runs at `K = 256` and `1024` (`1.216, 0.869, 0.690, 0.615, 0.549` and
+`1.441, 1.008, 0.822, 0.664`) agree with these. In the band [0.4, 0.6] the two signs
+together do not decrease with the height at a fixed length (`0.18, 0.21, 0.23` at
+`L = 64`; `0.16, 0.18, 0.15` at `L = 256`; `0.13, 0.16, 0.15` at `L = 1024`), and they decrease
+with the length at a fixed height, like `(log2 L)^{-1/2}` at `K = 256`. The proportion of
+the windows in that band grows slowly with the length and falls roughly like
+`1/sqrt(K)` with the height.
 
 ## The levels of a tree and the Syracuse random variables
 
@@ -2428,7 +2544,8 @@ For the root 1,
 
 *Proof.* (a) The map `N -> a^(n)(N)` is a bijection from the odd `N >= 1` with
 `Syr^n(N) = a` onto the tuples `b` of `n` positive integers with `F_n(b) = a mod 3^n`. It
-is injective, and maps into that set, because `Syr^n(N) = Aff_b(N) = a` gives
+maps into that set, because `Syr^n(N) = Aff_b(N) = 3^n 2^{-|b|} N + F_n(b) = a` reduces to
+`F_n(b) = a` modulo `3^n`; and it is injective, because that relation gives
 `N = 2^{|b|} (a - F_n(b)) / 3^n`. It is onto, by induction on `n`; for `n = 0` there is
 nothing to prove. `F_n(b) = 2^{-b_n} (1 + 3 F_{n-1}(b'))` for `b' = (b_1, ..., b_{n-1})`, so
 `F_n(b) = a mod 3^n` holds exactly when `2^{b_n} a = 1 mod 3` and
@@ -2459,24 +2576,30 @@ and
 Remarks.
 
 * The law of `Syrac(Z/3^n Z)` gives the mass 0 to the multiples of 3 and has `2 * 3^{n-1}`
-  other points. The corollary says: if the point mass at `a` stays above `c 3^{-n}` for
-  infinitely many `n`, then the orbits through `a` have density at least
-  `2c/(a ln(4/3))`. Theorem 20, which rests on T3, describes this law in total variation
+  other points. The corollary says: if `a` is not on a cycle and the point mass at `a`
+  stays above `c 3^{-n}` for infinitely many `n`, then the orbits through `a` have density
+  at least `2c/(a ln(4/3))`; for `a = 1` the bound is `c/(2 ln(4/3))`, a quarter of that.
+  Theorem 20, which rests on T3, describes this law in total variation
   at fine scales with an error that is a negative power of `n`; that says nothing about
   a single point, whose mass is of order `3^{-n}`.
-* In the notation of Wirsching's programme, as far as the opening sections of Tavares'
-  preprint describe it, the point mass is `sum_k e_n(k, a) 2^{-k}`, where `e_n(k, a)` is
-  the number of tuples of `n` valuations with sum `k` that lead to `a`. As I understand
+* In the notation of Wirsching's programme, as far as Section 3 of Tavares' preprint
+  describes it, `e_n(k, a)` is the number of paths to `a` with `n` steps `(3x + 1)/2` and
+  `k` steps `x/2`. A path may begin with halvings, and the halving inside an odd step is
+  not counted, so the point mass is `2^{-(n+1)} sum_k e_n(k, a) 2^{-k}`. As I understand
   that description, which I have read only in part, the criterion of the programme asks
   for lower bounds for the single counts. The corollary needs a lower bound for this one
   weighted sum.
-* The same paper of Pratiher derives formally from its octave law the approximation
+* The paper of Pratiher cited in the next section (arXiv:1608.03600v8) derives formally
+  from its octave law the approximation
   `d(P(a)) ~ (2/(a ln(4/3))) h(a)`, with `h(a)` "the density of the Syracuse law near
   `a`", approximated by `3^m P(Syrac(Z/3^m Z) = a mod 3^m)`, tests it numerically, and
   says that it cannot hold literally. Corollary 52 is the half of this that is proved:
   with the upper limit of the normalised point masses for `h(a)`, the right side is a
-  lower bound. I did not find Proposition 51 in that paper. It proves that the point
-  mass at `-1 mod 3^k` is at least `(3/4) 2^{-k}`, so the normalised point masses are
+  lower bound. The recursion (7) of that paper (its Proposition 4.2 (c)) is the
+  one-step form of Proposition 51 (a); the sum over a level of the tree, the identity
+  with `s_n`, the root 1 and the link with `W_n` are not there, as far as I read it. It
+  proves that the point mass at `-1 mod 3^k` is at least `(4/3) 2^{-k}`, so the normalised
+  point masses are
   not bounded over the residues; at a fixed integer `a` they are bounded, by
   Proposition 51 (b), since `W_n(a)` converges.
 * The converse would need the weights `2^{-s}` to stay away from 0 on a fixed part of the
@@ -2488,15 +2611,16 @@ Remarks.
   `3^n P(Syrac(Z/3^n Z) = 1 mod 3^n)` exists and equals `int 2^x mu(dx) = Psi(0)`, which is
   `0.495` on the measured data, against the bound `2 ln(4/3) = 0.575` for density one.
   Neither condition is proved.
-* Exact values (`src/check_handoff.py`, check N23, and a floating-point run up to
-  `n = 11`): `3^n P(Syrac(Z/3^n Z) = a mod 3^n)` for `n = 1, ..., 11` is
+* Values (`src/check_handoff.py`, check N23, in exact arithmetic for `n <= 4`, and a
+  floating-point run up to `n = 11`; the reviewer has them exactly for `n <= 6`):
+  `3^n P(Syrac(Z/3^n Z) = a mod 3^n)` for `n = 1, ..., 11` is
 
       a = 1:   1.000  1.143  0.992  0.928  0.964  0.955  0.860  0.775  0.697  0.637  0.591
       a = 5:   2.000  0.571  0.889  1.354  1.180  0.702  0.625  0.553  0.557  0.553  0.445
       a = 7:   1.000  0.286  0.248  0.367  0.320  0.197  0.188  0.223  0.202  0.181  0.156
 
   The limits that Theorem 46 and the measured densities allow are at most `0.575`,
-  `0.674` and `0.192`. At these `n` the values still move like the level sums of the
+  `0.674` and `0.193`. At these `n` the values still move like the level sums of the
   first table of the section "The levels of a tree"; they prove nothing about the limit.
 
 ## Visits to an octave
@@ -2505,9 +2629,10 @@ How many points of an orbit lie in `[y, 2y)`? If an orbit moved like the walk of
 Theorem 32 all the way down, the answer in the mean would be `1/delta = 2.409` odd points,
 and `2/delta = 4.819` points when the even numbers between them are counted; and these
 points would be distributed over the residue classes modulo `3^k` like the Syracuse random
-variable. Pratiher (arXiv:1608.03600v8, Conjecture 7.1) states this as a conjecture and
-calls it the octave law. This section proves that the means exist, and that in the limit
-`y -> infinity` they are *at least* the conjectured values. The proof follows an orbit only
+variable. Pratiher (arXiv:1608.03600v8, Conjecture 7.1) states the second of these, the
+count of all points with its distribution over the classes, as a conjecture and calls it
+the octave law. This section proves that the means exist, and that in the limit
+`y -> infinity` they are *at least* these values. The proof follows an orbit only
 through the steps in which it comes down to the octave for the first time. What it leaves
 open is whether orbits come back to the octave from far below.
 
@@ -2519,8 +2644,8 @@ Let `T(n) = n/2` for even `n` and `T(n) = (3n + 1)/2` for odd `n`. The *T-orbit*
 Fix `k_0 >= 1` and a residue `r` modulo `3^{k_0}`, and put
 `rho(r) = P( Syrac(Z/3^{k_0} Z) = r )`. For real `y >= 1` let `E(y)` be the set of the
 integers `e` with `y <= e < 2y` and `e = r mod 3^{k_0}`. For odd `N` let `g_y(N)` be the
-number of members of `E(y)` on the T-orbit of `N`, and `g_y^odd(N)` the number of odd
-members of `E(y)` on it. As before, `theta = log2 3` and `delta = 2 - theta`.
+number of distinct members of `E(y)` on the T-orbit of `N` (the orbit taken as a set), and
+`g_y^odd(N)` the number of distinct odd members of `E(y)` on it. As before, `theta = log2 3` and `delta = 2 - theta`.
 
 **Lemma 53 (sets invariant above a threshold: the size of the block).** Let `N_0 >= 1` and
 let `G` be a set of odd positive integers such that, for every odd `N` with `N >= N_0` and
@@ -2531,8 +2656,9 @@ let `G` be a set of odd positive integers such that, for every odd `N` with `N >
 
 with `C_A`, `L_*` and `pi` as in Theorem 32 and an absolute constant `C`.
 
-So the part of `G` below `2^B`, `B = log2 N_0 + b`, determines the density as soon as `b`
-is large against `(log2 N_0)^{1/8}`. The remark after Theorem 32 has the hypothesis for all
+So the part of `G` below `2^B`, `B = log2 N_0 + b`, determines the density up to
+`C_A B^{1-A} + C 2^{3 (B+1)^{1/8} - b}`, which is small as soon as `B` is large and `b` is large
+against `(log2 N_0)^{1/8}`. The remark after Theorem 32 has the hypothesis for all
 odd `N > N_0`, and the term `C N_0 2^{-B/2}`, which is small only for `B > 2 log2 N_0`.
 
 *Proof.* In the proof of Proposition 30, with the trivial law on `I = [0, 2^L)` and
@@ -2541,7 +2667,8 @@ valuations. If `t` is in `S`, then `t <= beta` and `Syr^k(y) >= 2^{-t} y >= 2^{-
 all `k <= n`. So if also `y >= 2^beta N_0`, all of `y, ..., Syr^n(y)` are at least `N_0`, and
 `y` is in `G` exactly when `Syr^n(y)` is. The number of odd integers below `2^beta N_0` is
 at most `2^{beta-1} N_0 + 1`, and `I` contains at least `2^{L-1} - 1` odd integers, so
-`P(y < 2^beta N_0) <= N_0 2^{beta+1-L} = N_0/K` (`K = 2^{L-beta-1}`). Hence `P(y in G, t in S)`
+`P(y < 2^beta N_0) <= N_0 2^{beta+1-L} = N_0/K` (`K = 2^{L-beta-1}`; the step uses `L >= 3` and
+`beta >= 2`, which hold because `K >= 4` and `beta >= n >= 2`). Hence `P(y in G, t in S)`
 is within `N_0/K` of `P_1^S(G)`. In the same way, for `y''` uniform on the odd integers of
 `3 * 2^{-|c|} I` and the sum `t''` of its first `M'` valuations with `|c| + t''` in `S`: all of
 `y'', ..., Syr^{M'}(y'')` are at least `N_0` unless `y'' < 2^{beta-|c|} N_0`, which has
@@ -2550,7 +2677,8 @@ probability at most `N_0/K`; so `P(y'' in G, |c| + t'' in S)` is within `N_0/K` 
 inequality of Proposition 30 holds for `G` with the additional term `2 N_0/K`.
 
 With the parameters of the proof of Corollary 31, `beta = 2n + lambda <= 3n`
-(the `lambda` of that proof is at most `n`) and `n = ceil(L^{1/8}) + 1`, so `beta <= 3 L^{1/8} + 6` and, for `L >= L_*`,
+(the `lambda` of that proof is at most `n`) and `n = ceil(L^{1/8}) + 1`, so `beta <= 3 L^{1/8} + 6` and, for `L >= L_*`
+and the intervals `I = [0, 2^L)` (the only ones that the proof of Theorem 32 uses),
 
     | d_G(I)  -  sum_{a >= 1} 2^{-a} d_G( 3 * 2^{-a} I ) |  <=  C_A L^{-A}  +  e(L),        e(L) = N_0 2^{3 L^{1/8} + 8 - L}.
 
@@ -2594,12 +2722,17 @@ for the mean over the odd integers of `[0, 2^h)`. Since
     m(y)  >=  sum_{i <= M} d(G_i)  >=  int_0^{b/2} E_{B-x}[ min(g_y, M) ] pi(dx)  -  M ( C_2 B^{-1} + 2 C 2^{3 (B+1)^{1/8} - b} ).
 
 The last term tends to 0 as `y -> infinity`, and `pi([0, b/2]) -> 1`. So it is enough to
-show: there are `eps_1(M) -> 0` (`M -> infinity`) and `eps_2(y) -> 0` (`y -> infinity`) with
+show: there are `eps_1(M) -> 0` (`M -> infinity`) and, for each fixed `M`,
+`eps_2(y, M) -> 0` (`y -> infinity`) with
 
-    E_h[ min(g_y, M) ]  >=  2 rho(r)/delta - eps_1(M) - eps_2(y)        for all h in [lambda + b/2, lambda + b].        (*)
+    E_h[ min(g_y, M) ]  >=  2 rho(r)/delta - eps_1(M) - eps_2(y, M)        for all h in [lambda + b/2, lambda + b].        (*)
+
+Then `liminf m(y) >= 2 rho(r)/delta - eps_1(M)` for every `M`, and `M -> infinity` gives the
+theorem.
 
 *Step 3: the first `n_0` steps.* Let `n_0 = ceil(6b)`, and let `y` be so large that
-`n_0 log2(2h) <= h/8` for all `h >= lambda`. For odd `N` let `a = a^(n_0)(N)`,
+`n_0 log2(2h) <= h/8` for all `h >= lambda` (then also `h >= 8` and `n_0 + 2 <= h`, which Steps 3
+and 4 use: `2^{|a|+1}` divides `H` for `|a| <= h/2`, and `H >= 2^{h-1}`). For odd `N` let `a = a^(n_0)(N)`,
 `s_k = a_1 + ... + a_k`, and let `c(N)` be the number of pairs `(k, m)` with
 `k_0 <= k <= n_0`, `0 <= m <= a_k - 1` and `2^m Syr^k(N)` in `E(y)`. These numbers are points
 of the T-orbit of `N`. They are distinct unless `Syr^j(N) = Syr^k(N)` for some
@@ -2621,9 +2754,9 @@ Corollary 29), and `2^{|a|+1}` divides `H`. So `P^H( a^(n_0)(N) = a ) = 2^{-|a|}
 
 *Step 4: a repeated point is rare.* Suppose `R` occurs with `j < k`, and `|a| <= h/2`. Then
 `z = Syr^j(N)` satisfies `Syr^p(z) = z` with `p = k - j`, and the valuations on the way are
-`e = (a_{j+1}, ..., a_k)`. So `z = 3^p 2^{-|e|} z + F_p(e)`: `z` is determined by `e`. There
+`a' = (a_{j+1}, ..., a_k)`. So `z = 3^p 2^{-|a'|} z + F_p(a')`: `z` is determined by `a'`. There
 are fewer than `2^{h/2}` tuples of positive integers with sum at most `h/2`, so `z` lies in
-a set `Z` of fewer than `2^{h/2}` numbers that does not depend on `N`. On the other hand, an
+a set `Z_h` of fewer than `2^{h/2}` numbers that depends on `h` only. On the other hand, an
 odd `w` has at most `log2(3X + 1)` preimages under `Syr` below `X` (they are the integers
 `(2^i w - 1)/3`), and `Syr^i(N) < 2^i N`. So for every `z` and `j <= n_0` there are at most
 `(h + j + 2)^j <= (2h)^{n_0}` odd `N < 2^h` with `Syr^j(N) = z`. Together,
@@ -2639,7 +2772,7 @@ with `k_0 <= k <= n_0`, `0 <= m <= a_k - 1`,
 Claim: `E^H[ min(c, M) ] >= E[ min(c~, M) ] - 12 h 2^{-h/2} - M 2^{-h/12}`.
 
 Let `N` be uniform on the odd integers of `[0, H)` and `a = a^(n_0)(N)`. On the event
-`|a| <= h/2` write `N = N_0(a) + 2^{|a|+1} i` with `0 < N_0(a) < 2^{|a|+1}` and
+`|a| <= h/2` write `N = N_a + 2^{|a|+1} i` with `0 < N_a < 2^{|a|+1}` and
 `0 <= i < H 2^{-|a|-1}`, and put `u = (i + U') 2^{|a|+1}/H` with an independent `U'`,
 uniform on `(0, 1)`. By Step 3, on this event the pair `(a, u)` has the law of the pair
 above, restricted to `|a| <= h/2`; and `|N - uH| < 2^{|a|+1}`. For a pair `(k, m)`,
@@ -2659,12 +2792,12 @@ Steps 3 to 5 together:
     E_h[ min(g_y, M) ]  >=  (1 - 2^{2-h/4}) ( E[ min(c~, M) ] - 12 h 2^{-h/2} - 2M 2^{-h/12} - M n_0 2^{2-3h/8} ).
 
 *Step 6: the model, large counts.* Let `h' = log2 H`, so `h - 1 < h' <= h`, and
-`E = -log2 u`, so `P(E > x) = 2^{-x}` for `x >= 0`. The second condition on a pair reads
-`lambda <= m + k theta - s_k + h' - E < lambda + 1`. Continue `a` to an infinite sequence of
+`zeta = -log2 u`, so `P(zeta > x) = 2^{-x}` for `x >= 0`. The second condition on a pair reads
+`lambda <= m + k theta - s_k + h' - zeta < lambda + 1`. Continue `a` to an infinite sequence of
 independent geometric variables, and list all pairs `(k, m)`, `k >= 1`,
 `0 <= m <= a_k - 1`, with `k` increasing and, for each `k`, `m` decreasing. Let
-`W_1, W_2, ...` be the numbers `m + k theta - s_k + h' - E` in this order. Then
-`W_1 = h' - E + theta - 1`, and `W_{i+1} - W_i` is `-1` when the `i`-th pair has `m >= 1` and
+`W_1, W_2, ...` be the numbers `m + k theta - s_k + h' - zeta` in this order. Then
+`W_1 = h' - zeta + theta - 1`, and `W_{i+1} - W_i` is `-1` when the `i`-th pair has `m >= 1` and
 `theta - 1` when it has `m = 0`. Because the geometric law has no memory, the second case has
 probability `1/2` given `W_1, ..., W_i`. So `W` is a random walk with independent steps
 `-1` and `theta - 1`, each with probability `1/2`; this is the walk of the T-orbit in the
@@ -2684,53 +2817,54 @@ visit there is no further visit with probability at least `p_1/2`, and
 and `eps_1` does not depend on `y` or `h`.
 
 *Step 7: the model, the mean.* For a pair `(k, m)` put `j = k - k_0` and
-`b = (a_{j+1}, ..., a_{j+k_0})`. Then `s_k = s_j + |b|`, and `s_j`, `b` and `E` are
+`q = (a_{j+1}, ..., a_{j+k_0})`. Then `s_k = s_j + |q|`, and `s_j`, `q` and `zeta` are
 independent. With `S_j = s_j - j theta`,
 
-    E c~  =  sum_b 2^{-|b|} sum_{m < b_{k_0}} 1[ 2^m F_{k_0}(b) = r mod 3^{k_0} ]  sum_{j=0}^{n_0-k_0} P( c - 1 < S_j + E <= c ),        c = c(b, m) = h' - lambda + k_0 theta - |b| + m,
+    E c~  =  sum_q 2^{-|q|} sum_{m < q_{k_0}} 1[ 2^m F_{k_0}(q) = r mod 3^{k_0} ]  sum_{j=0}^{n_0-k_0} P( ell - 1 < S_j + zeta <= ell ),        ell = ell(q, m) = h' - lambda + k_0 theta - |q| + m,
 
-the first sum over the tuples `b` of `k_0` positive integers. We have
-`P( c - 1 < S_j + E <= c ) = E w(c - S_j) = sum_s p_j(s) w(c + j theta - s)` with
+the first sum over the tuples `q` of `k_0` positive integers. We have
+`P( ell - 1 < S_j + zeta <= ell ) = E w(ell - S_j) = sum_s p_j(s) w(ell + j theta - s)` with
 
-    w(x)  =  P( x - 1 < E <= x )  =  2^{-max(x-1, 0)} - 2^{-max(x, 0)},        sum_{t in Z} w(x + t) = 1 for every x.
+    w(x)  =  P( x - 1 < zeta <= x )  =  2^{-max(x-1, 0)} - 2^{-max(x, 0)},        sum_{t in Z} w(x + t) = 1 for every x.
 
-Claim: for every `eps > 0` there is `c_eps` such that
+Claim: for every `eps > 0` there is `ell_eps` such that
 
-    sum_{j=0}^{n} E w(c - S_j)  >=  1/delta - eps        for all c >= c_eps and all n >= 5c.
+    sum_{j=0}^{n} E w(ell - S_j)  >=  1/delta - eps        for all real ell >= ell_eps and all n >= 5 ell.
 
-Let `M_1 >= 1` be an integer and `T >= 1`. By the local limit theorem, as in Step 2 of the
+Let `M_1 >= 1` be an integer and `T_1 >= 1`. By the local limit theorem, as in Step 2 of the
 proof of Theorem 47, `rho_j = sup_s | sqrt(j) p_j(s) - (4 pi)^{-1/2} exp( -(s - 2j)^2/(4j) ) |`
-tends to 0. For the `s` with `0 < c + j theta - s <= M_1`, `s - 2j` differs from
-`c - j delta` by at most `M_1`, and `x -> exp(-x^2/(4j))` has a derivative of absolute value
-at most `j^{-1/2}`; the values `w(c + j theta - s)` for these `s` add up to at least
+tends to 0. For the `s` with `0 < ell + j theta - s <= M_1`, `s - 2j` differs from
+`ell - j delta` by at most `M_1`, and `x -> exp(-x^2/(4j))` has a derivative of absolute value
+at most `j^{-1/2}`; the values `w(ell + j theta - s)` for these `s` add up to at least
 `1 - 2^{1-M_1}` and at most 1. So, with
-`phi~_j(c) = (4 pi j)^{-1/2} exp( -(c - j delta)^2/(4j) )`,
+`phi~_j(ell) = (4 pi j)^{-1/2} exp( -(ell - j delta)^2/(4j) )`,
 
-    E w(c - S_j)  >=  (1 - 2^{1-M_1}) phi~_j(c)  -  (rho_j + M_1 j^{-1/2}) j^{-1/2}.
+    E w(ell - S_j)  >=  (1 - 2^{1-M_1}) phi~_j(ell)  -  (rho_j + M_1 j^{-1/2}) j^{-1/2}.
 
-Sum this over the `j` with `|j - c/delta| <= T sqrt(c)`. For large `c` these `j` are
-between `2c` and `5c`, there are at most `2T sqrt(c) + 1` of them, and so the last terms
-add up to `o(1)` as `c -> infinity`. With `j = c/delta + v sqrt(c)`,
-`sqrt(c) phi~_j(c) -> (delta/(4 pi))^{1/2} exp( -delta^3 v^2/4 )` uniformly in `|v| <= T`, so
+Sum this over the `j` with `|j - ell/delta| <= T_1 sqrt(ell)`. For large `ell` these `j` are
+between `2 ell` and `5 ell`, there are at most `2 T_1 sqrt(ell) + 1` of them, and so the last
+terms add up to `o(1)` as `ell -> infinity`. With `j = ell/delta + v sqrt(ell)`,
+`sqrt(ell) phi~_j(ell) -> (delta/(4 pi))^{1/2} exp( -delta^3 v^2/4 )` uniformly in `|v| <= T_1`, so
 
-    sum_{|j - c/delta| <= T sqrt(c)} phi~_j(c)  ->  (1/delta) P( |Z| <= T sqrt(delta^3/2) )
+    sum_{|j - ell/delta| <= T_1 sqrt(ell)} phi~_j(ell)  ->  (1/delta) P( |X| <= T_1 sqrt(delta^3/2) )
 
-for a standard normal `Z`. `M_1` and `T` are arbitrary. This proves the claim.
+for a standard normal `X`. `M_1` and `T_1` are arbitrary. This proves the claim.
 
-Now fix a finite set of pairs `(b, m)`. For `h` in `[lambda + b/2, lambda + b]`,
-`c(b, m)` lies between `b/2 - 1 - |b|` and `b + k_0 theta + m`, and `n_0 - k_0 >= 5 c(b, m)`
+Now fix a finite set of pairs `(q, m)`. For `h` in `[lambda + b/2, lambda + b]`,
+`ell(q, m)` lies between `b/2 - 1 - |q|` and `b + k_0 theta + m`, and `n_0 - k_0 >= 5 ell(q, m)`
 when `y` is large. All terms of `E c~` are nonnegative. So, by the claim, uniformly in
 these `h`,
 
-    liminf_{y -> infinity} E c~  >=  (1/delta) sum_{(b, m) in the set} 2^{-|b|} 1[ m < b_{k_0}, 2^m F_{k_0}(b) = r mod 3^{k_0} ].
+    liminf_{y -> infinity} E c~  >=  (1/delta) sum_{(q, m) in the set} 2^{-|q|} 1[ m < q_{k_0}, 2^m F_{k_0}(q) = r mod 3^{k_0} ].
 
-Every term of `F_{k_0}(b)` contains the factor `2^{-b_{k_0}}`, so for `m < b_{k_0}`,
-`2^m F_{k_0}(b) = F_{k_0}(b_1, ..., b_{k_0 - 1}, b_{k_0} - m)`; and given `b_{k_0} > m`, the
-tuple `(b_1, ..., b_{k_0} - m)` is `Geom(2)^{k_0}` again. So the sum over all pairs is
+Every term of `F_{k_0}(q)` contains the factor `2^{-q_{k_0}}`, so for `m < q_{k_0}`,
+`2^m F_{k_0}(q) = F_{k_0}(q_1, ..., q_{k_0 - 1}, q_{k_0} - m)`; and given `q_{k_0} > m`, the
+tuple `(q_1, ..., q_{k_0} - m)` is `Geom(2)^{k_0}` again. So the sum over all pairs is
 
-    sum_{m >= 0} P( b_{k_0} > m,  2^m F_{k_0}(b) = r mod 3^{k_0} )  =  sum_{m >= 0} 2^{-m} rho(r)  =  2 rho(r),
+    sum_{m >= 0} P( q_{k_0} > m,  2^m F_{k_0}(q) = r mod 3^{k_0} )  =  sum_{m >= 0} 2^{-m} rho(r)  =  2 rho(r)
 
-and its term `m = 0` is `rho(r)`. With Steps 5 and 6 this proves (*). ∎
+(here `q = Geom(2)^{k_0}`), and its term `m = 0` is `rho(r)`. With Steps 5 and 6 this proves
+(*). ∎
 
 **Corollary 55.** (a) *All classes together.* As `y -> infinity`,
 
@@ -2752,16 +2886,17 @@ class `r` modulo `3^k`. Then `V_{k,r}(y; N)` converges as `N -> infinity`, for e
 
     liminf_{y -> infinity} lim_{N -> infinity} V_{k,r}(y; N)  >=  ( 2 ln 2 / ln(4/3) ) P( Syrac(Z/3^k Z) = r ).
 
-Conjecture 7.1 of arXiv:1608.03600v8 asserts equality here, with the lower and the upper
-limit in `N` (which coincide, by this corollary).
+Conjecture 7.1 of arXiv:1608.03600v8 asserts that the limit in `y` exists and equals the
+right side, for the lower and for the upper limit in `N` (these two coincide, by this
+corollary).
 
 *Proof.* (a) Take `k_0 = 1` and add the classes 1 and 2 modulo 3; the trees of the
 multiples of 3 have one member. (b) Theorem 46 (b) for each `a`, and
 `(1/2) ln(4/3) / delta = (ln 2)/2`; the odd members of `E(y)` form an arithmetic progression
 with difference `2 * 3^{k_0}`. (c) Let `n = 2^v N'` with `N'` odd. The T-orbit of `n` is
 `2^v N', ..., 2 N'` followed by the T-orbit of `N'`. The first part has at most one point in
-`[y, 2y)`, and none unless `N' < 2y`; at most `(y + 1)(log2 N + 1)` integers `n <= N` have an
-odd part below `2y`. So `V_{k,r}(y; N)` differs by at most `(y + 1)(log2 N + 1)/N` from the mean of
+`[y, 2y)`, and none unless `N' < y`; at most `(y + 1)(log2 N + 1)` integers `n <= N` have an
+odd part below `y`. So `V_{k,r}(y; N)` differs by at most `(y + 1)(log2 N + 1)/N` from the mean of
 `g_y(N')` over `n <= N`, which is `sum_v (1/N) sum_{N' odd, N' <= N/2^v} g_y(N')` and tends to
 `sum_v 2^{-v-1} m(y) = m(y)` (`g_y` is bounded for fixed `y`). ∎
 
@@ -2771,41 +2906,350 @@ Remarks.
   first `n_0` steps tends to `2 rho(r)/delta` exactly (the renewal theorem; only the lower
   bound is needed and proved above), and by Lemma 53 the truncated mean
   `sum_{i <= M} d(G_i)` is equal to `int E_{B-x}[ min(g_y, M) ] pi(dx)` up to `o(1)`. So what
-  the octave law asserts beyond Theorem 54 is, for the truncated counts, that the points
-  of the octave that an orbit visits *after* its first `n_0` steps do not count in the
-  mean.
-  After `n_0 = 6b` steps an orbit from the block is below `y 2^{-b}` except with a
-  probability that tends to 0. So what is missing is a bound for the returns of an orbit to
-  an octave from a factor `2^b` below it, where `b` may tend to infinity as slowly as any
-  function that is large against `(log y)^{1/8}` (the proof takes `b = sqrt(log2 y)`). This
-  is the same obstacle as for every upper bound in this note: nothing here controls an
-  orbit after it has come down.
-* *Read with (b):* the odd integers whose orbit is in the octave after `j` steps carry, as
-  `j -> infinity` and then `y -> infinity`, at least the harmonic mass `(ln 2)/2` of the
-  odd integers of the octave: no mass is lost on the way up the tree. In the class `r` it
+  the octave law asserts beyond Theorem 54 is, for the counts cut off at `M`, that the
+  points of the octave that an orbit visits *after* its first `n_0` steps do not count in
+  the mean; and for the means themselves, in addition, that `sum_{i > M} d(G_i)` tends to 0
+  as `M -> infinity` uniformly in `y`.
+  After `n_0 = ceil(6b)` steps an orbit from the block is below `y 2^{-b/2}` except with a
+  probability that tends to 0 (by Step 3 and Chebyshev's inequality; this is carried out in
+  Step 4 of the proof of Theorem 58). So the first assertion is about the returns of an
+  orbit to an octave from far below it. The next section shows that it is true exactly
+  when the unbounded orbits have density zero.
+* *Read with (b):* the odd integers whose orbit arrives at a point of the octave at the
+  step `j`, for the first time at that point, carry, as `j -> infinity` and then
+  `y -> infinity`, at least the harmonic mass `(ln 2)/2` of the odd integers of the octave: no mass is lost on the way up the tree. In the class `r` it
   is at least the share `rho(r)` of the Syracuse law, in place of the share `3^{-k_0}` of
   the class. That no mass is created is the octave law.
 * Theorem 54 says nothing about a single tree. Corollary 52 bounds a single `d(P(a))` from
   below by point masses of `Syrac(Z/3^n Z)`; to obtain Theorem 54 from it one would need
   these point masses on the integers of `[y, 2y)` for `3^n` far above `y`, which the
   mixing theorems do not give.
-* *Measured* (`src/octave.py`, 200000 random starts for each octave, followed to 1). Mean
-  number of odd points per start in the octave: `2.3895` for `[2^20, 2^21)`, `2.4005` for
-  `[2^30, 2^31)`, `2.4109` for `[2^45, 2^46)`, against `1/delta = 2.4094`; of all points:
-  `4.7812`, `4.8058`, `4.8202`, against `2/delta = 4.8188`. The sampling error is about
-  `0.006` and `0.009`. By class modulo 9, for `[2^45, 2^46)`:
+* *Measured* (`src/octave.py 2000000 2`: `2 * 10^6` random starts for each octave, followed
+  to 1). Mean number of odd points per start in the octave: `2.3940` for `[2^20, 2^21)`,
+  `2.4093` for `[2^30, 2^31)`, `2.4100` for `[2^45, 2^46)`, against `1/delta = 2.4094`; of all
+  points: `4.7869`, `4.8180`, `4.8204`, against `2/delta = 4.8188`. The sampling error is about
+  `0.002` and `0.003`. By class modulo 9, for `[2^45, 2^46)`:
 
       class modulo 9         1        2        4        5        7        8
-      odd points           0.3071   0.6127   0.4211   0.1513   0.0760   0.8427
+      odd points           0.3054   0.6124   0.4205   0.1529   0.0764   0.8425
       rho(r)/delta         0.3060   0.6119   0.4207   0.1530   0.0765   0.8414
-      all points           0.6123   1.2250   0.8427   0.3038   0.1521   1.6843
+      all points           0.6112   1.2249   0.8409   0.3058   0.1530   1.6847
       2 rho(r)/delta       0.6119   1.2238   0.8414   0.3060   0.1530   1.6828
 
-  (`rho` modulo 9 is `8/63, 16/63, 11/63, 4/63, 2/63, 22/63`.) The differences in the table are at most `0.002`, the size of the sampling error. At
-  `2^20` the totals are below the conjectured values by 0.8%, three to four times the
-  sampling error. The count of the odd points that an orbit visits before it
-  first falls below `y` is `1.00` per start in all three octaves; the other `1.41` are
-  visits after a fall below `y`, and in the model they come from just below.
+  (`rho` modulo 9 is `8/63, 16/63, 11/63, 4/63, 2/63, 22/63`.) The standard errors of the
+  entries, estimated from a separate run, are `0.0002` to `0.0009` for the odd points and
+  `0.0003` to `0.0015` for all points, larger for the larger classes. The differences in
+  the table are at most `0.0019`, and none is more than about 1.5 standard errors of its
+  entry. At `2^20` the totals are below the model values by 0.65%, eight and eleven times
+  the sampling error (the reviewer's independent sample of the same size has `2.3919` and
+  `4.7835`), so the deficit at that height is real. It does not conflict with Theorem 54,
+  which is about the lower limit as `y -> infinity`; at `2^30` and `2^45` no difference is
+  visible. The count of the odd points that an orbit visits before it first falls below
+  `y` is `1.000, 1.000, 0.999` per start in the three octaves; in the model its mean is
+  exactly 1. The other `1.41` are visits after a fall below `y`, and in the model they
+  come from just below.
+
+## The upper half of the octave law and the unbounded orbits
+
+Theorem 54 leaves open whether orbits come back to an octave from far below. This section
+says what that question is. An orbit that is unbounded comes back to every octave above its
+start, and it is shown here that, in the limit, no other orbits come back. So for counts
+that are cut off at a fixed `M` the octave law holds up to a term that is bounded from both
+sides by the density of the unbounded orbits, and it holds for these counts exactly when
+that density is zero.
+
+Let `D` be the set of the odd `N` whose orbit is unbounded. An orbit is bounded exactly when
+it ends in a cycle. `D` is invariant, so it has a natural density `d(D)` by Theorem 32. The
+Collatz conjecture says that `D` is empty. As far as I know it is not known whether
+`d(D) = 0`, nor whether `d(D) < 1`: that almost all orbits attain almost bounded values
+(Tao) does not make them bounded.
+
+The notation is that of the last section: `k_0`, `r`, `rho(r)`, `E(y)`, `g_y`,
+`lambda = log2 y`, and `G_i = G_i(y) = { N : g_y(N) >= i }`. Let also `g*_y(N)` be the number
+of all points of the T-orbit of `N` in `[y, 2y)`, without a condition on the residue, and
+`G*_i = { N : g*_y(N) >= i }`, `m*(y)` the mean of `g*_y`. By Step 1 of the proof of
+Theorem 54 these sets have natural densities, and `sum_{i <= M} d(G_i)` is the mean of
+`min(g_y, M)` over the odd integers: the limit of `(2/x) sum_{N odd, N <= x} min(g_y(N), M)`.
+
+**Lemma 56 (the proportion in a block is bounded by the density).** Let `G` and `N_0` be as
+in Lemma 53. Then for every `A >= 2` and every `B >= max(L_*(A), 3)`
+
+    d_G( [0, 2^{B-1}) )  <=  C_3 ( d(G)  +  C_A B^{1-A}  +  C N_0 2^{3 (B+1)^{1/8} - B} ),        C_3 = 3 / pi([0, 1]).
+
+*Proof.* The number of odd integers in `[0, X)` lies between `(X - 1)/2` and `(X + 1)/2`.
+For `0 <= x <= 1` the block `[0, 2^{B-x})` contains `[0, 2^{B-1})`, so
+
+    d_G( [0, 2^{B-x}) )  >=  #( G ∩ [0, 2^{B-1}) ) / ( (2^B + 1)/2 )  >=  d_G( [0, 2^{B-1}) ) (2^{B-1} - 1)/(2^B + 1)  >=  (1/3) d_G( [0, 2^{B-1}) )
+
+for `B >= 3`. Hence `int_0^infinity d_G([0, 2^{B-x})) pi(dx) >= (pi([0,1])/3) d_G([0, 2^{B-1}))`, and
+Lemma 53 bounds the integral by `d(G)` plus the two error terms. `pi([0, 1])` is positive
+because `pi` has the density `P(H > x)/E H` and `P(H > 1) >= P(a_1 >= 3) = 1/4`. ∎
+
+**Lemma 57 (sets invariant below a threshold).** Let `N_1 >= 2`, `l_1 = log2 N_1` and
+`L_1 = l_1 - l_1^{1/8} - 3`. Let `G` be a set of odd positive integers such that, for every
+odd `N` with `(3N + 1)/2 < N_1`, `N` is in `G` exactly when `Syr(N)` is. Put
+`f(L) = d_G([0, 2^L))`. Then for every `A >= 2`, every `B_0 >= L_*(A)`, every integer `J >= 0`
+and every `h` with `B_0 <= h <= L_1`,
+
+    f(h)  <=  2^{h - L_1}  +  sup_{B_0 - J <= L < B_0} f(L)  +  C_0 2^{-J}  +  C'_A B_0^{1-A},
+
+with the constants `C_0` and `C'_A` of the proof of Theorem 32.
+
+In words: a set that is carried along by the map below `N_1` has, in a block far below
+`N_1`, at most the proportion that it has in the blocks near a much lower height `B_0`,
+apart from the probability `2^{h - L_1}` of a climb to the threshold.
+
+*Proof.* *The relation of Corollary 31 holds for `G` below `L_1`.* For odd `x`,
+`Syr(x) + 1 <= (3x + 1)/2 + 1 = (3/2)(x + 1)`, so `Syr^j(x) + 1 <= (3/2)^j (x + 1)` and
+`(3 Syr^j(x) + 1)/2 < (3/2)^{j+1} (x + 1)`. Let `L_*(A) <= L <= L_1`, `I = [0, 2^L)` and take the
+parameters of the proof of Corollary 31: `M' = ceil(L^{1/8})`, `n = M' + 1`, `m = 1`. Then
+`n log2(3/2) + L + 1 <= 0.585 (l_1^{1/8} + 2) + L + 1 <= l_1`, that is
+`(3/2)^n (2^L + 1) <= N_1`. So for an odd `y` in `I` and `j < n`,
+`(3 Syr^j(y) + 1)/2 < N_1`, and `y` is in `G` exactly when `Syr^n(y)` is. An odd `y''` in
+`3 * 2^{-a} I` has `y'' + 1 <= (3/2)(2^L + 1)`, so `(3 Syr^j(y'') + 1)/2 < N_1` for `j < M'`,
+and `y''` is in `G` exactly when `Syr^{M'}(y'')` is. These two facts are all that the proof
+of Proposition 30 uses of the invariance. Hence, as in Corollary 31,
+
+    | f(L)  -  sum_{a >= 1} 2^{-a} f(L + theta - a) |  <=  C_A L^{-A}        for L_*(A) <= L <= L_1.
+
+*The walk.* Let `Lambda_0 = h`, `Lambda_{k+1} = Lambda_k + theta - a_{k+1}` with independent
+geometric `a_k`, and let `tau` be the first `k` with `Lambda_k < B_0` or `Lambda_k > L_1`. It
+is finite almost surely. For `k < tau` the relation applies at `Lambda_k`, and the walk
+visits each interval of length 1 at most `C_0` times in the mean, so as in the proof of
+Theorem 32
+
+    | f(h) - E f(Lambda_tau) |  <=  C_A C_0 sum_{j >= floor(B_0)} j^{-A}  <=  C'_A B_0^{1-A}.
+
+*The end of the walk.* `E 2^{theta - a} = 3 sum_{a >= 1} 4^{-a} = 1`, so `2^{Lambda_k - h}` is a
+nonnegative martingale that starts at 1, and by the maximal inequality
+`P( Lambda_k > L_1 for some k ) <= 2^{h - L_1}`. If the walk ends below `B_0 - J` at the step
+`k`, then `Lambda_{k-1} >= B_0` and `a_k > Lambda_{k-1} - B_0 + J + theta`. For `Lambda_{k-1}` in
+`[B_0 + i, B_0 + i + 1)` this requires `a_k >= i + J + 2`, which has probability
+`2^{-i-J-1}` and is independent of the walk up to `k - 1`. Summing over the visits,
+`P( Lambda_tau < B_0 - J ) <= C_0 sum_{i >= 0} 2^{-i-J-1} = C_0 2^{-J}`. In the remaining case
+`B_0 - J <= Lambda_tau < B_0`. Since `0 <= f <= 1`, this gives the bound for
+`E f(Lambda_tau)`. ∎
+
+**Theorem 58 (the octave law up to the unbounded orbits).** For every integer `M >= 1`, as
+`y -> infinity`,
+
+    (a)    limsup sum_{i <= M} d(G_i(y))   <=  2 rho(r)/delta + M d(D),        limsup sum_{i <= M} d(G*_i(y))  <=  2/delta + M d(D);
+
+    (b)    liminf sum_{i <= M} d(G*_i(y))  >=  2/delta + d(D) - eps_3(M),
+
+where `eps_3(M) -> 0` as `M -> infinity` and `eps_3` does not depend on anything else. In
+particular `liminf m*(y) >= 2/delta + d(D)`.
+
+Theorem 54 gives `liminf sum_{i <= M} d(G_i(y)) >= 2 rho(r)/delta - eps_1(M)` (this is what
+its proof shows). So the mean of the count cut off at `M` is between
+`2 rho(r)/delta - eps_1(M)` and `2 rho(r)/delta + M d(D)` in the limit.
+
+*Proof.* Let `b = sqrt(lambda)`, `B = lambda + b` and `n_0 = ceil(6b)` as in the proof of
+Theorem 54, and `c`, `c~`, `H`, `h'`, `E^H`, `P^H`, the event `R` as there. `P_h` and `E_h` refer
+to a uniform odd `N` in `[0, 2^h)`. All statements with "tends to 0" are for
+`y -> infinity`, uniformly in `h` in `[lambda + b/2, lambda + b]`. Three facts from Steps 3 to 5
+of that proof are used:
+
+  (F1) the odd `N < H` are a proportion at least `1 - 2^{2-h/4}` of the odd integers of
+       `[0, 2^h)`, so `E_h f <= E^H f + M 2^{2-h/4}` for `0 <= f <= M`;
+  (F2) for a set `Q` of tuples `a` of `n_0` positive integers with `|a| <= h/2`,
+       `P^H( a^(n_0)(N) in Q ) = P( Geom(2)^{n_0} in Q )`, and
+       `P^H( |a^(n_0)(N)| > h/2 ) <= 2^{-h/12}`;
+  (F3) on the event `|a^(n_0)(N)| <= h/2`, `N` is coupled with a pair `(a, u)` of the model
+       in such a way that the expected number of pairs `(k, m)` that count in one of
+       `c(N)`, `c~(a, u)` and not in the other is at most `12 h 2^{-h/2}`.
+
+*(a), Step 1: a block.* Lemma 53 with `A = 2` and `N_0 = 2y`, summed over `i <= M`, gives
+
+    sum_{i <= M} d(G_i)  <=  int_0^{b/2} E_{B-x}[ min(g_y, M) ] pi(dx)  +  M pi( (b/2, infinity) )  +  M ( C_2 B^{-1} + 2 C 2^{3 (B+1)^{1/8} - b} ).
+
+So it is enough to show `E_h[ min(g_y, M) ] <= 2 rho(r)/delta + M P_h(D) + o(1)`; for
+`P_h(D) = d_D([0, 2^h))` tends to `d(D)`, because `D` has a natural density.
+
+*Step 2: three parts of the orbit.* For odd `N` let `early(N) = 1` if `N` or one of the
+numbers `2^m Syr^k(N)`, `1 <= k < k_0`, `0 <= m < a_k`, lies in `[y, 2y)`, and `late(N) = 1` if
+the T-orbit of `N` has a point in `[y, 2y)` after the point `Syr^{n_0}(N)`; otherwise these
+are 0. If both are 0, every point of the T-orbit in `E(y)` is one of the numbers counted by
+`c(N)`. So
+
+    min(g_y, M)  <=  min(c, M)  +  M early  +  M late.
+
+`early = 1` requires `N < 2y` or `Syr^k(N) < 2y` for some `k < k_0`, and then
+`N < 2^{s_k + 1} y`. So `early = 1` requires `s_{k_0} > b/4` or `N < 2^{b/4 + 1} y`. By (F1)
+and (F2) the first has probability at most
+`P( |Geom(2)^{k_0}| > b/4 ) + 2^{-h/12} + 2^{2-h/4}`, and the second at most `2^{3 - b/4}`.
+So `P_h(early = 1)` tends to 0.
+
+*Step 3: the first `n_0` steps.* By (F1), (F2) and (F3),
+
+    E_h[ min(c, M) ]  <=  E^H[ c ; |a| <= h/2 ] + M 2^{-h/12} + M 2^{2-h/4}  <=  E c~ + 12 h 2^{-h/2} + M 2^{-h/12} + M 2^{2-h/4}.
+
+For the model, by Step 7 of the proof of Theorem 54,
+
+    E c~  <=  sum_q 2^{-|q|} sum_{m < q_{k_0}} 1[ 2^m F_{k_0}(q) = r mod 3^{k_0} ]  ren( ell(q, m) ),        ren(x) = sum_{j >= 0} E w(x - S_j).
+
+`S_j` is a random walk whose steps `a - theta` have the mean `delta > 0` and are not contained
+in a lattice, and `0 <= w(x) <= 2^{1-x}` for `x > 0`, `w(x) = 0` for `x <= 0`, `int w = 1`. The
+expected number of `j` with `S_j` in a given interval of length 1 is at most `C_0`, so
+`ren(x) <= sum_{i >= 0} 2^{1-i} C_0 = 4 C_0` for all real `x`. By the renewal theorem for a
+random walk with positive mean (Feller, An Introduction to Probability Theory and Its
+Applications, vol. II, Section XI.9: the expected number of `j` with `S_j` in `[t, t + l)`
+tends to `l/delta` as `t -> infinity`), and because `w` is continuous and bounded by a
+decreasing integrable function, `ren(x) -> (1/delta) int w = 1/delta` as `x -> infinity`.
+For every fixed `(q, m)`, `ell(q, m) >= b/2 - 1 - |q|` tends to infinity. By dominated
+convergence, and by the last display of the proof of Theorem 54,
+
+    limsup E c~  <=  (1/delta) sum_{m >= 0} P( q_{k_0} > m, 2^m F_{k_0}(q) = r mod 3^{k_0} )  =  2 rho(r)/delta.
+
+*Step 4: after the first `n_0` steps.* Let `z = y 2^{-b/2}`, and let `A(z, y)` be the set of
+the odd `N` whose T-orbit has a point below `z` and, later, a point `>= y`. If
+`late(N) = 1`, then `Syr^{n_0}(N) >= z` or `N` is in `A(z, y)`. So
+
+    P_h( late = 1 )  <=  P_h( Syr^{n_0}(N) >= z )  +  P_h( D )  +  P_h( A(z, y) \ D ),
+
+and it remains to show that the first and the third term tend to 0.
+
+*The first term.* `Syr^{n_0}(N) < 3^{n_0} 2^{h - |a|} + (3/2)^{n_0}`, and `(3/2)^{n_0} < z/2` for
+large `y`. Since `h - log2 z <= 3b/2 <= n_0/4`, `Syr^{n_0}(N) >= z` requires
+`|a| < n_0 (theta + 1/4) + 1`. This bound is below `h/2`, so by (F1) and (F2) the probability is
+at most `2^{2-h/4} + P( |Geom(2)^{n_0}| < n_0 (theta + 1/4) + 1 )`. The sum has the mean `2 n_0`
+and the variance `2 n_0`, and `2 - theta - 1/4 > 0.16`; by Chebyshev's inequality the
+probability is at most `2 n_0 / (0.16 n_0 - 1)^2`, which tends to 0.
+
+*The third term.* Put `A* = A(z, y) \ D`. If `N >= z` and `Syr(N) >= z`, the points of the
+T-orbit of `N` before `Syr(N)` are at least `Syr(N) >= z`, so `N` is in `A(z, y)` exactly
+when `Syr(N)` is. `D` is invariant. So `A*` satisfies the hypothesis of Lemma 53 with
+`N_0 = z`. By Lemma 56 with `A = 2` and `B = h + 1`,
+
+    P_h( A* )  <=  C_3 ( d(A*) + C_2 (h+1)^{-1} + C 2^{3 (h+2)^{1/8} - b - 1} )
+
+(`z 2^{-h} <= 2^{-b}`), and by Lemma 53 with `A = 2` and `B_1 = log2 z + b/8 = lambda - 3b/8`,
+
+    d(A*)  <=  int_0^infinity d_{A*}( [0, 2^{B_1 - x}) ) pi(dx)  +  C_2 B_1^{-1}  +  C 2^{3 (B_1 + 1)^{1/8} - b/8}.
+
+A member of `A*` below `y` belongs to the set `U*` of the odd `N` outside `D` whose T-orbit
+has a point `>= y`. So with `f(L) = d_{U*}([0, 2^L))` the integral is at most
+`sup_{B_1 - b <= L <= B_1} f(L) + pi( (b, infinity) )`.
+
+`U*` satisfies the hypothesis of Lemma 57 with `N_1 = y`: if `(3N + 1)/2 < y`, the points of
+the T-orbit of `N` before `Syr(N)` are below `y`, so that orbit has a point `>= y` exactly
+when the orbit of `Syr(N)` has one. Fix `B_0 >= L_*(2)`, and let `Y(B_0)` be the largest
+number on the T-orbits of the odd `N < 2^{B_0}` that have a bounded orbit. For `y > Y(B_0)`,
+`U*` has no member below `2^{B_0}`, so `f(L) = 0` for `L <= B_0`. Here `l_1 = lambda` and
+`L_1 = lambda - lambda^{1/8} - 3`. For large `y` the `L` in `[B_1 - b, B_1]` satisfy
+`B_0 <= L <= L_1` and `L - L_1 <= -3b/8 + lambda^{1/8} + 3`, and Lemma 57 with `A = 2` and
+`J = floor(B_0/2)` gives
+
+    f(L)  <=  2^{-3b/8 + lambda^{1/8} + 3}  +  C_0 2^{1 - B_0/2}  +  C'_2 B_0^{-1}.
+
+So `limsup_{y -> infinity} sup_L f(L) <= C_0 2^{1 - B_0/2} + C'_2 B_0^{-1}` for every `B_0`:
+`sup_L f(L)` tends to 0. Hence `d(A*)` tends to 0, and so does `P_h(A*)`.
+
+Steps 2 to 4 give `E_h[ min(g_y, M) ] <= 2 rho(r)/delta + M P_h(D) + o(1)`. For `g*_y` the proof
+is the same with `k_0 = 1` and the two classes `r = 1, 2` modulo 3 together: a point
+`2^m Syr^k(N)` with `k >= 1` is not divisible by 3, the count of the first `n_0` steps is
+the sum of the counts `c` of the two classes, and the two limits `2 rho(r)/delta` add up to
+`2/delta`.
+
+*(b).* Let `c_1`, `c_2` be the counts `c` for `k_0 = 1` and the classes 1 and 2 modulo 3,
+and `c* = c_1 + c_2`. Let `N` be in `D` with `Syr^{n_0}(N) < y`. The orbit of `N` has no
+repeated point, so the `c*(N)` numbers counted are distinct points of the T-orbit, up to
+the point `Syr^{n_0}(N)`. After that point the T-orbit is unbounded; let `v` be its first
+point `>= y`. The point before `v` is some `u < y`, and `v <= (3u + 1)/2 < 2y`. So `v` is a
+further point in `[y, 2y)`, and `g*_y(N) >= c*(N) + 1`. For every odd `N`,
+`min(g*_y, M) >= min(c*, M) - M 1[R]`. With `M' = floor(M/2)` and
+`min(c_1 + c_2, M) >= min(c_1, M') + min(c_2, M')`,
+
+    min(g*_y, M)  >=  min(c_1, M') + min(c_2, M')  +  1[ N in D, Syr^{n_0}(N) < y ]  -  1[ c* >= M ]  -  M 1[R].
+
+Now take `E_h`. By Steps 5 to 7 of the proof of Theorem 54,
+`E_h[ min(c_r, M') ] >= 2 rho(r)/delta - eps_1(M') - o(1)`, and `rho(1) + rho(2) = 1`. By (F1) to
+(F3) and Step 6 there, `P_h( c* >= M ) <= P( V >= M ) + o(1) <= (1 - p_1/2)^{M-1} + o(1)`. By
+(F1) and Step 4 there, `P_h(R)` tends to 0. As in Step 4 above, with `y` in place of `z`,
+`Syr^{n_0}(N) >= y` requires `|a| < n_0 (theta + 1/6) + 1` and has a probability that tends to
+0. And `P_h(D)` tends to `d(D)`. So
+
+    E_h[ min(g*_y, M) ]  >=  2/delta + d(D) - eps_3(M) - o(1),        eps_3(M) = 2 eps_1( floor(M/2) ) + (1 - p_1/2)^{M-1}.
+
+By Lemma 53, as in Step 2 of the proof of Theorem 54,
+`sum_{i <= M} d(G*_i) >= int_0^{b/2} E_{B-x}[ min(g*_y, M) ] pi(dx) - o(1)`. This proves (b); and
+`m*(y) >= sum_{i <= M} d(G*_i)` for every `M`. ∎
+
+**Corollary 59.** (a) *The octave law for counts that are cut off holds exactly when almost
+no orbit is unbounded.* The following are equivalent:
+
+  (i)   `d(D) = 0`;
+  (ii)  `lim_{M -> infinity} limsup_{y -> infinity} sum_{i <= M} d(G*_i(y)) <= 2/delta`;
+  (iii) for every `k_0`, every `r` and every `M`, the lower and the upper limit of
+        `sum_{i <= M} d(G_i(y))` as `y -> infinity` lie between `2 rho(r)/delta - eps_1(M)` and
+        `2 rho(r)/delta`.
+
+(b) *The conjecture of Pratiher implies that almost no orbit is unbounded.* If
+`limsup_{y -> infinity} m*(y) <= 2/delta`, then `d(D) = 0`. Conjecture 7.1 of
+arXiv:1608.03600v8 for the modulus 3, added over the classes, says `m*(y) -> 2/delta`.
+
+(c) *Only unbounded orbits come back.* Let `z = y 2^{-sqrt(lambda)/2}`. The set of the odd
+`N` whose orbit is bounded and has a point `>= y` after a point below `z` has a natural
+density, and this density tends to 0 as `y -> infinity`.
+
+(d) *A bounded orbit does not climb.* The set of the odd `N` whose orbit is bounded and
+reaches `N 2^{2 (log2 N)^{1/8} + 1}` has natural density zero. So for almost every odd `N`
+the orbit is unbounded or stays below `N^{1 + o(1)}`.
+
+*Proof.* (a) (i) gives (iii) by Theorem 58 (a) and Theorem 54; (iii) for `k_0 = 1`, added
+over the classes 1 and 2 (the multiples of 3 on a T-orbit are at its start, and their
+mean number in `[y, 2y)` is 0), gives (ii) with `min(g*_y, M) <= min(g_y^(1), M) + min(g_y^(2), M) + 1[N in [y, 2y)]`;
+and (ii) gives (i) by Theorem 58 (b). (b) `sum_{i <= M} d(G*_i) <= m*(y)`, and Theorem 58
+(b); for the conjecture, Corollary 55 (c). (c) This set is the `A*` of the proof, which
+satisfies the hypothesis of Lemma 53. (d) For an integer `h` let `lambda = h + 2 (h-1)^{1/8}`
+and `y = 2^lambda`. A member `N` of the set with `2^{h-1} <= N < 2^h` has a bounded orbit
+with a point `>= N 2^{2 (log2 N)^{1/8} + 1} >= y`, so it belongs to the set `U*` of the proof
+for this `y`. By Lemma 57, as in Step 4 of that proof, for every fixed `B_0 >= L_*(2)` and
+all large `h`,
+
+    d_{U*}( [0, 2^h) )  <=  2^{h - L_1}  +  C_0 2^{1 - B_0/2}  +  C'_2 B_0^{-1},        h - L_1  =  -2 (h-1)^{1/8} + lambda^{1/8} + 3,
+
+and `h - L_1 -> -infinity`. So the proportion of the set among the odd integers of
+`[2^{h-1}, 2^h)` tends to 0 as `h -> infinity`, and the set has density zero. ∎
+
+Remarks.
+
+* *What this says about the open half.* The inequality that Theorem 54 does not prove
+  contains the statement that the unbounded orbits have density zero. That is not a
+  technical gap. In the other direction, if the unbounded orbits have density zero, then
+  the law holds for the counts cut off at any `M`; what would then still be missing for
+  the means themselves is a bound for the orbits with many points in one octave, uniformly
+  in `y`.
+* *If predecessor sets have positive density, density zero means empty.* Suppose that one
+  orbit is unbounded, and let `e` be an odd number on it; `e = Syr(N)` for some `N`, so `e`
+  is not divisible by 3. Every orbit through `e` is unbounded, so `D` contains `P(e)`, and
+  `d(D) >= d(P(e))`. If the positive lower density announced in Mazur's preprint (not
+  refereed, not read here) holds for every `e` prime to 3, then `d(P(e)) > 0`. So under
+  that result `d(D) = 0` holds exactly when no orbit is unbounded; Corollary 59 (a) then
+  says that the octave law for cut-off counts is equivalent to the absence of unbounded
+  orbits, and (b) that the conjecture of Pratiher implies it. Without that result the
+  corollary is about the density of `D` only.
+* The bound in (a) of the theorem is not symmetric with (b): the term is `M d(D)` above and
+  `d(D)` below. An unbounded orbit crosses the octave at least once more; nothing here
+  says how many points it has there when it does.
+* The trees of the cycles are treated alike. The theorem distinguishes the unbounded
+  orbits from the bounded ones; it does not distinguish the tree of 1 from the tree of
+  another cycle.
+* (d) of the corollary loses the factor `2^{2 (log2 N)^{1/8}}` to the number of steps of a
+  stage. In the model the proportion of the `N` whose orbit reaches `N 2^beta` is of the
+  order `2^{-beta}` for every `beta`.
+* *Measured* (`src/returns.py`, 200000 random starts for each line). The proportion of the
+  starts of 100 and 130 binary digits whose orbit has a point `>= y` after a point below
+  `y 2^{-beta}` is `0.61, 0.63, 0.64, 0.66, 0.64, 0.65` times `2^{-beta}` for
+  `beta = 0, 2, 4, 6, 8, 10` at `y = 2^30`, and `0.61, 0.63, 0.63, 0.65, 0.65, 0.69` at
+  `y = 2^45` (497 and 510 orbits at `beta = 8`, 127 and 134 at `beta = 10`). The
+  proportion of the odd `N < 2^h` whose orbit reaches `2^{h + beta}` is
+  `0.61, 0.62, 0.63, 0.64, 0.58, 0.63` times `2^{-beta}` for the same `beta` at `h = 30`, and
+  `0.61, 0.63, 0.62, 0.61, 0.59, 0.57` at `h = 60`. The bound `2^{h - L_1}` of Lemma 57 is the
+  bound `2^{-beta}` of the model for such a climb. All these orbits are bounded: they
+  return because `beta` is small. The theorem is about `beta = sqrt(log2 y)/2 -> infinity`;
+  at `y = 2^45` that is `beta = 3.4`, where the proportion is still 6%. The limit is
+  approached slowly.
 
 ## What this does and does not give
 
@@ -2839,18 +3283,29 @@ Remarks.
 * Proposition 49 moves the three counts of the handoff into one window and costs less
   than the target of the missing estimate. It does not bound the shortfall. Corollary 50
   shows that with true fates the shortfall is the imbalance between the even and the odd
-  members of a window. Measured for the orbits through 7 and through 5, its mean is
-  `1.1/sqrt(K)` and `0.4/sqrt(K)` at `K` binary digits, roughly in proportion to
-  `d (1 - d)` for the density `d`, with no further decay up to `K = 65536`. So the
-  missing estimate is not a consequence of anything that holds for every tree.
+  members of a window. Measured for the orbits through 7 and through 5 at windows of
+  length 64, its mean is `1.1/sqrt(K)` and `0.4/sqrt(K)` at `K >= 4096` binary digits,
+  roughly in proportion to `d (1 - d)` for the density `d`, with no further decay up to
+  `K = 65536`. The constant falls with the length of the windows, and the lengths that
+  the handoff uses at the larger heights were not reached. So the measurements give no
+  sign that the missing estimate holds for every tree, and they do not show that it
+  fails for one. If the handoff's Steps 2 to 5 are valid (not verified here), it cannot
+  hold both for a set of density strictly between 0 and 1 and for its complement,
+  because then both would have density one.
 * Corollary 52 is a criterion and not a bound: nothing here bounds the point masses of
   the Syracuse random variables from below at the scale `3^{-n}`.
 * Theorem 54 is one-sided, and it is about the trees of an octave together. It does not
   say that any single tree is large, and it does not say that the tree of 1 is: the
   roots of an octave that lie in the tree of 1 have subtrees that add up to the mean
   number of visits of the orbits that reach 1, which Theorem 54 does not separate from
-  the others. The opposite inequality would be a statement about returns from far
-  below.
+  the others. The opposite inequality is, for the counts cut off at `M`, the statement
+  that the unbounded orbits have density zero (Corollary 59), and nothing here proves
+  that.
+* Theorem 58 does not show that any orbit is bounded. It says that two open statements
+  are one: the octave law for cut-off counts, and `d(D) = 0`. Corollary 59 (c) and (d)
+  are about the orbits that are bounded, for almost all `N`, with rates that are not
+  computed. All cycles are treated alike: nothing in that section distinguishes the tree
+  of 1.
 * Corollary 34 turns the handoff's hit fraction on a dyadic block into `d_1 Phi(w)` up to
   `o(1)`. It does not say that `d_1 = 1`, or even that `d_1 > 0`. Theorem 32 reduces
   `d_1 >= 1 - eps` to a finite verification, but with constants that are not computed, and
@@ -3067,6 +3522,60 @@ Remarks.
   Proposition 30, Corollary 31, Theorem 32 and Corollary 34 (taken as given), Mazur's
   preprint, the densities from `bin/inv_density`, starts above `2^126`, and everything
   after that section.
+* An eighth independent review (same conditions) read the section "Visits to an
+  octave": Lemma 53, Theorem 54 with its seven steps, Corollary 55, the remarks and the
+  table. It found no error and no gap in a proof. Its 13 findings are all of wording
+  and are all applied: the error `eps_2` of Step 2 depends on the cut-off `M`, and the
+  order of the two limits was not said; letters used twice in Steps 4 to 7; two small
+  conditions on `h` in Step 3; one clause in the proof of Lemma 53 and the scope of its
+  statement; the wording of Corollary 55 (c); the attribution in the opening paragraph
+  (Pratiher states the law for all points); the remark "What is not proved" (rewritten);
+  the description of the table, which gave no standard errors per class; and the
+  deficit at `2^20`, which a larger sample confirms. Tested by the reviewer with its own
+  programs: the count of the first steps against the model, the renewal sum, the walk,
+  and `2 * 10^6` real orbits per octave (`2.3919, 2.4089, 2.4078` odd points at
+  `2^20, 2^30, 2^45`; before the first fall `0.9995, 1.0000, 0.9995`). I repeated the large
+  sample with `src/octave.py` (the table of that section). Not checked by the reviewer:
+  T1 to T3, Lemma 21, Proposition 30, Corollary 31, Theorem 32 (taken as given), check
+  N25, and the other sections.
+* A ninth independent review (same conditions) read the sections "The three counts of
+  the handoff inside one window" and "The levels of a tree and the Syracuse random
+  variables": Lemma 48, Proposition 49, Corollary 50, Proposition 51, Corollary 52, the
+  remarks and the four tables. Its verdict: every statement correct as stated, no error
+  in a proof. One gap, between Proposition 49 and the summary: the error `e(D)`
+  contained `log2(x + L)`, which is not bounded in terms of `L`, so "for every single
+  window" did not follow; the reviewer's repair (the terms with `2^k > 3L` together are
+  at most 1) gives `log2 L + 4` and is now the proof. Thirteen findings of wording, all
+  applied. The two substantial ones: (1) the remark "Two trees inside the same map"
+  concluded that the handoff's inequality "is therefore false for the tree of 7". That
+  does not follow: the numbers are measurements, they are means over all windows
+  (which only bound the handoff's band mean from above), and they are at fixed lengths,
+  while the handoff's windows grow with the height, and the measured constant falls
+  with the length. The remark now says what was measured, adds a table by length and
+  band (`src/tree_band.py`, which reproduces the reviewer's values), and states the
+  conclusion as a conditional one. (2) The summary of Corollary 52 omitted "`a` not on
+  a cycle"; for the root 1 the constant is `1/(2 ln(4/3))`. The others: the sentences
+  under the first table did not match it (`0.59` for `0.48`); the table of the mean
+  three-count had no sampling error, and the run shown is 1.3 standard deviations high
+  (I repeated it with twelve seeds); "at least `0.64 rho(R)`" holds at the mean count
+  only; `P(7)` is invariant only above its root, so Corollary 50 (b) needs an additional
+  term for it; "contributes exactly when" and "contributes nothing" hold up to the error
+  of (b) only (counterexample `L = 64`, `x = 10367` for the root 7, which I checked); the
+  meaning of `C_T` for an infinite budget; Pratiher's bound for the point mass at `-1`
+  is `(4/3) 2^{-k}`, not `(3/4) 2^{-k}`; the recursion (7) of that paper is the one-step
+  form of Proposition 51 (a) and is now cited; the formula in Wirsching's notation was
+  off by the factor `2^{-(n+1)}`; `0.193` for `0.192`; one clause in the proof of
+  Proposition 51. Tested by the reviewer with its own programs: every exact identity of
+  Proposition 49 on 540 windows; the chain of its proof as an inequality on 8149 pairs
+  of a window and a budget; the left side of Lemma 48 for real `u` and `Lambda` and 13
+  roots; Corollary 50 (b) on 1948 windows for each of the roots 7 and 5; ten rows of the
+  table of the two trees with its own multi-limb engine; Proposition 51 in exact
+  arithmetic for `n <= 4` and 12 roots; all 33 entries of the table of point masses.
+  Not checked by the reviewer: the results taken as given (T1 to T3, Lemma 21,
+  Proposition 30, Corollary 31, Theorem 32, Lemma 45, Theorems 46 and 47); the
+  inequalities with the unknown constants themselves; the rows of the two-trees table
+  with `K >= 16384`; the band `[0.49, 0.51]` and the handoff's own lengths; whether the
+  handoff's Steps 2 to 6 go through at infinite budgets; `src/check_handoff.py`.
 * `src/check_handoff.py`, check N24: `W_1, ..., W_8` for the tree of 1 without sampling
   (the tree below a bound exactly, closed above by the point masses of Proposition 51,
   which gives a lower and an upper value `2 * 10^{-7}` apart) against the table; the
@@ -3101,17 +3610,22 @@ Remarks.
 * `src/check_handoff.py`, check N22, for the section "The three counts of the handoff
   inside one window": the exact part of Proposition 49 on 300 small windows of arbitrary
   length (the count in `2D` by parity, the count in `3D` by the power of two, the bound on
-  `n_k`, the number of `k`, the algebra); the counts used in the proof of Lemma 48; the
+  `n_k`, the number of `k`, the algebra); the rounding term of Proposition 49 without the
+  position of the window, on 160 further windows, half of them with `x` up to `2^60`
+  (`|n_k - 3L/2^k| < 1`, at most one multiple of `2^{k_0}` in `3D`, the difference below
+  `k_0 + 1`; its largest value is `0.28` of `log2 L + 4`); the counts used in the proof of
+  Lemma 48; the
   middle step `C_S(3D) = 3 O_{S+1}` on 24 real windows of length 256 and 300 at 24 to 34
   binary digits (largest error `0.08 L`); the left side of Lemma 48 on windows that do not
   start at a power of two; Corollary 50 (b) for the orbits through 7 and through 5.
   Changes that it detects: the odd members taken as `2n + 3`; `J_k` with `k` for `k - 1`;
-  `|n_k - 3L/2^k| <= 0.4`; the number of `k` bounded by `log2(x + L) + 2`; the middle step
+  `|n_k - 3L/2^k| <= 0.4`; the number of `k` bounded by `log2(x + L) + 2`; `k_0` lowered by
+  2; `|n_k - 3L/2^k| < 0.6`; the rounding term bounded by `k_0 - 2`; the middle step
   with `O_S`, with `O_{S+2}`, with the even members, with the factor 2.5; Lemma 48 with the
   level not lowered or with `2 * 2^{-k} I`; Corollary 50 with the factor 1 or 3 for 2, or
   with the even and odd members exchanged.
-* `src/three_counts.py`, `src/three_mean.c`, `src/tree_gap.c`, `src/tree_gap_big.py` and
-  `bin/win` with a root: the tables of that section. `bin/tree_gap` (128-bit arithmetic,
+* `src/three_counts.py`, `src/three_mean.c`, `src/tree_gap.c`, `src/tree_gap_big.py`,
+  `src/tree_band.py` and `bin/win` with a root: the tables of that section. `bin/tree_gap` (128-bit arithmetic,
   its own fate table) and `bin/win` (the big-integer engine, with a label added for the
   orbits through the root) agree at 40 binary digits (`0.0454, 0.0448, 0.0398` against
   `0.0462, 0.0443, 0.0394` for the two means and the error, from different random
@@ -3154,10 +3668,36 @@ Remarks.
   `2^{-h/5}` for `2^{-h/12}`; a drift changed by `0.05`; the odd points with `N >= y` only;
   classes modulo `2^{|a|}`.
 * `src/octave.py`: the measured table of that section (real orbits followed to 1).
+* `src/check_handoff.py`, check N26, for the section "The upper half of the octave law
+  and the unbounded orbits": `E 2^{theta - a} = 1` in exact arithmetic, and on 40000
+  simulated walks the maximal inequality `P(sup > x) <= 2^{-x}` (measured `0.77` to `0.86`
+  times `2^{-x}` for `x = 1, ..., 8`) and the bound for the end of the walk below
+  `B_0 - J`; `Syr^j(x) + 1 <= (3/2)^j (x + 1)` and the height `L_1`; on real orbits, for all
+  odd `N < 9000` with `y = 3000` and `z = 200`: the set `U(y)` is carried along below `y`
+  (999 cases; above the threshold it fails in 292 cases), the set `A(z, y)` above `z`
+  (4400 cases; below `z` it fails), a member of `A(z, y)` below `y` is in `U(y)`, and the
+  first point `>= y` after a point below `y` is below `2y`; the count of the odd integers
+  of `[0, X)` and the factor `1/3` of Lemma 56, also on a test set (the orbits through 5);
+  `P(H > 1) = 0.50`, `E H = 1.44` and `pi([0, 1]) = 0.50`, so that `C_3` is about 6; the two
+  inequalities for the cut-off counts; the mean, the variance and the two Chebyshev
+  bounds for the sum of the valuations, from the exact `p_n`; the whole renewal sum
+  `ren(x)` from the exact `p_j`: `1.3988, 2.4045, 2.4091, 2.4094, 2.4094` at
+  `x = 0, 5, 20, 80, 160`, and bounded for all `x`; on 1500 real orbits at `y = 2^22` the
+  three parts of the orbit and what a late visit requires (223 late visits); returns on
+  6000 real orbits against `2^{-beta}`. Changes that it detects: the maximal inequality
+  with `2^{-1.6 x}`; the end of the walk with `0.05 C_0`; the growth with one factor `3/2`
+  less; `L_1` with `+1` for `-3`; the threshold of `U(y)` at `3y`; `A(z, y)` without the
+  condition `N >= z`; `1.2 y` for `2y`; `2/5` for `1/3`; the cut-off inequality without the
+  term `1[c* >= M]`; Chebyshev with `0.02` for 2; `2/delta` for `1/delta`; the late visit
+  with `8z` for `z`; the returns with the lower bound `0.9 * 2^{-beta}`.
+* `src/returns.py`: the measured returns and climbs of that section.
 * Not reviewed by anyone but me: the comparison of the residue-class statements with the
   literature in the remarks after Corollary 39 (the reviewers could not read that
-  preprint), the checks N20 to N25, the measured profile and the first-moment remark
-  added to "The levels of a tree" after its review, and the whole sections "The three
-  counts of the handoff inside one window" (Lemma 48, Proposition 49, Corollary 50),
-  "The levels of a tree and the Syracuse random variables" (Proposition 51,
-  Corollary 52) and "Visits to an octave" (Lemma 53, Theorem 54, Corollary 55).
+  preprint), the checks N20 to N26, the measured profile and the first-moment remark
+  added to "The levels of a tree" after its review, what was changed in the three
+  sections of the eighth and ninth reviews after them (the new proof of the rounding
+  term in Proposition 49, which is the reviewer's; the rewritten remark "Two trees
+  inside the same map" with its conditional statement, the table by length and band and
+  `src/tree_band.py`; the larger sample of the octave table), and the whole section "The
+  upper half of the octave law and the unbounded orbits" (Lemmas 56 and 57, Theorem 58,
+  Corollary 59).

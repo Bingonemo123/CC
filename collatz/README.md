@@ -78,29 +78,51 @@ and `notes/literature-2026.md`.** In short:
     140 its error is still a seventh of the mass, mostly because the level `j` is centred
     at `j delta + 3.6` and not at `j delta`;
   * the three counts of the handoff inside one window (Lemma 48, Proposition 49,
-    Corollary 50; newest, checked by me only so far): for every window `D`, the hits of
+    Corollary 50; independently reviewed, the error term repaired): for every window `D`, the hits of
     `3D` at budget `S` are three times the hits among the odd members of `2D` at budget
     `S + 1`, up to an error that is small for every single window. So the handoff's
     `C_R(D) + C_R(2D) - C_S(3D)` is `2 (Ev_R - O_R) - 3 (O_{S+1} - O_R)`, a comparison of
     the even with the odd members of `2D`. For a set and its complement with true fates
-    the two shortfalls add up to `2 |Ev - O|`. Measured for two real trees of the map
-    `3n + 1` (the orbits through 7, density 0.19, and the rest): the mean shortfall is
-    `0.56/sqrt(K)` for `K`-digit windows of length 64, for each of the two, up to
-    `K = 65536`. So the inequality the handoff asks for the tree of 1 is false for the
-    tree of 7 of the same map.
+    the two shortfalls add up to `2 |Ev - O|`, up to that error. Measured for two real
+    trees of the map `3n + 1` (the orbits through 7, measured density 0.19, and the rest):
+    at windows of a fixed length the mean shortfall of each of the two is of order
+    `1/sqrt(K)` at `K` binary digits (`0.56/sqrt(K)` at the length 64, up to `K = 65536`),
+    with a constant that falls with the length; inside a band it shows no decay with `K`
+    at a fixed length. The window lengths that the handoff uses at large heights were not
+    reached, so this does not show that the handoff's inequality fails for the tree of
+    7 (an earlier version of this file said that it does; the review corrected that).
+    What holds is conditional: if the handoff's Steps 2 to 5 are valid, the inequality
+    cannot hold both for a set of density strictly between 0 and 1 and for its
+    complement.
   * the point masses of Tao's Syracuse random variables are sums over the levels of a
     tree (Proposition 51), so a lower bound `c 3^{-n}` for the point mass at `a` for
-    infinitely many `n` gives the density `2c/(a ln(4/3))` for the orbits through `a`
-    (Corollary 52; newest, checked by me only so far). No such lower bound is proved.
-  * visits to an octave (Lemma 53, Theorem 54, Corollary 55; newest, checked by me only
-    so far): the mean number of points of an orbit in `[y, 2y)` and in a class `r` modulo
+    infinitely many `n` gives the density `2c/(a ln(4/3))` for the orbits through `a`,
+    for `a` not on a cycle, and `c/(2 ln(4/3))` for `a = 1` (Corollary 52; independently
+    reviewed). No such lower bound is proved.
+  * visits to an octave (Lemma 53, Theorem 54, Corollary 55; independently reviewed, no
+    error or gap found): the mean number of points of an orbit in `[y, 2y)` and in a class `r` modulo
     `3^k` exists, and its lower limit as `y -> infinity` is at least
     `(ln 2 / ln(4/3)) P(Syrac(Z/3^k) = r)` for the odd points and twice that for all
     points. This is the lower half of the "octave law" that Pratiher (arXiv:1608.03600v8)
     states as a conjecture; summed over the classes, the trees rooted at the odd numbers
     of an octave have densities that add up to at least `2.409 - o(1)`. The upper half is
     a statement about returns to an octave from far below and is not proved. Measured on
-    200000 orbits per octave: `2.411` odd points at `2^45`, against `2.409`.
+    `2 * 10^6` orbits per octave: `2.409` and `2.410` odd points at `2^30` and `2^45`, against
+    `2.409`; at `2^20` the count is lower by 0.65%.
+  * the upper half of the octave law and the unbounded orbits (Lemmas 56 and 57,
+    Theorem 58, Corollary 59; newest, checked by me only so far). Let `D` be the set of
+    the unbounded orbits; it has a density `d(D)`, and it is not known whether
+    `d(D) = 0`. For the counts cut off at any fixed `M`, the sum over the classes exceeds
+    the octave law by at least `d(D) - o(1)` and by at most `M d(D) + o(1)`. So for such
+    counts the octave law holds exactly when almost no orbit is unbounded, and
+    Pratiher's conjecture implies that almost no orbit is unbounded. Two statements
+    about bounded orbits come out of the proof: the bounded orbits that return to an
+    octave `[y, 2y)` from below `y 2^{-sqrt(log2 y)/2}` have a density that tends to 0, and
+    almost every `N` has an unbounded orbit or an orbit that stays below
+    `N 2^{2 (log2 N)^{1/8} + 1}`. If predecessor sets have positive density (announced in a
+    preprint that is not refereed and was not read here), `d(D) = 0` means that no orbit
+    is unbounded at all. None of this shows that any orbit is bounded, and none of it
+    distinguishes the tree of 1.
   * The raw proportion converges slowly. Below `2^28` the proportion of the integers whose
     orbit passes through 5 is 0.938 with a ripple of `1.3 * 10^{-4}` that falls by 3% between
     `2^20` and `2^27`; the frequencies and decay rates of its three strongest components are
@@ -154,7 +176,9 @@ Nothing here proves or disproves the Collatz conjecture.
 | `src/three_counts.py`, `src/three_mean.c` | Proposition 49 on real windows (the error of the one-window form of the three counts), and the mean of the signed three-count against the density of the step count |
 | `src/tree_gap.c`, `src/tree_gap_big.py` | two trees inside `3n + 1`: the three-count with true fates for the orbits through a root against the rest, directly up to 110 binary digits, and from `bin/win ... root` at any height |
 | `src/syracuse_atoms.py` | the point masses of `Syrac(Z/3^n)` at a few integers, against the sums over the levels of their trees (Proposition 51) |
+| `src/tree_band.py` | the same three-count by window length, over all windows and inside a band, from `bin/win ... root` |
 | `src/octave.py` | visits of real orbits to an octave by residue class modulo 9, against the Syracuse law (Theorem 54) |
+| `src/returns.py` | how often a real orbit comes back to an octave from a factor `2^beta` below it, and how often it climbs by a factor `2^beta` (Theorem 58, Corollary 59) |
 | `src/levels_profile.py` | the proportion of a block with exactly `j` steps, sampled directly (`bin/levels profile`), against the main term of Theorem 47; the centre of a level |
 | `src/neg_descent.py` | mirror-map windows relabelled by descent |
 | `src/analyze_win.py`, `src/analyze_neg.py`, `src/flux_law.py` | band averages from window files |
